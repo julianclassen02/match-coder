@@ -214,11 +214,86 @@ th{font-family:var(--hfont);text-transform:uppercase;color:var(--muted);font-wei
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .nogame{opacity:.45;pointer-events:none}
 body.has-game .nogame{opacity:1;pointer-events:auto}
+/* Mode switch */
+.modesw{display:flex;background:#111;border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
+.modesw button{border:none;background:transparent;font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:15px;padding:6px 16px;color:var(--muted)}
+.modesw button.on{background:var(--red);color:#fff}
+/* Board editing inside draw mode */
+#boardBg{position:absolute;display:none;pointer-events:none}
+body.board #boardBg{display:block}
+body.board #video{visibility:hidden}
+body.board #empty{display:none!important}
+body.board .topbtns,body.board #dCopy,body.board #dJpg,body.board .frameonly,body.board .ptabs [data-ptab=key],body.board .ptabs [data-ptab=pitch]{display:none}
+.ptabs [data-ptab=board]{display:none}
+body.board .ptabs [data-ptab=board]{display:block}
+#phaseBar{display:none;align-items:center;gap:4px;margin-left:14px}
+body.board #phaseBar{display:flex}
+#phaseBar .lb{font-family:var(--hfont);font-weight:700;color:var(--muted);margin-right:4px;text-transform:uppercase}
+#phaseBar button{min-width:34px}
+/* Present builder */
+#presentView{display:none;height:calc(100% - 64px);flex-direction:column}
+body.present #presentView{display:flex}
+body.present main{display:none}
+body.present.drawing main{display:flex}
+body.present.drawing #presentView{display:none}
+#pvTop{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+#pvTop .sp{flex:1}
+#deckSel{min-width:200px}
+#deckTitle{width:280px;font-family:var(--hfont);font-size:17px;font-weight:600}
+.addwrap{position:relative}
+#addMenu{position:absolute;top:110%;right:0;display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:200px;z-index:12;overflow:hidden}
+#addMenu.open{display:flex}
+#addMenu button{border:none;border-radius:0;text-align:left;padding:10px 14px;background:transparent}
+#addMenu button:hover{background:#262626}
+.pvRow{flex:1;display:flex;min-height:0}
+#slideList{width:226px;flex:none;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:10px 8px;display:flex;flex-direction:column;gap:6px}
+.sl{display:flex;gap:6px;align-items:flex-start;cursor:pointer;padding:5px;border-radius:7px;border:2px solid transparent}
+.sl:hover{background:#1f1f1f}
+.sl .no{font-family:var(--hfont);font-weight:700;color:var(--muted);width:16px;text-align:right;flex:none;padding-top:2px}
+.sl .slb{min-width:0}
+.sl canvas{width:176px;height:99px;border-radius:4px;background:#141414;display:block}
+.sl.on{border-color:var(--red)}
+.sl.over{border-top-color:var(--yellow)}
+.sl .ty{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:var(--hfont);font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:176px}
+#slideStage{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0b0b;position:relative}
+#slideBox{position:relative;aspect-ratio:16/9;width:100%;max-height:100%;max-width:calc((100vh - 64px - 60px - 48px) * 16 / 9);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#pvCv{width:100%;height:100%;display:block;border-radius:4px}
+#slideEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:30px}
+#slideProps{width:300px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#slideProps .fld{display:flex;flex-direction:column;gap:5px}
+#slideProps .lblt{font-size:12px;color:var(--muted)}
+#slideProps textarea{min-height:100px;resize:vertical}
+#slideProps input[type=text],#slideProps textarea,#slideProps select{width:100%}
+/* Show */
+#show{position:fixed;inset:0;background:#000;display:none;z-index:60;cursor:pointer}
+#showVideo{position:absolute;object-fit:contain;background:#000;visibility:hidden}
+#showCv{position:absolute;inset:0;width:100%;height:100%}
+#showCount{position:absolute;right:14px;bottom:10px;color:rgba(255,255,255,.35);font-family:var(--hfont);font-weight:600;font-size:14px;pointer-events:none}
+#showNotes{position:absolute;left:0;right:0;bottom:0;background:rgba(17,17,17,.92);color:#fff;padding:14px 22px;font-size:18px;display:none;white-space:pre-wrap;border-top:3px solid var(--red)}
+#show.notes #showNotes{display:block}
+/* Picker and link modals */
+.card.pick{max-width:900px}
+.pickrow{display:flex;gap:12px;height:54vh}
+.pickgames{width:250px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pickgames .g{padding:9px 12px;cursor:pointer;border-bottom:1px solid #222}
+.pickgames .g.on{background:#2a1418;box-shadow:inset 3px 0 0 var(--red)}
+.pickgames .g small{display:block;color:var(--muted)}
+.pickmain{flex:1;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;min-width:0;overflow:hidden}
+.picklist{flex:1;overflow:auto}
+.picklist label{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #222;cursor:pointer}
+.picklist label:hover{background:#1f1f1f}
+.picklist input{accent-color:var(--red);width:16px;height:16px}
+.picklist .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.picklist .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;margin-left:auto}
+.linkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #222}
+.linkrow .nm{flex:1}.linkrow .nm small{display:block;color:var(--muted)}
+.linkrow .ok{color:#5fd17a;font-weight:600}
 </style>
 </head>
 <body class="tool-arrow">
 <header>
   <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
+  <div class="modesw"><button id="mCode" class="on">Code</button><button id="mPres">Present</button></div>
   <input id="gameTitle" placeholder="No game loaded" title="Game title (used in file names)" disabled>
   <div class="actions">
     <button class="primary" id="btnOpen">Open game</button>
@@ -236,10 +311,26 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
   <button id="mHelp">Keyboard shortcuts <kbd>?</kbd></button>
 </div>
 
+<section id="presentView">
+  <div id="pvTop">
+    <select id="deckSel" title="Presentations"></select>
+    <input id="deckTitle" placeholder="Presentation title">
+    <button id="deckNew">New</button><button id="deckDel">Delete</button>
+    <span class="sp"></span>
+    <div class="addwrap"><button id="slideAddBtn">+ Add slide</button>
+      <div id="addMenu"><button data-add="title">Title slide</button><button data-add="text">Bullet points</button><button data-add="board">Tactics board</button><button data-add="pick">Clips and frames…</button></div></div>
+    <button id="presentBtn" class="primary">▶ Present</button>
+  </div>
+  <div class="pvRow">
+    <div id="slideList"></div>
+    <div id="slideStage"><div id="slideBox"><canvas id="pvCv"></canvas></div><div id="slideEmpty">Add a slide with <b>&nbsp;+ Add slide</b></div></div>
+    <div id="slideProps"></div>
+  </div>
+</section>
 <main>
   <section class="left">
     <div id="drawTop">
-      <span class="dmode">DRAW</span><span id="dTime"></span><span id="dClip"></span>
+      <span class="dmode" id="dmode">DRAW</span><span id="dTime"></span><span id="dClip"></span><span id="phaseBar"></span>
       <span class="sp"></span>
       <button id="dUndo" title="Undo (Cmd/Ctrl+Z)">↶</button><button id="dRedo" title="Redo (Cmd/Ctrl+Shift+Z)">↷</button><button id="dClear" title="Remove every effect on this frame">Clear all</button>
       <span class="sep"></span>
@@ -256,6 +347,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
     </div>
     <div id="stage">
       <video id="video" playsinline preload="auto"></video>
+      <canvas id="boardBg"></canvas>
       <canvas id="draw"></canvas>
       <input id="textInput" placeholder="Type label, Enter">
       <div id="drawBadge"></div>
@@ -266,16 +358,17 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
       </div>
     </div>
     <div id="propPanel">
-      <div class="tabs ptabs"><button data-ptab="fx" class="on">Effect</button><button data-ptab="key">Key</button><button data-ptab="pitch">Pitch</button></div>
+      <div class="tabs ptabs"><button data-ptab="fx" class="on">Effect</button><button data-ptab="key">Key</button><button data-ptab="pitch">Pitch</button><button data-ptab="board">Board</button></div>
       <div class="pbody on" id="pFx">
         <div class="ptitle" id="pTitle"></div>
         <div class="phint" id="pHint"></div>
         <div class="prow"><span class="lbl">Colour</span><span class="swrow"><span class="swrow" id="pSw"></span><input type="color" id="pColor" title="Any colour"></span></div>
         <div class="prow"><span class="lbl">Size</span><span class="seg" id="pSize"><button data-w="S">S</button><button data-w="M">M</button><button data-w="L">L</button></span></div>
         <div class="prow"><span class="lbl">Opacity</span><input type="range" id="pOp" min="20" max="100"><span class="val" id="pOpV"></span></div>
-        <label class="pchk"><input type="checkbox" id="pKeyed"> Keyed <span class="muted">· goes under players</span></label>
-        <label class="pchk"><input type="checkbox" id="pFlat"> 2D <span class="muted">· flat on screen, not on the pitch</span></label>
-        <div class="prow" id="pTextRow"><span class="lbl">Text</span><input type="text" id="pText" style="flex:1;min-width:0"></div>
+        <label class="pchk" id="pNumRow"><input type="checkbox" id="pNum"> Numbers above pointers</label>
+        <label class="pchk frameonly"><input type="checkbox" id="pKeyed"> Keyed <span class="muted">· goes under players</span></label>
+        <label class="pchk frameonly"><input type="checkbox" id="pFlat"> 2D <span class="muted">· flat on screen, not on the pitch</span></label>
+        <div class="prow" id="pTextRow"><span class="lbl" id="pTextLbl">Text</span><input type="text" id="pText" style="flex:1;min-width:0"></div>
         <div class="pnote" id="pNote"></div>
         <div class="prow"><button id="pDel">Delete effect</button></div>
       </div>
@@ -291,6 +384,16 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
         <div class="prow"><span class="lbl">Tolerance</span><input type="range" id="kTol" min="0" max="100"></div>
         <div class="prow"><span class="lbl">Softness</span><input type="range" id="kSoft" min="0" max="100"></div>
         <div class="pnote">Only effects with Keyed ticked go under the players. Grass showing over an effect: + Add colour and click it. A green kit disappearing: − Remove colour and click it.</div>
+      </div>
+      <div class="pbody" id="pBoard">
+        <div class="psec">Our team</div>
+        <div class="prow"><select id="bfUs" style="flex:1"></select><input type="color" id="bcUs" title="Our colour"></div>
+        <div class="psec">Opposition</div>
+        <div class="prow"><select id="bfThem" style="flex:1"></select><input type="color" id="bcThem" title="Their colour"></div>
+        <div class="pnote">Picking a formation moves that team in this phase. Drag players to fine-tune, select one to change its label. Add players with the Us, Them and Ball tools.</div>
+        <div class="psec">Phases</div>
+        <div class="pnote">Each phase is one step of the move. Add a phase, then drag the players to where they go next. When presenting, each click animates the players into the next phase. Arrows and areas belong to the phase they're drawn in.</div>
+        <div class="prow"><button id="bPhAdd">+ Add phase</button><button id="bPhDel">Delete phase</button></div>
       </div>
       <div class="pbody" id="pPitch">
         <div class="ptitle">Camera 1 <span class="muted">· main halfway camera</span></div>
@@ -387,15 +490,23 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
     <tr><td><kbd>L</kbd></td><td>Loop the selected clip</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>Stop clip playback</td></tr>
   </table>
+  <h3>Presenting</h3>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Space</kbd> or click</td><td>Next step: phase, freeze, clip, slide</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Back</td></tr>
+    <tr><td><kbd>B</kbd> <kbd>N</kbd></td><td>Black screen, presenter notes</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Stop presenting</td></tr>
+  </table>
   </div><div>
   <h3>Drawing</h3>
   <table>
     <tr><td><kbd>D</kbd></td><td>Freeze the frame and open draw mode</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>Back to the video (unsaved work becomes a draft)</td></tr>
     <tr><td><kbd>K</kbd> <kbd>P</kbd></td><td>Key on/off, calibrate the pitch</td></tr>
-    <tr><td><kbd>V</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>W</kbd> <kbd>U</kbd></td><td>Select, pass, run, dribble, curve</td></tr>
-    <tr><td><kbd>N</kbd> <kbd>C</kbd> <kbd>S</kbd> <kbd>H</kbd> <kbd>J</kbd></td><td>Line, ring, spotlight, pointer, link</td></tr>
-    <tr><td><kbd>Z</kbd> <kbd>X</kbd> <kbd>O</kbd> <kbd>M</kbd> <kbd>T</kbd></td><td>Zone, area, offside, measure, label</td></tr>
+    <tr><td><kbd>V</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>W</kbd> <kbd>U</kbd> <kbd>N</kbd> <kbd>F</kbd></td><td>Select, pass, run, dribble, curve, line, pen</td></tr>
+    <tr><td><kbd>C</kbd> <kbd>S</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>X</kbd></td><td>Ring, spotlight, pointer, link, vision cone, zone, area</td></tr>
+    <tr><td><kbd>O</kbd> <kbd>M</kbd> <kbd>G</kbd> <kbd>T</kbd></td><td>Offside, measure, magnifier, label</td></tr>
+    <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Tactics board: our player, opponent, ball</td></tr>
     <tr><td><kbd>Enter</kbd></td><td>Finish a link or area</td></tr>
     <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo (add <kbd>Shift</kbd> to redo)</td></tr>
     <tr><td><kbd>Delete</kbd></td><td>Delete the selected effect</td></tr>
@@ -405,6 +516,21 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
   </div></div>
   <div class="foot"><span style="flex:1"></span><button class="primary" data-close>Close</button></div>
 </div></div>
+
+<div class="modal" id="pickModal"><div class="card pick">
+  <h2>Add clips and frames</h2>
+  <p class="muted">Pick from any coded game. Each item becomes a slide, in the order you tick them.</p>
+  <div class="pickrow"><div id="pickGames" class="pickgames"></div>
+    <div class="pickmain"><div class="tabs"><button data-pk="clips" class="on">Clips</button><button data-pk="frames">Frames</button></div><div id="pickList" class="picklist"></div></div></div>
+  <div class="foot"><span class="muted" id="pickInfo"></span><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="pickAdd">Add slides</button></div>
+</div></div>
+<div class="modal" id="linkModal"><div class="card">
+  <h2>Link videos</h2>
+  <p class="muted">These clip slides need their match video. Pick each file once; in Chrome it's remembered for next time.</p>
+  <div id="linkList"></div>
+  <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="linkGo">Start presenting</button></div>
+</div></div>
+<div id="show"><video id="showVideo" playsinline></video><canvas id="showCv"></canvas><div id="showNotes"></div><div id="showCount"></div></div>
 
 <div id="toast"></div>
 
@@ -710,7 +836,7 @@ $('#frameList').addEventListener('click', async e => {
   const item = e.target.closest('.item'); if (!item) return;
   const f = game.frames.find(x => x.id === item.dataset.id); if (!f) return;
   const act = e.target.closest('button')?.dataset.act;
-  if (act === 'del') { game.frames = game.frames.filter(x => x !== f); persist(); renderFrames(); dirtyTL = true; return; }
+  if (act === 'del') { game.frames = game.frames.filter(x => x !== f); idb.del('images', imgKey('frame', game.key, f.id)).catch(() => {}); persist(); renderFrames(); dirtyTL = true; return; }
   if (D.on) exitDraw(true);
   video.pause(); active = null;
   await seekTo(f.t);
@@ -867,22 +993,29 @@ function calcCal(pts) {
 }
 
 
+
 /* ---------- effects ---------- */
 const FX = [
   {id: 'select', name: 'Select', key: 'v', hint: 'Click an effect to select it. Drag it to move, drag a handle to reshape.'},
+  {id: 'us', name: 'Our player', short: 'Us', key: '1', mode: 'click', stay: true, only: 'board', hint: 'Click to add our players. Esc when done.'},
+  {id: 'them', name: 'Opponent', short: 'Them', key: '2', mode: 'click', stay: true, only: 'board', hint: 'Click to add opponents. Esc when done.'},
+  {id: 'ball', name: 'Ball', key: '3', mode: 'click', only: 'board', hint: 'Click to place the ball.'},
   {id: 'pass', name: 'Pass', key: 'a', mode: 'drag', ground: true, hint: 'Drag from the passer to the target.'},
   {id: 'run', name: 'Run', key: 'r', mode: 'drag', ground: true, hint: 'Drag along the run.'},
   {id: 'dribble', name: 'Dribble', key: 'w', mode: 'drag', ground: true, hint: 'Drag along the carry.'},
   {id: 'curve', name: 'Curve', key: 'u', mode: 'drag', ground: true, hint: 'Drag start to end, then pull the middle handle to bend it.'},
   {id: 'line', name: 'Line', key: 'n', mode: 'drag', ground: true, hint: 'Drag to draw a line.'},
+  {id: 'pen', name: 'Pen', key: 'f', mode: 'free', ground: true, hint: 'Draw freehand.'},
   {id: 'ring', name: 'Ring', key: 'c', mode: 'drag', ground: true, hint: 'Drag out from the player\'s feet.'},
-  {id: 'spot', name: 'Spotlight', short: 'Spot', key: 's', mode: 'drag', ground: true, hint: 'Drag out from the player\'s feet. Darkens everything else.'},
-  {id: 'pointer', name: 'Pointer', key: 'h', mode: 'click', ground: true, hint: 'Click the player\'s feet (above the head when 2D).'},
-  {id: 'link', name: 'Link', key: 'j', mode: 'multi', ground: true, hint: 'Click each player in turn. Double-click or Enter to finish.'},
+  {id: 'spot', name: 'Spotlight', short: 'Spot', key: 's', mode: 'drag', ground: true, only: 'frame', hint: 'Drag out from the player\'s feet. Adds a light beam.'},
+  {id: 'pointer', name: 'Pointer', key: 'h', mode: 'click', ground: true, stay: true, only: 'frame', hint: 'Click each player\'s feet (above the head when 2D). Esc when done.'},
+  {id: 'link', name: 'Link', key: 'j', mode: 'multi', ground: true, stay: true, hint: 'Click each player in turn. Enter starts a new link, Esc when done.'},
+  {id: 'cone', name: 'Vision cone', short: 'Cone', key: 'e', mode: 'drag', ground: true, hint: 'Drag from the player in the direction they are looking. Size sets the width.'},
   {id: 'zone', name: 'Zone', key: 'z', mode: 'drag', ground: true, hint: 'Drag corner to corner.'},
-  {id: 'area', name: 'Area', key: 'x', mode: 'multi', ground: true, hint: 'Click the corners. Double-click or Enter to finish.'},
+  {id: 'area', name: 'Area', key: 'x', mode: 'multi', ground: true, stay: true, hint: 'Click the corners. Enter closes it, Esc when done.'},
   {id: 'offside', name: 'Offside', key: 'o', mode: 'click', groundOnly: true, hint: 'Click the last defender\'s feet. Drag to adjust.'},
   {id: 'measure', name: 'Measure', key: 'm', mode: 'drag', groundOnly: true, hint: 'Drag between two spots on the pitch.'},
+  {id: 'mag', name: 'Magnifier', short: 'Magnify', key: 'g', mode: 'drag', only: 'frame', hint: 'Drag out from the spot to zoom in on. Size sets the zoom.'},
   {id: 'text', name: 'Label', key: 't', mode: 'click', hint: 'Click where the label goes, type, then Enter.'},
 ];
 const FX_BY = Object.fromEntries(FX.map(f => [f.id, f]));
@@ -902,15 +1035,22 @@ const ICON = {
   offside: '<path d="M9 7h14l5 18H4z" stroke-width="1.3" opacity=".5"/><path d="M17 4v24"/>',
   measure: '<path d="M5 22L27 10"/><path d="M3.5 18.5l3 7M25.5 6.5l3 7" stroke-width="2"/>',
   text: '<rect x="4" y="9" width="24" height="14" rx="2"/><path d="M11 13h10M16 13v7"/>',
+  pen: '<path d="M5 24c3-1 4-8 8-8s3 7 7 6 5-9 7-11"/>',
+  mag: '<circle cx="14" cy="14" r="8.5"/><path d="M20.5 20.5L27 27" stroke-width="3.2"/><path d="M10.5 14h7M14 10.5v7" stroke-width="2"/>',
+  cone: '<path d="M6 16L26 6v20z" fill="currentColor" fill-opacity=".25"/><circle cx="6" cy="16" r="3" fill="currentColor"/>',
+  us: '<circle cx="16" cy="13" r="7" fill="#E3001B" stroke="#fff" stroke-width="2"/><path d="M11 26h10" stroke-width="3"/>',
+  them: '<circle cx="16" cy="16" r="7" fill="#2B3A55" stroke="#fff" stroke-width="2"/>',
+  ball: '<circle cx="16" cy="16" r="6" fill="#fff" stroke="#111" stroke-width="2"/>',
 };
 const svgIcon = id => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>`;
 
 function defaultKey() { return {on: false, samples: [], excl: [], tol: .5, soft: .4}; }
-const D = {on: false, tool: 'pass', shapes: [], undo: [], redo: [], sel: -1, drag: null, frameId: null, t: 0, base: '',
-  def: {color: '#FFD60A', w: 'M', op: 1, keyed: true, flat: false},
+const D = {on: false, ctx: 'frame', tool: 'pass', shapes: [], undo: [], redo: [], sel: -1, drag: null, frameId: null, t: 0, base: '',
+  def: {color: '#FFD60A', w: 'M', op: 1, keyed: true, flat: false, num: false},
   cal: {pts: []}, cc: {n: 0, ok: false}, calMode: false, calSel: null, calLast: null,
   key: defaultKey(), pick: null, tab: 'fx', multi: null, hover: null};
 const K = {img: null, ana: null, maskCv: null, viewCv: null, view: false, layer: null, raf: 0};
+let PAINT_SRC = null, PN = new Map();
 const hasCal = () => !!(D.cc && D.cc.ok);
 const curHm = () => hasCal() ? D.cc.Hm : null;
 const gp = (m, W, H) => { const q = proj(D.cc.Hm, m.x, m.y); return {x: q.u * W, y: q.v * H}; };
@@ -963,6 +1103,7 @@ function ribbon(p, hw) {
   }
   return L.concat(R.reverse());
 }
+function chaikin(p, it = 2) { for (let k = 0; k < it && p.length > 2; k++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q.push(p[p.length - 1]); p = q; } return p; }
 function quadPts(a, c, b, n = 40) { return Array.from({length: n + 1}, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }); }
 function zigzag(a, b, ww) {
   const d = V.sub(b, a), L = V.len(d); if (L < 1e-6) return [a, b];
@@ -992,6 +1133,7 @@ function linePath(s, pl) {
   if (s.type === 'curve') return quadPts(P[0], P[2] || P[1], P[1]);
   if (s.type === 'dribble') return zigzag(P[0], P[1], pl.ww);
   if (s.type === 'offside') return [[P[0][0], 0], [P[0][0], PW]];
+  if (s.type === 'pen') return chaikin(P, 2);
   return P;
 }
 function addPath(ctx, pl, poly) {
@@ -1013,7 +1155,14 @@ function pointerTri(s, W, H, Hm) {
 }
 
 /* ---------- painting ---------- */
-const LINEY = new Set(['pass', 'run', 'dribble', 'curve', 'line', 'offside', 'measure']);
+const LINEY = new Set(['pass', 'run', 'dribble', 'curve', 'line', 'offside', 'measure', 'pen']);
+const TOPFX = new Set(['text', 'mag', 'player']);
+function conePoly(s, pl) {
+  const a = pl.P(s.pts[0]), b = pl.P(s.pts[1]), d = V.sub(b, a), L = V.len(d);
+  const half = {S: 15, M: 22, L: 32}[s.w || 'M'] * Math.PI / 180, base = Math.atan2(d[1], d[0]);
+  return [a, ...Array.from({length: 17}, (_, i) => { const an = base - half + i / 16 * 2 * half; return [a[0] + Math.cos(an) * L, a[1] + Math.sin(an) * L]; })];
+}
+const playerR = (s, W) => W * .0105 * ({S: .8, M: 1, L: 1.25}[s.w || 'M']) * (s.team === 'ball' ? .6 : 1);
 function drawBody(ctx, s, W, H, Hm) {
   const t = s.type; if (t === 'text') return;
   const pl = plane(s, W, H, Hm), ww = pl.ww;
@@ -1022,7 +1171,7 @@ function drawBody(ctx, s, W, H, Hm) {
   if (LINEY.has(t)) {
     const path = linePath(s, pl), L = polyLen(path);
     if (L > ww * .3) {
-      const w2 = t === 'measure' ? ww * .45 : t === 'offside' ? ww * .6 : ww, polys = [];
+      const w2 = t === 'measure' ? ww * .45 : t === 'offside' ? ww * .6 : t === 'pen' ? ww * .8 : ww, polys = [];
       let body = path;
       if (['pass', 'run', 'dribble', 'curve'].includes(t)) {
         const hl = Math.min(L * .45, w2 * 4.2), tip = path[path.length - 1], base = pointAt(path, L - hl);
@@ -1042,15 +1191,23 @@ function drawBody(ctx, s, W, H, Hm) {
       else { ctx.lineWidth = ww * .7; ctx.beginPath(); ctx.ellipse(c[0], c[1], H * .022, H * .009, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
   } else if (t === 'ring' || t === 'spot') {
-    const c = pl.P(s.pts[0]), e = pl.P(s.pts[1]);
+    const c = pl.P(s.pts[0]), e = pl.P(s.pts[1]), sp = t === 'spot';
     if (s.g) {
       const r = V.len(V.sub(e, c));
       if (r > .2) {
-        if (t === 'ring') { ctx.globalAlpha = (s.op ?? 1) * .18; ctx.beginPath(); addPath(ctx, pl, circ(c, r, 72)); ctx.fill(); ctx.globalAlpha = s.op ?? 1; }
-        ringFill(ctx, pl, c, r, ww * .4);
+        ctx.globalAlpha = (s.op ?? 1) * (sp ? .35 : .18); ctx.beginPath(); addPath(ctx, pl, circ(c, r, 72)); ctx.fill(); ctx.globalAlpha = s.op ?? 1;
+        ringFill(ctx, pl, c, r, ww * (sp ? .22 : .4));
       }
     } else {
-      ctx.lineWidth = ww; ctx.beginPath(); ctx.ellipse(c[0], c[1], Math.max(3, Math.abs(e[0] - c[0])), Math.max(3, Math.abs(e[1] - c[1])), 0, 0, Math.PI * 2); ctx.stroke();
+      const rx = Math.max(3, Math.abs(e[0] - c[0])), ry = Math.max(3, Math.abs(e[1] - c[1]));
+      if (sp) { ctx.globalAlpha = (s.op ?? 1) * .35; ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = s.op ?? 1; }
+      ctx.lineWidth = sp ? ww * .6 : ww; ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (t === 'cone') {
+    if (V.len(V.sub(pl.P(s.pts[1]), pl.P(s.pts[0]))) > ww) {
+      const poly = conePoly(s, pl);
+      ctx.shadowBlur = 0; ctx.globalAlpha = (s.op ?? 1) * .3; ctx.beginPath(); addPath(ctx, pl, poly); ctx.fill();
+      ctx.globalAlpha = s.op ?? 1; ctx.lineWidth = lw(s, H) * .5; ctx.beginPath(); addPath(ctx, pl, poly); ctx.stroke();
     }
   } else if (t === 'zone' || t === 'area') {
     const P = s.pts.map(pl.P);
@@ -1066,14 +1223,51 @@ function drawBody(ctx, s, W, H, Hm) {
     const tri = pointerTri(s, W, H, Hm);
     ctx.beginPath(); tri.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke();
+    if (s.num && PN.has(s.id)) {
+      const sz = tri[2][0] - tri[1][0], r = sz * .48, cx = tri[0][0], cy = tri[1][1] - r * 1.25;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = s.color; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isLight(s.color) ? '#111' : '#fff'; ctx.font = `700 ${r * 1.35}px "Barlow Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(PN.get(s.id)), cx, cy + r * .06);
+    }
   }
   ctx.restore();
 }
-function drawSpotDim(ctx, s, W, H, Hm) {
-  const o = outlinePx(s, W, H, Hm);
-  ctx.save(); ctx.fillStyle = `rgba(0,0,0,${.55 * (s.op ?? 1)})`;
-  ctx.beginPath(); ctx.rect(0, 0, W, H); if (o.pts.every(p => isFinite(p[0]))) { o.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
-  ctx.fill('evenodd'); ctx.restore();
+function drawBeam(ctx, s, W, H, Hm) {
+  const q = outlinePx(s, W, H, Hm).pts; if (q.some(p => !isFinite(p[0]))) return;
+  let L = q[0], R = q[0], cy = 0; for (const p of q) { if (p[0] < L[0]) L = p; if (p[0] > R[0]) R = p; cy += p[1] / q.length; }
+  const bw = R[0] - L[0]; if (bw < 4) return;
+  let h = bw * 2.6;
+  if (s.g) { const m = s.pts[0], a = proj(Hm, m.x - .5, m.y), b = proj(Hm, m.x + .5, m.y); h = Math.hypot((b.u - a.u) * W, (b.v - a.v) * H) * 6.5; }
+  const cx = (L[0] + R[0]) / 2, top = cy - h, tw = bw * .2;
+  const gr = ctx.createLinearGradient(0, cy, 0, top); gr.addColorStop(0, hexA(s.color, .45 * (s.op ?? 1))); gr.addColorStop(1, hexA(s.color, 0));
+  ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(L[0], L[1]); ctx.lineTo(cx - tw, top); ctx.lineTo(cx + tw, top); ctx.lineTo(R[0], R[1]);
+  q.filter(p => p[1] >= cy).sort((a, b) => b[0] - a[0]).forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function drawMag(ctx, s, W, H) {
+  const src = PAINT_SRC; if (!src) return;
+  const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height; if (!sw) return;
+  const c = [s.pts[0].x * W, s.pts[0].y * H], r = Math.hypot((s.pts[1].x - s.pts[0].x) * W, (s.pts[1].y - s.pts[0].y) * H); if (r < 6) return;
+  const z = {S: 1.6, M: 2.2, L: 3.2}[s.w || 'M'], kx = sw / W, ky = sh / H, rr = r / z;
+  ctx.save(); ctx.globalAlpha = s.op ?? 1;
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = r * .15; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.save(); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.clip();
+  try { ctx.drawImage(src, (c[0] - rr) * kx, (c[1] - rr) * ky, 2 * rr * kx, 2 * rr * ky, c[0] - r, c[1] - r, 2 * r, 2 * r); } catch (e) {}
+  ctx.restore();
+  ctx.lineWidth = Math.max(2, lw(s, H) * .8); ctx.strokeStyle = s.color; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function drawPlayer(ctx, s, W, H, Hm) {
+  const m = s.pts[0]; let x, y;
+  if (s.g) { if (!Hm) return; const q = proj(Hm, m.x, m.y); x = q.u * W; y = q.v * H; } else { x = m.x * W; y = m.y * H; }
+  const sz = {S: .8, M: 1, L: 1.25}[s.w || 'M'], r = playerR(s, W);
+  ctx.save(); ctx.globalAlpha = s.op ?? 1;
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = r * .7; ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = Math.max(1.2, r * .26); ctx.strokeStyle = s.team === 'ball' ? '#111' : '#fff'; ctx.stroke();
+  if (s.label && s.team !== 'ball') {
+    const fs = H * .027 * sz; ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = fs * .25; ctx.fillStyle = '#fff'; ctx.fillText(s.label.toUpperCase(), x, y + r + fs * .12);
+  }
+  ctx.restore();
 }
 function textBox(ctx, W, H, s) {
   const fs = H * TEXT_SIZE[s.w || 'M'];
@@ -1106,9 +1300,9 @@ function drawLabels(ctx, s, W, H, Hm) {
 // draws every effect: spot dimming, keyed effects (masked by the grass key), unkeyed effects, then labels
 function paint(ctx, W, H, shapes, Hm, maskCv, dpr) {
   const cw = ctx.canvas.width, ch = ctx.canvas.height, vis = shapes.filter(s => !s.g || Hm);
+  PN = new Map(); let n = 0; vis.forEach(s => { if (s.type === 'pointer') PN.set(s.id, ++n); });
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  vis.filter(s => s.type === 'spot').forEach(s => drawSpotDim(ctx, s, W, H, Hm));
-  const keyed = vis.filter(s => s.keyed && s.type !== 'text');
+  const keyed = vis.filter(s => s.keyed && !TOPFX.has(s.type));
   if (keyed.length && maskCv) {
     if (!paint.layer) paint.layer = document.createElement('canvas');
     const L = paint.layer; if (L.width !== cw || L.height !== ch) { L.width = cw; L.height = ch; }
@@ -1118,20 +1312,25 @@ function paint(ctx, W, H, shapes, Hm, maskCv, dpr) {
     lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(maskCv, 0, 0, cw, ch); lx.globalCompositeOperation = 'source-over';
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   } else keyed.forEach(s => drawBody(ctx, s, W, H, Hm));
-  vis.filter(s => !s.keyed && s.type !== 'text').forEach(s => drawBody(ctx, s, W, H, Hm));
+  vis.filter(s => !s.keyed && !TOPFX.has(s.type)).forEach(s => drawBody(ctx, s, W, H, Hm));
+  vis.filter(s => s.type === 'spot').forEach(s => drawBeam(ctx, s, W, H, Hm));
+  vis.filter(s => s.type === 'mag').forEach(s => drawMag(ctx, s, W, H));
+  vis.filter(s => s.type === 'player' && s.team !== 'ball').forEach(s => drawPlayer(ctx, s, W, H, Hm));
+  vis.filter(s => s.type === 'player' && s.team === 'ball').forEach(s => drawPlayer(ctx, s, W, H, Hm));
   vis.forEach(s => drawLabels(ctx, s, W, H, Hm));
 }
 
 /* ---------- overlay, selection, hit tests ---------- */
 function layoutCanvas() {
   const r = stage.getBoundingClientRect();
-  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const brd = D.on && D.ctx === 'board', vw = brd ? 1130 : video.videoWidth || 16, vh = brd ? 760 : video.videoHeight || 9;
   const s = Math.min(r.width / vw, r.height / vh);
   const w = vw * s, h = vh * s;
   content = {x: (r.width - w) / 2, y: (r.height - h) / 2, w, h};
   const dpr = devicePixelRatio || 1;
   Object.assign(dc.style, {left: content.x + 'px', top: content.y + 'px', width: w + 'px', height: h + 'px'});
   dc.width = Math.max(1, Math.round(w * dpr)); dc.height = Math.max(1, Math.round(h * dpr));
+  if (brd) { const bg = $('#boardBg'); Object.assign(bg.style, {left: dc.style.left, top: dc.style.top, width: dc.style.width, height: dc.style.height}); bg.width = dc.width; bg.height = dc.height; drawPitchBg(bg.getContext('2d'), bg.width, bg.height); }
   drawOverlay();
 }
 new ResizeObserver(() => { layoutCanvas(); sizeTimeline(); }).observe(stage);
@@ -1140,11 +1339,22 @@ function drawOverlay() {
   const dpr = devicePixelRatio || 1, W = content.w, H = content.h;
   dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dc.width, dc.height);
   if (!D.on) return;
-  const Hm = curHm();
+  const Hm = curHm(); PAINT_SRC = D.ctx === 'frame' ? video : null;
   paint(dctx, W, H, D.shapes, Hm, D.key.on ? K.maskCv : null, dpr);
   dctx.setTransform(1, 0, 0, 1, 0, 0);
   if (K.view && K.viewCv) dctx.drawImage(K.viewCv, 0, 0, dc.width, dc.height);
   dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (D.ctx === 'board' && BOARD && BOARD.phase > 0) {
+    const prev = BOARD.slide.board.phases[BOARD.phase - 1].shapes.filter(s => s.type === 'player');
+    dctx.save();
+    for (const s of D.shapes) {
+      if (s.type !== 'player') continue; const o = prev.find(q => q.id === s.id); if (!o) continue;
+      const a = gp(o.pts[0], W, H), b = gp(s.pts[0], W, H); if (Math.hypot(a.x - b.x, a.y - b.y) < 3) continue;
+      dctx.globalAlpha = .35; dctx.fillStyle = s.color; dctx.beginPath(); dctx.arc(a.x, a.y, playerR(s, W), 0, Math.PI * 2); dctx.fill();
+      dctx.globalAlpha = .7; dctx.strokeStyle = '#fff'; dctx.setLineDash([4, 4]); dctx.lineWidth = 1.5; dctx.beginPath(); dctx.moveTo(a.x, a.y); dctx.lineTo(b.x, b.y); dctx.stroke(); dctx.setLineDash([]);
+    }
+    dctx.restore();
+  }
   if (D.calMode) drawCalGuide(dctx, W, H);
   else {
     if (D.sel >= 0 && D.shapes[D.sel]) drawSelection(dctx, W, H, D.shapes[D.sel], Hm);
@@ -1155,7 +1365,7 @@ function drawOverlay() {
   }
 }
 function handlesOf(s, W, H, Hm) {
-  if (!s || s.type === 'text' || (s.g && !Hm)) return [];
+  if (!s || s.type === 'text' || s.type === 'pen' || s.type === 'player' || (s.g && !Hm)) return [];
   return s.pts.map((m, i) => ({i, ...(s.g ? gp(m, W, H) : {x: m.x * W, y: m.y * H})}));
 }
 function drawSelection(ctx, W, H, s, Hm) {
@@ -1179,6 +1389,9 @@ function outlinePx(s, W, H, Hm) {
   if (s.type === 'zone') { const a = pl.P(s.pts[0]), b = pl.P(s.pts[1]); return {closed: true, pts: [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(J)}; }
   if (s.type === 'area') return {closed: s.pts.length > 2, pts: s.pts.map(pl.P).map(J)};
   if (s.type === 'pointer') return {closed: true, pts: pointerTri(s, W, H, Hm)};
+  if (s.type === 'mag') { const c = [s.pts[0].x * W, s.pts[0].y * H]; return {closed: true, pts: circ(c, Math.hypot((s.pts[1].x - s.pts[0].x) * W, (s.pts[1].y - s.pts[0].y) * H), 48)}; }
+  if (s.type === 'player') { const q = pl.J(pl.P(s.pts[0])); return {closed: true, pts: circ(q, playerR(s, W) + 5, 16)}; }
+  if (s.type === 'cone') return {closed: true, pts: conePoly(s, pl).map(J)};
   return {closed: false, pts: linePath(s, pl).map(J)};
 }
 function shapeHit(s, p, W, H, Hm) {
@@ -1201,8 +1414,13 @@ function hitHandle(s, p) {
 
 /* ---------- shapes, undo ---------- */
 function mkShape(type, pts, g) {
-  const s = {id: uid(), type, pts, g, color: D.def.color, w: D.def.w, op: D.def.op, keyed: type !== 'text' && type !== 'pointer' && D.def.keyed};
+  const s = {id: uid(), type, pts, g, color: D.def.color, w: D.def.w, op: D.def.op, keyed: !['text', 'pointer', 'mag'].includes(type) && D.def.keyed};
+  if (type === 'pointer') s.num = D.def.num;
   return s;
+}
+function mkPlayer(team, pos) {
+  const b = BOARD?.slide.board, n = D.shapes.filter(s => s.type === 'player' && s.team === team).length + 1;
+  return {id: uid(), type: 'player', team, label: team === 'us' ? String(n) : '', pts: [pos], g: true, color: team === 'us' ? b?.ours || '#E3001B' : team === 'them' ? b?.theirs || '#2B3A55' : '#FFFFFF', w: 'M', op: 1, keyed: false};
 }
 function snapshot() { D.undo.push(JSON.stringify(D.shapes)); if (D.undo.length > 150) D.undo.shift(); D.redo = []; }
 function undo() { if (D.multi != null) finishMulti(); if (!D.undo.length) return; D.redo.push(JSON.stringify(D.shapes)); D.shapes = JSON.parse(D.undo.pop()); D.sel = -1; renderProps(); drawOverlay(); }
@@ -1412,14 +1630,14 @@ function updateKeyUI() {
 
 /* ---------- panels ---------- */
 function renderFxGrid() {
-  $('#fxGrid').innerHTML = FX.map(f => `<button class="fx" data-fx="${f.id}" title="${f.name} (${f.key.toUpperCase()})">${svgIcon(f.id)}<span>${f.short || f.name}</span></button>`).join('');
+  $('#fxGrid').innerHTML = FX.filter(f => !f.only || f.only === D.ctx).map(f => `<button class="fx" data-fx="${f.id}" title="${f.name} (${f.key.toUpperCase()})">${svgIcon(f.id)}<span>${f.short || f.name}</span></button>`).join('');
 }
 function showPTab(tab) {
   D.tab = tab; D.calMode = tab === 'pitch';
   if (tab !== 'key') D.pick = null;
   if (D.calMode && D.multi != null) finishMulti();
   $$('#propPanel .ptabs button').forEach(b => b.classList.toggle('on', b.dataset.ptab === tab));
-  $('#pFx').classList.toggle('on', tab === 'fx'); $('#pKey').classList.toggle('on', tab === 'key'); $('#pPitch').classList.toggle('on', tab === 'pitch');
+  $('#pFx').classList.toggle('on', tab === 'fx'); $('#pBoard').classList.toggle('on', tab === 'board'); $('#pKey').classList.toggle('on', tab === 'key'); $('#pPitch').classList.toggle('on', tab === 'pitch');
   updateKeyUI(); updateCalUI(); renderProps(); drawOverlay();
 }
 function toggleCal() { showPTab(D.calMode ? 'fx' : 'pitch'); }
@@ -1430,7 +1648,7 @@ function setTool(t) {
   if (D.tab !== 'fx') showPTab('fx'); else { renderProps(); drawOverlay(); }
 }
 function renderProps() {
-  const s = D.sel >= 0 ? D.shapes[D.sel] : null, type = s ? s.type : D.tool, fx = FX_BY[type] || FX_BY.select, src = s || D.def;
+  const s = D.sel >= 0 ? D.shapes[D.sel] : null, type = s ? s.type : D.tool, fx = (s?.type === 'player' ? FX_BY[s.team] : FX_BY[type]) || FX_BY.select, src = s || D.def;
   $$('#fxGrid .fx').forEach(b => b.classList.toggle('on', b.dataset.fx === D.tool && !D.calMode));
   $('#pTitle').innerHTML = `${esc(fx.name)}${s ? ' <span class="muted">· selected</span>' : ''}`;
   $('#pHint').textContent = s ? 'Changes apply to the selected effect.' : fx.hint || '';
@@ -1442,7 +1660,10 @@ function renderProps() {
   $('#pKeyed').checked = s ? !!s.keyed : D.def.keyed; $('#pKeyed').disabled = type === 'text';
   $('#pFlat').checked = s ? !s.g : (D.def.flat || !hasCal());
   $('#pFlat').disabled = !hasCal() || !!fx.groundOnly || type === 'text';
-  $('#pTextRow').style.display = s?.type === 'text' ? '' : 'none'; if (s?.type === 'text' && document.activeElement !== $('#pText')) $('#pText').value = s.text || '';
+  const tx = s?.type === 'text' || s?.type === 'player';
+  $('#pTextRow').style.display = tx ? '' : 'none'; $('#pTextLbl').textContent = s?.type === 'player' ? 'Label' : 'Text';
+  if (tx && document.activeElement !== $('#pText')) $('#pText').value = (s.type === 'player' ? s.label : s.text) || '';
+  $('#pNumRow').style.display = type === 'pointer' ? '' : 'none'; $('#pNum').checked = s ? !!s.num : D.def.num;
   $('#pDel').style.display = s ? '' : 'none';
   const hidden = hasCal() ? 0 : D.shapes.filter(x => x.g).length;
   $('#pNote').textContent = !hasCal() ? `Not calibrated, so effects are drawn flat (2D). Press Calibrate to put them on the pitch.${hidden ? ` ${hidden} pitch effect${hidden === 1 ? ' is' : 's are'} hidden until then.` : ''}` : '';
@@ -1457,11 +1678,12 @@ function updateBadge() {
 }
 function setProp(k, v, noSnap) {
   const s = D.sel >= 0 ? D.shapes[D.sel] : null;
+  if (k === 'num') { D.def.num = v; if (D.shapes.some(x => x.type === 'pointer')) { snapshot(); D.shapes.forEach(x => { if (x.type === 'pointer') x.num = v; }); } renderProps(); drawOverlay(); return; }
   if (k === 'flat') {
     D.def.flat = v;
     if (s && s.type !== 'text' && hasCal() && !FX_BY[s.type].groundOnly && (!s.g) !== v) { snapshot(); convertShape(s, !v); }
   } else {
-    if (k !== 'text') D.def[k] = v;
+    if (k !== 'text' && k !== 'label') D.def[k] = v;
     if (s && !(k === 'keyed' && s.type === 'text')) { if (!noSnap) snapshot(); s[k] = v; }
   }
   renderProps(); drawOverlay();
@@ -1474,7 +1696,8 @@ $('#pOp').addEventListener('pointerdown', () => { if (D.sel >= 0) snapshot(); })
 $('#pOp').addEventListener('input', e => setProp('op', e.target.value / 100, true));
 $('#pKeyed').addEventListener('change', e => setProp('keyed', e.target.checked));
 $('#pFlat').addEventListener('change', e => setProp('flat', e.target.checked));
-$('#pText').addEventListener('change', e => { const v = e.target.value.trim(); if (v) setProp('text', v); });
+$('#pText').addEventListener('change', e => { const v = e.target.value.trim(), s = D.shapes[D.sel]; if (s?.type === 'player') setProp('label', v); else if (v) setProp('text', v); });
+$('#pNum').addEventListener('change', e => setProp('num', e.target.checked));
 $('#pText').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
 $('#pDel').onclick = deleteSel;
 $('#fxGrid').addEventListener('click', e => { const b = e.target.closest('.fx'); if (b) setTool(b.dataset.fx); });
@@ -1508,8 +1731,8 @@ function enterDraw() {
   D.frameId = f ? f.id : null; D.shapes = (f ? clone(f.shapes) : []).map(normShape);
   D.cal = {pts: clone(f?.cal?.pts || [])}; D.key = normKey(clone(f?.key || game.keyDef || defaultKey()));
   D.undo = []; D.redo = []; D.sel = -1; D.drag = null; D.multi = null; D.hover = null; D.pick = null; D.calSel = null; D.calLast = null;
-  K.img = null; K.view = false; K.maskCv = K.viewCv = null;
-  recalcCal(); D.base = sig();
+  K.img = null; K.view = false; K.maskCv = K.viewCv = null; D.ctx = 'frame'; document.body.classList.remove('board'); $('#dmode').textContent = 'DRAW';
+  recalcCal(); D.base = sig(); renderFxGrid();
   const inClip = game.clips.find(c => D.t >= c.start && D.t <= c.end);
   $('#dTime').textContent = fmt(D.t, true); $('#dClip').textContent = inClip ? inClip.label : '';
   document.body.classList.add('drawing');
@@ -1518,6 +1741,7 @@ function enterDraw() {
 }
 function exitDraw(save) {
   if (!D.on) return;
+  if (D.ctx === 'board') return exitBoard();
   commitText(); if (D.multi != null) finishMulti();
   if (save && sig() !== D.base) { const had = D.frameId; const f = storeFrame(true); if (f) toast('Draft saved to Frames'); else if (had) toast('Frame removed'); }
   D.on = false; D.sel = -1; D.pick = null; D.calMode = false; K.view = false; K.maskCv = K.viewCv = null; K.img = null;
@@ -1533,10 +1757,11 @@ function storeFrame(draft) {
   let f = game.frames.find(f => f.id === D.frameId);
   if (!f) { f = {id: uid(), t: D.t, shapes: []}; game.frames.push(f); D.frameId = f.id; }
   f.shapes = clone(D.shapes); f.cal = {pts: clone(D.cal.pts)}; f.key = clone(D.key); f.draft = !!draft; f.updated = Date.now();
-  persist(); dirtyTL = true; renderFrames();
+  persist(); dirtyTL = true; renderFrames(); saveFrameImage(game.key, f.id);
   return f;
 }
 function saveFrame() {
+  if (D.ctx === 'board') { boardStore(); toast('Board saved'); return; }
   commitText(); if (D.multi != null) finishMulti();
   const f = storeFrame(false);
   if (f) { D.base = sig(); toast('Saved to Frames'); } else toast('Nothing to save yet');
@@ -1584,8 +1809,14 @@ dc.addEventListener('pointerdown', e => {
   if (D.tool === 'text') { const i = hitShape(p); if (i >= 0 && D.shapes[i].type === 'text') showTextInput(D.shapes[i].pts[0], i); else showTextInput(p, -1); return; }
   const fx = FX_BY[D.tool];
   if (fx.groundOnly && !hasCal()) { toast(`${fx.name} needs the pitch calibrated first (P)`); return; }
-  const g = !!(fx.groundOnly || (fx.ground && hasCal() && !D.def.flat));
+  const g = D.tool === 'mag' ? false : !!(fx.groundOnly || fx.only === 'board' || (fx.ground && hasCal() && !D.def.flat));
   const m = planePt(g, p);
+  if (fx.mode === 'free') { snapshot(); D.shapes.push(mkShape('pen', [m], g)); D.sel = D.shapes.length - 1; D.drag = {mode: 'free', last: [p.x * content.w, p.y * content.h]}; dc.setPointerCapture(e.pointerId); drawOverlay(); return; }
+  if (D.tool === 'ball') {
+    const bi = D.shapes.findIndex(s => s.type === 'player' && s.team === 'ball'); snapshot();
+    if (bi >= 0) { D.shapes[bi].pts = [m]; D.sel = bi; } else { D.shapes.push(mkPlayer('ball', m)); D.sel = D.shapes.length - 1; }
+    D.drag = {mode: 'place'}; dc.setPointerCapture(e.pointerId); renderProps(); drawOverlay(); return;
+  }
   if (fx.mode === 'multi') {
     if (D.multi == null) { snapshot(); D.shapes.push(mkShape(D.tool, [m], g)); D.multi = D.shapes.length - 1; D.sel = D.multi; renderProps(); }
     else D.shapes[D.multi].pts.push(m);
@@ -1593,7 +1824,7 @@ dc.addEventListener('pointerdown', e => {
   }
   snapshot();
   const pts = fx.mode === 'click' ? [m] : D.tool === 'curve' ? [m, {...m}, {...m}] : [m, {...m}];
-  D.shapes.push(mkShape(D.tool, pts, g)); D.sel = D.shapes.length - 1;
+  D.shapes.push(D.tool === 'us' || D.tool === 'them' ? mkPlayer(D.tool, m) : mkShape(D.tool, pts, g)); D.sel = D.shapes.length - 1;
   D.drag = {mode: fx.mode === 'click' ? 'place' : 'create'};
   dc.setPointerCapture(e.pointerId); renderProps(); drawOverlay();
 });
@@ -1604,6 +1835,7 @@ dc.addEventListener('pointermove', e => {
   if (D.drag.mode === 'calpt') { const q = D.cal.pts.find(q => q.id === D.drag.id); if (q) { q.x = clamp(p.x, 0, 1); q.y = clamp(p.y, 0, 1); recalcCal(); drawOverlay(); } return; }
   const s = D.shapes[D.sel]; if (!s) return;
   const m = planePt(s.g, p);
+  if (D.drag.mode === 'free') { const P = [p.x * content.w, p.y * content.h]; if (Math.hypot(P[0] - D.drag.last[0], P[1] - D.drag.last[1]) > 3) { s.pts.push(m); D.drag.last = P; } drawOverlay(); return; }
   if (D.drag.mode === 'create') { s.pts[1] = m; if (s.type === 'curve') s.pts[2] = curveCtrl(s); }
   else if (D.drag.mode === 'place') s.pts[0] = m;
   else if (D.drag.mode === 'handle') {
@@ -1624,8 +1856,11 @@ dc.addEventListener('pointerup', () => {
   if (mode === 'create' && s) {
     const hs = handlesOf(s, content.w, content.h, curHm());
     if (hs.length < 2 || Math.hypot(hs[0].x - hs[1].x, hs[0].y - hs[1].y) < 6) { D.shapes.splice(D.sel, 1); D.undo.pop(); D.sel = -1; }
-  } else if ((mode === 'handle' || mode === 'move') && D.drag.before === JSON.stringify(D.shapes)) D.undo.pop();
-  D.drag = null; renderProps(); drawOverlay();
+  } else if (mode === 'free' && s && s.pts.length < 2) { D.shapes.splice(D.sel, 1); D.undo.pop(); D.sel = -1; }
+  else if ((mode === 'handle' || mode === 'move') && D.drag.before === JSON.stringify(D.shapes)) D.undo.pop();
+  D.drag = null;
+  if (mode === 'create' || mode === 'place' || mode === 'free') { if (FX_BY[D.tool]?.stay) D.sel = -1; else if (D.sel >= 0) setTool('select'); }
+  renderProps(); drawOverlay();
 });
 dc.addEventListener('dblclick', e => {
   if (!D.on) return;
@@ -1651,7 +1886,7 @@ function commitText() {
   const inp = $('#textInput'), v = inp.value.trim(), {p, idx} = textEdit;
   textEdit = null; inp.style.display = 'none'; inp.blur();
   if (idx >= 0) { if (v && v !== D.shapes[idx].text) { snapshot(); D.shapes[idx].text = v; } else if (!v) { snapshot(); D.shapes.splice(idx, 1); D.sel = -1; } }
-  else if (v) { snapshot(); const s = mkShape('text', [p], false); s.text = v; D.shapes.push(s); D.sel = D.shapes.length - 1; }
+  else if (v) { snapshot(); const s = mkShape('text', [p], false); s.text = v; D.shapes.push(s); D.sel = D.shapes.length - 1; if (D.tool === 'text') setTool('select'); }
   renderProps(); drawOverlay();
 }
 $('#textInput').addEventListener('keydown', e => {
@@ -1663,18 +1898,21 @@ $('#textInput').addEventListener('blur', () => setTimeout(commitText, 0));
 
 /* ---------- export ---------- */
 const currentFrame = () => ({shapes: D.shapes, cal: D.cal, key: D.key});
-async function composeFrame(fr) {
-  try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
-  const W = video.videoWidth, H = video.videoHeight, shapes = (fr.shapes || []).map(normShape);
+function composeOn(src, fr) {
+  const W = src.videoWidth || src.width, H = src.videoHeight || src.height, shapes = (fr.shapes || []).map(normShape);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(video, 0, 0, W, H);
+  const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(src, 0, 0, W, H);
   const cc = calcCal(fr.cal?.pts);
   let mask = null;
   if (fr.key?.on && fr.key.samples?.length && shapes.some(s => s.keyed)) mask = putCv(document.createElement('canvas'), buildMask(x.getImageData(0, 0, W, H), normKey(fr.key), 'mask'));
-  const saved = paint.layer; paint.layer = null;
+  const saved = paint.layer; paint.layer = null; PAINT_SRC = src;
   paint(x, W, H, shapes, cc.ok ? cc.Hm : null, mask, 1);
   paint.layer = saved; x.setTransform(1, 0, 0, 1, 0, 0);
   return c;
+}
+async function composeFrame(fr) {
+  try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
+  return composeOn(video, fr);
 }
 async function exportJpg(fr, t) {
   const c = await composeFrame(fr);
@@ -1702,6 +1940,640 @@ function exportCsv() {
 }
 $('#mCsv').onclick = () => { $('#menu').classList.remove('open'); exportCsv(); };
 buildPitchSvg(); renderFxGrid();
+
+/* ---------- storage: IndexedDB for frame images and video file handles ---------- */
+const idb = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('match-coder', 1);
+    r.onupgradeneeded = () => { const db = r.result; for (const n of ['images', 'handles']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (store, mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
+  return {get: (s, k) => tx(s, 'readonly', o => o.get(k)), set: (s, k, v) => tx(s, 'readwrite', o => o.put(v, k)), del: (s, k) => tx(s, 'readwrite', o => o.delete(k))};
+})();
+const imgKey = (kind, gk, id) => `${kind}:${gk}:${id}`;
+const blobOf = (c, q = .9) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+function grabVideo(maxW) {
+  const vw = video.videoWidth, vh = video.videoHeight, w = maxW ? Math.min(maxW, vw) : vw, h = Math.round(w * vh / vw);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(video, 0, 0, w, h); return c;
+}
+const IMG = new Map();
+async function saveFrameImage(gk, fid) {
+  try { const k = imgKey('frame', gk, fid); await idb.set('images', k, await blobOf(grabVideo())); IMG.delete(k); } catch (e) {}
+}
+async function loadImg(key) {
+  if (IMG.has(key)) return IMG.get(key);
+  let bm = null; try { const b = await idb.get('images', key); if (b) bm = await createImageBitmap(b); } catch (e) {}
+  IMG.set(key, bm); return bm;
+}
+const once = (el, ev, ms = 4000) => new Promise(res => { const f = () => { el.removeEventListener(ev, f); res(); }; el.addEventListener(ev, f); setTimeout(f, ms); });
+
+/* ---------- video files for other games ---------- */
+const VURL = {};
+const fileKey = f => f.name + '|' + f.size;
+async function pickVideoFile() {
+  if (window.showOpenFilePicker) {
+    try { const [h] = await showOpenFilePicker({types: [{description: 'Video', accept: {'video/*': ['.mp4', '.mov', '.m4v', '.webm', '.mkv']}}]}); const f = await h.getFile(); idb.set('handles', fileKey(f), h).catch(() => {}); return f; }
+    catch (e) { if (e.name === 'AbortError') return null; }
+  }
+  return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'video/*,.mp4,.mov,.m4v,.webm'; i.onchange = () => res(i.files[0] || null); i.click(); });
+}
+async function hasVideo(key) {
+  if ((game?.key === key && video.src) || VURL[key]) return true;
+  try { const h = await idb.get('handles', key); return !!h && await h.queryPermission({mode: 'read'}) === 'granted'; } catch (e) { return false; }
+}
+async function videoFor(key, interactive) {
+  if (game?.key === key && video.src) return video.src;
+  if (VURL[key]) return VURL[key];
+  try {
+    const h = await idb.get('handles', key);
+    if (h) {
+      let perm = await h.queryPermission({mode: 'read'});
+      if (perm !== 'granted' && interactive) perm = await h.requestPermission({mode: 'read'});
+      if (perm === 'granted') return VURL[key] = URL.createObjectURL(await h.getFile());
+    }
+  } catch (e) {}
+  if (!interactive) return null;
+  const f = await pickVideoFile(); if (!f) return null;
+  if (fileKey(f) !== key && !confirm(`That file (${f.name}) doesn't match the one this game was coded on (${key.split('|')[0]}). Use it anyway?`)) return null;
+  return VURL[key] = URL.createObjectURL(f);
+}
+$('#btnOpen').onclick = async () => {
+  if (window.showOpenFilePicker) {
+    try { const [h] = await showOpenFilePicker({types: [{description: 'Video', accept: {'video/*': ['.mp4', '.mov', '.m4v', '.webm', '.mkv']}}]}); const f = await h.getFile(); idb.set('handles', fileKey(f), h).catch(() => {}); openFile(f); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  $('#fileInput').click();
+};
+stage.addEventListener('drop', e => { const it = e.dataTransfer.items?.[0], f = e.dataTransfer.files[0]; if (it?.getAsFileSystemHandle && f) it.getAsFileSystemHandle().then(h => h && idb.set('handles', fileKey(f), h)).catch(() => {}); });
+
+/* ---------- games and decks ---------- */
+const gameData = key => key === game?.key ? game : store.get('mc.game.' + key, null);
+function gamesIndex() {
+  const idx = store.get('mc.games', []).filter(g => g.key !== game?.key);
+  if (game) idx.unshift({key: game.key, title: game.title, fileName: game.fileName});
+  return idx;
+}
+const gameTitle = key => gamesIndex().find(g => g.key === key)?.title || key.split('|')[0];
+let decks = store.get('mc.decks', []), deckId = store.get('mc.deckCur', null), slideSel = 0;
+const curDeck = () => decks.find(d => d.id === deckId) || null;
+function ensureDeck() {
+  if (!curDeck()) { if (!decks.length) decks.push({id: uid(), title: 'New presentation', slides: []}); deckId = decks[0].id; }
+  return curDeck();
+}
+let deckTimer;
+const flushDecks = () => { clearTimeout(deckTimer); store.set('mc.decks', decks); store.set('mc.deckCur', deckId); };
+function saveDecks() { clearTimeout(deckTimer); deckTimer = setTimeout(flushDecks, 250); }
+window.addEventListener('beforeunload', () => { if (BOARD) boardStore(); flushDecks(); });
+const newSlide = (type, extra = {}) => ({id: uid(), type, title: '', body: '', notes: '', ...extra});
+const TYPE_NAME = {title: 'Title', text: 'Bullet points', board: 'Tactics board', clip: 'Clip', frame: 'Frame'};
+
+/* ---------- tactics board ---------- */
+const BHm = [50 / 113, 0, 4 / 113, 0, 50 / 76, 4 / 76, 0, 0, 1], BHi = inv3(BHm);
+let BOARD = null;
+const FORMATIONS = {
+  '4-3-3': [['GK', 4, 34], ['LB', 20, 9], ['LCB', 16, 25], ['RCB', 16, 43], ['RB', 20, 59], ['DM', 28, 34], ['LCM', 37, 22], ['RCM', 37, 46], ['LW', 50, 10], ['ST', 53, 34], ['RW', 50, 58]],
+  '4-4-2': [['GK', 4, 34], ['LB', 20, 9], ['LCB', 16, 25], ['RCB', 16, 43], ['RB', 20, 59], ['LM', 36, 9], ['LCM', 33, 27], ['RCM', 33, 41], ['RM', 36, 59], ['LS', 50, 27], ['RS', 50, 41]],
+  '4-2-3-1': [['GK', 4, 34], ['LB', 20, 9], ['LCB', 16, 25], ['RCB', 16, 43], ['RB', 20, 59], ['LDM', 29, 27], ['RDM', 29, 41], ['LW', 44, 11], ['AM', 42, 34], ['RW', 44, 57], ['ST', 53, 34]],
+  '3-5-2': [['GK', 4, 34], ['LCB', 17, 18], ['CB', 15, 34], ['RCB', 17, 50], ['LWB', 34, 7], ['LCM', 35, 24], ['DM', 29, 34], ['RCM', 35, 44], ['RWB', 34, 61], ['LS', 50, 27], ['RS', 50, 41]],
+  '3-4-3': [['GK', 4, 34], ['LCB', 17, 18], ['CB', 15, 34], ['RCB', 17, 50], ['LWB', 34, 8], ['LCM', 32, 27], ['RCM', 32, 41], ['RWB', 34, 60], ['LW', 50, 12], ['ST', 53, 34], ['RW', 50, 56]],
+};
+function applyFormation(shapes, team, name, color) {
+  const mine = shapes.filter(s => s.type === 'player' && s.team === team);
+  if (name === 'none') { mine.forEach(p => shapes.splice(shapes.indexOf(p), 1)); return shapes; }
+  const F = FORMATIONS[name];
+  F.forEach(([lab, x, y], i) => {
+    const pos = team === 'us' ? {x, y} : {x: 105 - x * .8, y: 68 - y}, p = mine[i];
+    if (p) { p.pts = [pos]; if (team === 'us') p.label = lab; }
+    else shapes.push({id: uid(), type: 'player', team, label: team === 'us' ? lab : '', pts: [pos], g: true, color, w: 'M', op: 1, keyed: false});
+  });
+  mine.slice(F.length).forEach(p => shapes.splice(shapes.indexOf(p), 1));
+  return shapes;
+}
+function newBoard() {
+  const b = {ours: '#E3001B', theirs: '#2B3A55', phases: [{shapes: []}]};
+  applyFormation(b.phases[0].shapes, 'us', '4-3-3', b.ours); applyFormation(b.phases[0].shapes, 'them', '4-3-3', b.theirs);
+  return b;
+}
+function drawPitchBg(ctx, W, H) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const u = X => (X + 4) / 113 * W, v = Y => (Y + 4) / 76 * H;
+  ctx.fillStyle = '#2C6638'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < 14; i += 2) ctx.fillRect(u(i * 7.5), 0, u((i + 1) * 7.5) - u(i * 7.5), H);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1.2, W * .0022); ctx.lineJoin = 'round';
+  for (const l of PITCH_LINES) { ctx.beginPath(); l.forEach(([X, Y], i) => i ? ctx.lineTo(u(X), v(Y)) : ctx.moveTo(u(X), v(Y))); ctx.stroke(); }
+  ctx.strokeRect(u(-2), v(30.34), u(0) - u(-2), v(37.66) - v(30.34)); ctx.strokeRect(u(105), v(30.34), u(107) - u(105), v(37.66) - v(30.34));
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const [X, Y] of [[52.5, 34], [11, 34], [94, 34]]) { ctx.beginPath(); ctx.arc(u(X), v(Y), Math.max(1.5, W * .0025), 0, Math.PI * 2); ctx.fill(); }
+}
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function boardShapesAt(b, k, t) {
+  const A = (b.phases[k]?.shapes || []).map(normShape), B = b.phases[k + 1]?.shapes.map(normShape);
+  if (!B || t <= 0) return A;
+  if (t >= 1) return B;
+  const e = ease(t), out = [], bp = new Map(B.filter(s => s.type === 'player').map(s => [s.id, s]));
+  for (const s of A) {
+    if (s.type === 'player') {
+      const n = bp.get(s.id);
+      if (n) out.push({...n, pts: [{x: s.pts[0].x + (n.pts[0].x - s.pts[0].x) * e, y: s.pts[0].y + (n.pts[0].y - s.pts[0].y) * e}]});
+      else out.push({...s, op: (s.op ?? 1) * (1 - e)});
+    } else if (t < .3) out.push({...s, op: (s.op ?? 1) * (1 - t / .3)});
+  }
+  for (const s of B) {
+    if (s.type === 'player') { if (!A.some(a => a.id === s.id)) out.push({...s, op: (s.op ?? 1) * e}); }
+    else if (t > .7) out.push({...s, op: (s.op ?? 1) * ((t - .7) / .3)});
+  }
+  return out;
+}
+const BC = document.createElement('canvas');
+function boardCanvas(b, k, t, w, h) {
+  BC.width = Math.max(2, w); BC.height = Math.max(2, h);
+  const x = BC.getContext('2d'); drawPitchBg(x, BC.width, BC.height);
+  PAINT_SRC = null; paint(x, BC.width, BC.height, boardShapesAt(b, k, t), BHm, null, 1); x.setTransform(1, 0, 0, 1, 0, 0);
+  return BC;
+}
+
+// the board editor reuses draw mode, with the pitch model as its "calibration"
+function enterBoard(slide) {
+  if (D.on) exitDraw(true);
+  BOARD = {slide, phase: 0};
+  D.on = true; D.ctx = 'board'; D.t = 0; D.frameId = null;
+  D.shapes = clone(slide.board.phases[0].shapes).map(normShape);
+  D.cal = {pts: []}; D.cc = {ok: true, n: 0, rms: 0, Hm: BHm, Hi: BHi}; D.key = defaultKey(); D.def.flat = false;
+  D.undo = []; D.redo = []; D.sel = -1; D.drag = null; D.multi = null; D.hover = null; D.pick = null; D.calSel = null; D.calLast = null;
+  K.img = null; K.view = false; K.maskCv = K.viewCv = null;
+  document.body.classList.add('drawing', 'board');
+  $('#dmode').textContent = 'BOARD'; $('#dTime').textContent = slide.title || 'Tactics board'; $('#dClip').textContent = '';
+  renderFxGrid(); renderPhaseBar(); renderBoardTab(); setTool('select'); showPTab('board');
+  requestAnimationFrame(layoutCanvas);
+}
+function boardStore() {
+  if (!BOARD) return;
+  commitText(); if (D.multi != null) finishMulti();
+  BOARD.slide.board.phases[BOARD.phase].shapes = clone(D.shapes); saveDecks();
+}
+function exitBoard() {
+  boardStore();
+  D.on = false; D.ctx = 'frame'; D.sel = -1; BOARD = null; D.cc = {n: 0, ok: false};
+  document.body.classList.remove('drawing', 'board');
+  drawOverlay(); renderPresent();
+}
+function gotoPhase(k) {
+  boardStore(); BOARD.phase = k;
+  D.shapes = clone(BOARD.slide.board.phases[k].shapes).map(normShape); D.undo = []; D.redo = []; D.sel = -1; D.multi = null;
+  renderPhaseBar(); renderProps(); drawOverlay();
+}
+function addPhase() {
+  boardStore();
+  const ph = BOARD.slide.board.phases, players = ph[BOARD.phase].shapes.filter(s => s.type === 'player');
+  ph.splice(BOARD.phase + 1, 0, {shapes: clone(players)});
+  gotoPhase(BOARD.phase + 1); setTool('select');
+  toast(`Phase ${BOARD.phase + 1}: drag players to where they move next`);
+}
+function delPhase() {
+  const ph = BOARD.slide.board.phases;
+  if (ph.length < 2) { toast('A board needs at least one phase'); return; }
+  ph.splice(BOARD.phase, 1); BOARD.phase = Math.max(0, BOARD.phase - 1);
+  D.shapes = clone(ph[BOARD.phase].shapes).map(normShape); D.undo = []; D.redo = []; D.sel = -1; saveDecks();
+  renderPhaseBar(); renderProps(); drawOverlay();
+}
+function renderPhaseBar() {
+  if (!BOARD) return;
+  const n = BOARD.slide.board.phases.length;
+  $('#phaseBar').innerHTML = '<span class="lb">Phase</span>' + Array.from({length: n}, (_, i) => `<button data-ph="${i}" class="${i === BOARD.phase ? 'on' : ''}">${i + 1}</button>`).join('') + '<button data-ph="add" title="Add the next phase">+</button>';
+}
+$('#phaseBar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.ph === 'add' ? addPhase() : gotoPhase(+b.dataset.ph); });
+const fmOpts = none => '<option value="">Formation…</option>' + Object.keys(FORMATIONS).map(f => `<option value="${f}">${f}</option>`).join('') + (none ? '<option value="none">None (remove)</option>' : '');
+$('#bfUs').innerHTML = fmOpts(false); $('#bfThem').innerHTML = fmOpts(true);
+function renderBoardTab() { const b = BOARD.slide.board; $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
+for (const [id, team] of [['#bfUs', 'us'], ['#bfThem', 'them']]) $(id).addEventListener('change', e => {
+  if (!e.target.value || !BOARD) return; snapshot();
+  applyFormation(D.shapes, team, e.target.value, BOARD.slide.board[team === 'us' ? 'ours' : 'theirs']);
+  e.target.value = ''; D.sel = -1; renderProps(); drawOverlay();
+});
+function teamColour(team, c) {
+  const b = BOARD.slide.board; boardStore(); b[team === 'us' ? 'ours' : 'theirs'] = c;
+  b.phases.forEach(ph => ph.shapes.forEach(s => { if (s.type === 'player' && s.team === team) s.color = c; }));
+  D.shapes = clone(b.phases[BOARD.phase].shapes).map(normShape); saveDecks(); drawOverlay();
+}
+$('#bcUs').addEventListener('change', e => teamColour('us', e.target.value));
+$('#bcThem').addEventListener('change', e => teamColour('them', e.target.value));
+$('#bPhAdd').onclick = addPhase; $('#bPhDel').onclick = delPhase;
+
+/* ---------- slide rendering ---------- */
+function fitRect(sw, sh, W, H, pad = 0) { const k = Math.min((W - 2 * pad) / sw, (H - 2 * pad) / sh), w = sw * k, h = sh * k; return {x: (W - w) / 2, y: (H - h) / 2, w, h}; }
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const w of para.split(/\s+/)) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+    out.push(line);
+  }
+  return out;
+}
+function captionBox(ctx, W, H, text) {
+  const fs = H * .048, t = text.toUpperCase(); ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`;
+  const tw = Math.min(ctx.measureText(t).width, W * .85), x = W * .025, y = H * .04, h = fs * 1.5;
+  ctx.fillStyle = 'rgba(17,17,17,.86)'; ctx.fillRect(x, y, tw + fs * 1.2, h);
+  ctx.fillStyle = '#E3001B'; ctx.fillRect(x, y, fs * .22, h);
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(t, x + fs * .6, y + h / 2 + fs * .04, W * .85);
+}
+function centreMsg(ctx, W, H, text, sub) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#bbb';
+  ctx.font = `600 ${H * .045}px "Barlow Condensed", sans-serif`; ctx.fillText(text, W / 2, H / 2 - (sub ? H * .03 : 0), W * .9);
+  if (sub) { ctx.fillStyle = '#777'; ctx.font = `500 ${H * .032}px Barlow, sans-serif`; ctx.fillText(sub, W / 2, H / 2 + H * .035, W * .9); }
+  ctx.textAlign = 'left';
+}
+function drawTextSlide(ctx, W, H, s) {
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  if (s.type === 'title') {
+    ctx.font = `700 ${H * .115}px "Barlow Condensed", sans-serif`;
+    const lines = wrapLines(ctx, (s.title || 'Title').toUpperCase(), W * .8).slice(0, 3);
+    const lh = H * .115, top = H * .5 - (lines.length * lh + (s.body ? H * .08 : 0)) / 2;
+    ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, W * .1, top + i * lh));
+    let bottom = top + lines.length * lh;
+    if (s.body) { ctx.fillStyle = '#9a9a9a'; ctx.font = `500 ${H * .045}px Barlow, sans-serif`; ctx.fillText(s.body.split('\n')[0], W * .1, bottom + H * .02, W * .8); bottom += H * .08; }
+    ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .07, top + H * .01, W * .011, bottom - top - H * .01);
+  } else {
+    ctx.font = `700 ${H * .08}px "Barlow Condensed", sans-serif`; ctx.fillStyle = '#fff';
+    ctx.fillText((s.title || 'Title').toUpperCase(), W * .085, H * .085, W * .85);
+    ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .06, H * .09, W * .008, H * .075);
+    ctx.font = `500 ${H * .046}px Barlow, sans-serif`;
+    let y = H * .25;
+    for (const raw of String(s.body || '').split('\n')) {
+      const line = raw.trim(); if (!line) { y += H * .03; continue; }
+      const lines = wrapLines(ctx, line, W * .78);
+      ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .088, y + H * .018, H * .016, H * .016);
+      ctx.fillStyle = '#ececec'; lines.forEach((l, i) => ctx.fillText(l, W * .12, y + i * H * .062));
+      y += lines.length * H * .062 + H * .028; if (y > H * .92) break;
+    }
+  }
+}
+function drawSlideSync(ctx, W, H, s, A = {}, st = {}) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!st.live) { ctx.fillStyle = '#141414'; ctx.fillRect(0, 0, W, H); }
+  const t = s.type;
+  if (t === 'title' || t === 'text') drawTextSlide(ctx, W, H, s);
+  else if (t === 'frame') {
+    if (A.comp) { const r = fitRect(A.comp.width, A.comp.height, W, H); ctx.drawImage(A.comp, r.x, r.y, r.w, r.h); }
+    else centreMsg(ctx, W, H, A.err || 'Frame', A.sub);
+  } else if (t === 'board') {
+    const r = fitRect(113, 76, W, H, H * .02), bc = boardCanvas(s.board, st.phase || 0, st.t || 0, Math.round(r.w), Math.round(r.h));
+    ctx.drawImage(bc, r.x, r.y);
+    if ((s.board.phases.length > 1) && st.chip) { const fs = H * .04; ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`; ctx.fillStyle = 'rgba(17,17,17,.8)'; ctx.fillRect(W - fs * 5.4, H - fs * 1.9, fs * 5, fs * 1.4); ctx.fillStyle = '#FFD60A'; ctx.textBaseline = 'middle'; ctx.fillText(`${s.board.phases.length} PHASES`, W - fs * 4.9, H - fs * 1.18); }
+  } else if (t === 'clip' && !st.live) {
+    if (A.thumb) { const r = fitRect(A.thumb.width, A.thumb.height, W, H); ctx.drawImage(A.thumb, r.x, r.y, r.w, r.h); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); }
+    if (A.c) {
+      const R = H * .09; ctx.fillStyle = 'rgba(227,0,27,.92)'; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(W / 2 - R * .3, H / 2 - R * .45); ctx.lineTo(W / 2 + R * .5, H / 2); ctx.lineTo(W / 2 - R * .3, H / 2 + R * .45); ctx.fill();
+      ctx.font = `700 ${H * .045}px "Barlow Condensed", sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+      ctx.fillText(`CLIP · ${A.c.label.toUpperCase()} · ${fmt(A.c.start)}–${fmt(A.c.end)}`, W * .03, H * .93, W * .94);
+      ctx.font = `500 ${H * .032}px Barlow, sans-serif`; ctx.fillStyle = '#bbb'; ctx.fillText(gameTitle(s.ref.game), W * .03, H * .97, W * .94);
+    } else centreMsg(ctx, W, H, A.err || 'Clip');
+  }
+  if (t !== 'title' && t !== 'text' && s.title) captionBox(ctx, W, H, s.title);
+  ctx.restore();
+}
+const COMP = new Map();
+async function frameComposite(ref) {
+  const gd = gameData(ref.game), f = gd?.frames.find(x => x.id === ref.id);
+  if (!f) return {err: 'This frame was deleted'};
+  const ck = ref.game + '|' + f.id + '|' + (f.updated || 0);
+  if (COMP.has(ck)) return {comp: COMP.get(ck), f};
+  const img = await loadImg(imgKey('frame', ref.game, f.id));
+  if (!img) return {err: 'No picture saved for this frame yet', sub: 'Open that game, open the frame in draw mode and press Save', f};
+  try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
+  const c = composeOn(img, f); COMP.set(ck, c); return {comp: c, f};
+}
+async function assetsFor(s) {
+  if (s.type === 'frame') return frameComposite(s.ref);
+  if (s.type === 'clip') {
+    const c = gameData(s.ref.game)?.clips.find(x => x.id === s.ref.id);
+    return c ? {c, thumb: await loadImg(imgKey('clip', s.ref.game, c.id))} : {err: 'This clip was deleted'};
+  }
+  return {};
+}
+
+/* ---------- present builder ---------- */
+function setMode(m) {
+  if (D.on) exitDraw(true);
+  const pres = m === 'present';
+  document.body.classList.toggle('present', pres);
+  $('#mCode').classList.toggle('on', !pres); $('#mPres').classList.toggle('on', pres);
+  if (pres) { video.pause(); active = null; ensureDeck(); document.fonts?.ready.then(renderPresent); renderPresent(); }
+  else requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); });
+}
+$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present');
+function renderPresent() {
+  const d = ensureDeck();
+  $('#deckSel').innerHTML = decks.map(x => `<option value="${x.id}">${esc(x.title || 'Untitled')}</option>`).join(''); $('#deckSel').value = d.id;
+  if (document.activeElement !== $('#deckTitle')) $('#deckTitle').value = d.title;
+  slideSel = clamp(slideSel, 0, Math.max(0, d.slides.length - 1));
+  renderSlideList(); renderSlidePreview(); renderSlideProps();
+}
+async function paintThumb(cv, s) { const A = await assetsFor(s); drawSlideSync(cv.getContext('2d'), cv.width, cv.height, s, A, {chip: true}); }
+function renderSlideList() {
+  const d = curDeck();
+  $('#slideList').innerHTML = d.slides.length ? d.slides.map((s, i) => `<div class="sl${i === slideSel ? ' on' : ''}" draggable="true" data-i="${i}"><span class="no">${i + 1}</span><div class="slb"><canvas width="320" height="180"></canvas><div class="ty">${TYPE_NAME[s.type]}${s.title ? ' · ' + esc(s.title) : ''}</div></div></div>`).join('')
+    : '<div class="emptyList">No slides yet.<br>Use <b>+ Add slide</b>.</div>';
+  $$('#slideList .sl').forEach(el => paintThumb(el.querySelector('canvas'), d.slides[+el.dataset.i]));
+}
+function updateThumb(i) { const el = $(`#slideList .sl[data-i="${i}"]`), s = curDeck().slides[i]; if (!el || !s) return; paintThumb(el.querySelector('canvas'), s); el.querySelector('.ty').innerHTML = `${TYPE_NAME[s.type]}${s.title ? ' · ' + esc(s.title) : ''}`; }
+const PV = {tok: 0};
+async function renderSlidePreview() {
+  const s = curDeck()?.slides[slideSel];
+  $('#slideEmpty').style.display = s ? 'none' : 'flex'; $('#slideBox').style.visibility = s ? 'visible' : 'hidden';
+  if (!s) return;
+  const cv = $('#pvCv'), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const W = Math.max(2, Math.round(r.width * dpr)), H = Math.max(2, Math.round(r.height * dpr));
+  const tok = ++PV.tok, A = await assetsFor(s); if (tok !== PV.tok) return;
+  cv.width = W; cv.height = H; drawSlideSync(cv.getContext('2d'), W, H, s, A, {chip: true});
+}
+new ResizeObserver(() => { if (document.body.classList.contains('present')) renderSlidePreview(); }).observe($('#slideBox'));
+const fld = (label, html) => `<div class="fld"><div class="lblt">${label}</div>${html}</div>`;
+function refInfo(s) {
+  const gd = gameData(s.ref.game), gt = esc(gameTitle(s.ref.game));
+  if (s.type === 'clip') { const c = gd?.clips.find(x => x.id === s.ref.id); return c ? `${gt}<br>${esc(c.label)} · ${fmt(c.start)}–${fmt(c.end)}` : 'Clip deleted'; }
+  const f = gd?.frames.find(x => x.id === s.ref.id); return f ? `${gt}<br>${fmt(f.t, true)} · ${f.shapes.length} effect${f.shapes.length === 1 ? '' : 's'}` : 'Frame deleted';
+}
+function renderSlideProps() {
+  const s = curDeck()?.slides[slideSel], P = $('#slideProps');
+  if (!s) { P.innerHTML = '<div class="pnote">Add a slide to start: title and bullet slides, tactics boards, and clips or drawn frames from any coded game.</div>'; return; }
+  let h = `<div class="ptitle">${TYPE_NAME[s.type]} <span class="muted">· slide ${slideSel + 1}</span></div>`;
+  const text = s.type === 'title' || s.type === 'text';
+  h += fld(text ? 'Title' : 'Caption (optional)', `<input type="text" data-f="title" value="${esc(s.title)}">`);
+  if (text) {
+    h += fld(s.type === 'title' ? 'Subtitle' : 'Points, one per line', `<textarea data-f="body">${esc(s.body)}</textarea>`);
+    h += fld('Layout', `<select data-f="type"><option value="title">Title slide</option><option value="text">Bullet points</option></select>`);
+  }
+  if (s.type === 'board') h += `<button class="primary" id="spEdit">Edit board</button><div class="pnote">${s.board.phases.length} phase${s.board.phases.length === 1 ? '' : 's'}. When presenting, each click animates the players to the next phase.</div>`;
+  if (s.type === 'clip' || s.type === 'frame') h += `<div class="pnote">${refInfo(s)}</div>`;
+  if (s.type === 'clip') {
+    const gd = gameData(s.ref.game), c = gd?.clips.find(x => x.id === s.ref.id), nf = c ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).length : 0;
+    h += `<label class="pchk"><input type="checkbox" data-f="freeze" ${s.freeze !== false ? 'checked' : ''}> Freeze on drawn frames <span class="muted">· ${nf} in this clip</span></label>`;
+    h += `<label class="pchk"><input type="checkbox" data-f="loop" ${s.loop ? 'checked' : ''}> Loop</label>`;
+    h += `<label class="pchk"><input type="checkbox" data-f="sound" ${s.sound !== false ? 'checked' : ''}> Sound</label>`;
+    h += fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`);
+  }
+  if (s.type === 'frame') h += `<button id="spOpen">Edit drawing</button>`;
+  h += fld('Presenter notes', `<textarea data-f="notes" placeholder="Press N while presenting to show these">${esc(s.notes)}</textarea>`);
+  h += `<div class="prow"><button id="spPlay">▶ From here</button><button id="spDup">Duplicate</button><button id="spDel">Delete</button></div>`;
+  P.innerHTML = h;
+  const sel = P.querySelector('select[data-f="type"]'); if (sel) sel.value = s.type;
+  const sp = P.querySelector('select[data-f="speed"]'); if (sp) sp.value = String(s.speed || 1);
+}
+let propTimer;
+$('#slideProps').addEventListener('input', e => {
+  const f = e.target.dataset.f, s = curDeck()?.slides[slideSel]; if (!f || !s) return;
+  s[f] = e.target.type === 'checkbox' ? e.target.checked : f === 'speed' ? +e.target.value : e.target.value;
+  saveDecks();
+  if (f === 'type') { renderSlideProps(); }
+  clearTimeout(propTimer); propTimer = setTimeout(() => { renderSlidePreview(); updateThumb(slideSel); }, 120);
+});
+$('#slideProps').addEventListener('click', async e => {
+  const id = e.target.closest('button')?.id, d = curDeck(), s = d?.slides[slideSel]; if (!id || !s) return;
+  if (id === 'spEdit') enterBoard(s);
+  else if (id === 'spPlay') startShow(slideSel);
+  else if (id === 'spDup') { const c = clone(s); c.id = uid(); d.slides.splice(slideSel + 1, 0, c); slideSel++; saveDecks(); renderPresent(); }
+  else if (id === 'spDel') { d.slides.splice(slideSel, 1); saveDecks(); renderPresent(); }
+  else if (id === 'spOpen') {
+    if (s.ref.game !== game?.key) { toast('Open that game first (Open game), then try again'); return; }
+    const f = game.frames.find(x => x.id === s.ref.id); if (!f) return;
+    setMode('code'); await seekTo(f.t); enterDraw();
+  }
+});
+function addSlides(arr) {
+  const d = ensureDeck(), at = d.slides.length ? slideSel + 1 : 0;
+  d.slides.splice(at, 0, ...arr); slideSel = at + arr.length - 1; saveDecks(); renderPresent();
+}
+$('#slideAddBtn').onclick = e => { e.stopPropagation(); $('#addMenu').classList.toggle('open'); };
+document.addEventListener('click', e => { if (!e.target.closest('.addwrap')) $('#addMenu').classList.remove('open'); });
+$('#addMenu').addEventListener('click', e => {
+  const k = e.target.closest('button')?.dataset.add; if (!k) return; $('#addMenu').classList.remove('open');
+  if (k === 'title') addSlides([newSlide('title', {title: 'Title'})]);
+  else if (k === 'text') addSlides([newSlide('text', {title: 'Key points', body: 'First point\nSecond point'})]);
+  else if (k === 'board') { const s = newSlide('board', {board: newBoard()}); addSlides([s]); enterBoard(s); }
+  else openPicker();
+});
+$('#deckSel').onchange = e => { deckId = e.target.value; slideSel = 0; saveDecks(); renderPresent(); };
+$('#deckTitle').addEventListener('input', e => { curDeck().title = e.target.value; saveDecks(); const o = $('#deckSel').selectedOptions[0]; if (o) o.textContent = e.target.value || 'Untitled'; });
+$('#deckNew').onclick = () => { const d = {id: uid(), title: 'New presentation', slides: []}; decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); renderPresent(); $('#deckTitle').select(); };
+$('#deckDel').onclick = () => { const d = curDeck(); if (!d || !confirm(`Delete the presentation "${d.title}"?`)) return; decks = decks.filter(x => x !== d); deckId = decks[0]?.id || null; slideSel = 0; saveDecks(); renderPresent(); };
+$('#presentBtn').onclick = () => startShow(0);
+$('#slideList').addEventListener('click', e => {
+  const el = e.target.closest('.sl'); if (!el) return;
+  slideSel = +el.dataset.i; $$('#slideList .sl').forEach(x => x.classList.toggle('on', x === el)); renderSlidePreview(); renderSlideProps();
+});
+$('#slideList').addEventListener('dblclick', e => { const el = e.target.closest('.sl'); const s = el && curDeck().slides[+el.dataset.i]; if (s?.type === 'board') enterBoard(s); });
+$('#slideBox').addEventListener('dblclick', () => { const s = curDeck()?.slides[slideSel]; if (s?.type === 'board') enterBoard(s); });
+let dragFrom = null;
+$('#slideList').addEventListener('dragstart', e => { const el = e.target.closest('.sl'); if (!el) return; dragFrom = +el.dataset.i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom)); });
+$('#slideList').addEventListener('dragover', e => { const el = e.target.closest('.sl'); if (dragFrom == null || !el) return; e.preventDefault(); $$('#slideList .sl').forEach(x => x.classList.toggle('over', x === el)); });
+$('#slideList').addEventListener('drop', e => {
+  e.preventDefault(); const el = e.target.closest('.sl'); $$('#slideList .sl').forEach(x => x.classList.remove('over'));
+  if (dragFrom == null || !el) return; const to = +el.dataset.i, d = curDeck();
+  const [m] = d.slides.splice(dragFrom, 1); d.slides.splice(to, 0, m); slideSel = to; dragFrom = null; saveDecks(); renderPresent();
+});
+$('#slideList').addEventListener('dragend', () => { dragFrom = null; $$('#slideList .sl').forEach(x => x.classList.remove('over')); });
+function presentKey(e) {
+  const d = curDeck(); if (!d) return;
+  if (e.key === '?') { openModal('#helpModal'); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); slideSel = clamp(slideSel + (e.key === 'ArrowDown' ? 1 : -1), 0, Math.max(0, d.slides.length - 1)); renderPresent(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && d.slides[slideSel]) { e.preventDefault(); d.slides.splice(slideSel, 1); saveDecks(); renderPresent(); }
+  else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || e.shiftKey)) startShow(slideSel);
+}
+
+/* ---------- picker: clips and frames from any game ---------- */
+const PK = {game: null, tab: 'clips', sel: new Map(), items: []};
+function openPicker() {
+  const gi = gamesIndex(); if (!gi.length) { toast('Code a game first, then add its clips and frames'); return; }
+  PK.game = gi[0].key; PK.sel = new Map(); PK.tab = 'clips'; renderPicker(); openModal('#pickModal');
+}
+function renderPicker() {
+  const gi = gamesIndex();
+  $('#pickGames').innerHTML = gi.map((g, i) => { const gd = gameData(g.key); return `<div class="g${g.key === PK.game ? ' on' : ''}" data-gi="${i}">${esc(g.title)}<small>${gd?.clips.length || 0} clips · ${gd?.frames.length || 0} frames${g.key === game?.key ? ' · open now' : ''}</small></div>`; }).join('');
+  $$('#pickModal [data-pk]').forEach(b => b.classList.toggle('on', b.dataset.pk === PK.tab));
+  const gd = gameData(PK.game) || {clips: [], frames: []};
+  PK.items = PK.tab === 'clips' ? [...gd.clips].sort((a, b) => a.start - b.start).map(c => ({kind: 'clip', game: PK.game, id: c.id, c}))
+    : [...gd.frames].sort((a, b) => a.t - b.t).map(f => ({kind: 'frame', game: PK.game, id: f.id, f}));
+  const k = it => `${it.kind}|${it.game}|${it.id}`;
+  $('#pickList').innerHTML = PK.items.length ? PK.items.map((it, i) => it.kind === 'clip'
+    ? `<label><input type="checkbox" data-n="${i}" ${PK.sel.has(k(it)) ? 'checked' : ''}><span class="dot" style="background:${tagOf(it.c)?.color || '#bbb'}"></span>${esc(it.c.label)}<span class="t">${fmt(it.c.start)}–${fmt(it.c.end)}</span></label>`
+    : `<label><input type="checkbox" data-n="${i}" ${PK.sel.has(k(it)) ? 'checked' : ''}><span class="dot" style="background:var(--yellow)"></span>${fmt(it.f.t, true)} · ${it.f.shapes.length} effect${it.f.shapes.length === 1 ? '' : 's'}${it.f.draft ? '<span class="draftb">Draft</span>' : ''}<span class="t">${esc(gd.clips.find(c => it.f.t >= c.start && it.f.t <= c.end)?.label || '')}</span></label>`).join('')
+    : `<div class="emptyList">No ${PK.tab} in this game.</div>`;
+  $('#pickInfo').textContent = `${PK.sel.size} selected`;
+}
+$('#pickGames').addEventListener('click', e => { const g = e.target.closest('.g'); if (g) { PK.game = gamesIndex()[+g.dataset.gi].key; renderPicker(); } });
+$$('#pickModal [data-pk]').forEach(b => b.onclick = () => { PK.tab = b.dataset.pk; renderPicker(); });
+$('#pickList').addEventListener('change', e => {
+  const it = PK.items[+e.target.dataset.n]; if (!it) return; const k = `${it.kind}|${it.game}|${it.id}`;
+  if (e.target.checked) PK.sel.set(k, it); else PK.sel.delete(k); $('#pickInfo').textContent = `${PK.sel.size} selected`;
+});
+$('#pickAdd').onclick = async () => {
+  const items = [...PK.sel.values()]; closeModals(); if (!items.length) return;
+  addSlides(items.map(it => newSlide(it.kind, {ref: {game: it.game, id: it.id}, freeze: true, loop: false, sound: true, speed: 1})));
+  await prepareAssets(items); IMG.clear(); renderPresent();
+};
+async function prepareAssets(items) {
+  const mine = items.filter(it => it.game === game?.key && video.videoWidth); if (!mine.length) return;
+  const back = video.currentTime; video.pause(); toast('Preparing pictures…');
+  for (const it of mine) {
+    if (it.kind === 'clip') {
+      const c = game.clips.find(x => x.id === it.id), k = imgKey('clip', game.key, it.id); if (!c) continue;
+      if (await idb.get('images', k).catch(() => null)) continue;
+      await seekTo(Math.min(c.end, c.start + Math.min(1.5, (c.end - c.start) / 2))); await idb.set('images', k, await blobOf(grabVideo(640), .85)).catch(() => {});
+    } else {
+      const f = game.frames.find(x => x.id === it.id), k = imgKey('frame', game.key, it.id); if (!f) continue;
+      if (await idb.get('images', k).catch(() => null)) continue;
+      await seekTo(f.t); await idb.set('images', k, await blobOf(grabVideo())).catch(() => {});
+    }
+  }
+  await seekTo(back);
+}
+
+/* ---------- show (fullscreen presenting) ---------- */
+const SH = {on: false, i: 0, phase: 0, anim: null, animT: 0, frozen: null, fq: [], fi: 0, black: false, A: {}, rect: {x: 0, y: 0, w: 0, h: 0}, ov: null, ovAt: 0, tok: 0, live: false, clip: null, need: false, dirty: true};
+const showVideo = $('#showVideo'), SC = document.createElement('canvas');
+async function startShow(from = 0) {
+  const d = ensureDeck(); if (!d.slides.length) { toast('Add a slide first'); return; }
+  const keys = [...new Set(d.slides.filter(s => s.type === 'clip').map(s => s.ref.game))], missing = [];
+  for (const k of keys) if (!await hasVideo(k)) missing.push(k);
+  if (missing.length) { openLinkModal(missing, () => beginShow(from)); return; }
+  beginShow(from);
+}
+function openLinkModal(keys, go) {
+  const row = k => `<div class="linkrow" data-k="${esc(k)}"><div class="nm">${esc(gameTitle(k))}<small>${esc(k.split('|')[0])}</small></div><span class="st"></span><button>Link video</button></div>`;
+  $('#linkList').innerHTML = keys.map(row).join('');
+  $$('#linkList .linkrow').forEach((r, i) => r.querySelector('button').onclick = async () => { if (await videoFor(keys[i], true)) { r.querySelector('.st').innerHTML = '<span class="ok">✓ Linked</span>'; r.querySelector('button').remove(); } });
+  $('#linkGo').onclick = () => { closeModals(); go(); };
+  openModal('#linkModal');
+}
+function beginShow(from) {
+  SH.on = true; SH.black = false; $('#show').style.display = 'block'; $('#show').classList.remove('notes');
+  try { $('#show').requestFullscreen?.().catch(() => {}); } catch (e) {}
+  sizeShow(); goSlide(from); requestAnimationFrame(showTick);
+}
+function endShow() {
+  if (!SH.on) return; SH.on = false; SH.tok++; showVideo.pause();
+  $('#show').style.display = 'none'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  renderPresent();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && SH.on && SH.wasFull) endShow(); SH.wasFull = !!document.fullscreenElement; if (SH.on) sizeShow(); });
+window.addEventListener('resize', () => { if (SH.on) sizeShow(); });
+function sizeShow() {
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight, cv = $('#showCv');
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  SH.rect = fitRect(16, 9, W, H);
+  Object.assign(showVideo.style, {left: SH.rect.x + 'px', top: SH.rect.y + 'px', width: SH.rect.w + 'px', height: SH.rect.h + 'px'});
+  SH.dirty = true;
+}
+async function goSlide(i, fromEnd) {
+  const d = curDeck(); i = clamp(i, 0, d.slides.length - 1);
+  const s = d.slides[i], tok = ++SH.tok;
+  SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.live = false; SH.need = false; SH.clip = null;
+  showVideo.pause(); showVideo.style.visibility = 'hidden';
+  SH.phase = s.type === 'board' && fromEnd ? s.board.phases.length - 1 : 0;
+  SH.A = await assetsFor(s); if (tok !== SH.tok) return;
+  SH.dirty = true; updateCount();
+  if (s.type === 'clip' && SH.A.c) await setupClip(s, tok, false);
+}
+async function setupClip(s, tok, interactive) {
+  const gd = gameData(s.ref.game), c = SH.A.c;
+  const url = await videoFor(s.ref.game, interactive); if (tok !== SH.tok) return;
+  if (!url) { SH.need = true; SH.dirty = true; return; }
+  SH.need = false;
+  if (showVideo.src !== url) { showVideo.src = url; await once(showVideo, 'loadedmetadata'); if (tok !== SH.tok) return; }
+  showVideo.playbackRate = s.speed || 1; showVideo.muted = s.sound === false;
+  SH.fq = s.freeze !== false ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).sort((a, b) => a.t - b.t) : []; SH.fi = 0;
+  showVideo.currentTime = c.start; await once(showVideo, 'seeked'); if (tok !== SH.tok) return;
+  SH.clip = {c, s}; SH.live = true; showVideo.style.visibility = 'visible'; SH.dirty = true;
+  showVideo.play().catch(() => {});
+}
+function overlayFor(f) {
+  const v = showVideo, W = v.videoWidth, H = v.videoHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), shapes = (f.shapes || []).map(normShape), cc = calcCal(f.cal?.pts);
+  let mask = null;
+  if (f.key?.on && f.key.samples?.length && shapes.some(s => s.keyed)) {
+    const aw = Math.min(W, 960), ah = Math.round(aw * H / W), a = document.createElement('canvas'); a.width = aw; a.height = ah;
+    const ax = a.getContext('2d', {willReadFrequently: true}); ax.drawImage(v, 0, 0, aw, ah);
+    mask = putCv(document.createElement('canvas'), buildMask(ax.getImageData(0, 0, aw, ah), normKey(f.key), 'mask'));
+  }
+  PAINT_SRC = v; const sv = paint.layer; paint.layer = null;
+  paint(x, W, H, shapes, cc.ok ? cc.Hm : null, mask, 1); paint.layer = sv; return c;
+}
+async function freezeOn(f) {
+  const tok = SH.tok; showVideo.pause(); SH.frozen = f; SH.fi++; SH.ov = null;
+  showVideo.currentTime = f.t; await once(showVideo, 'seeked', 1500); if (tok !== SH.tok || SH.frozen !== f) return;
+  SH.ov = overlayFor(f); SH.ovAt = performance.now(); SH.dirty = true;
+}
+function showTick() {
+  if (!SH.on) return; requestAnimationFrame(showTick);
+  const s = curDeck()?.slides[SH.i]; if (!s) return;
+  if (SH.live && SH.clip && !SH.frozen && !showVideo.paused) {
+    const t = showVideo.currentTime, c = SH.clip.c, f = SH.fq[SH.fi];
+    if (f && t >= f.t - .04) freezeOn(f);
+    else if (t >= c.end - .02) { if (s.loop) { showVideo.currentTime = c.start; SH.fi = 0; } else showVideo.pause(); }
+  }
+  if (SH.anim) { const a = SH.anim, p = Math.min(1, (performance.now() - a.t0) / a.dur); SH.animT = p; if (p >= 1) { SH.phase = a.to; SH.anim = null; updateCount(); } SH.dirty = true; }
+  if (SH.ov && performance.now() - SH.ovAt < 450) SH.dirty = true;
+  if (SH.dirty) { SH.dirty = false; drawShow(); }
+}
+function drawShow() {
+  const cv = $('#showCv'), ctx = cv.getContext('2d'), dpr = devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  const s = curDeck()?.slides[SH.i];
+  if (SH.black || !s) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
+  const R = SH.rect, W = Math.round(R.w * dpr), H = Math.round(R.h * dpr);
+  SC.width = W; SC.height = H; const sx = SC.getContext('2d');
+  if (s.type === 'clip' && SH.live) {
+    if (SH.ov) { const vr = fitRect(showVideo.videoWidth, showVideo.videoHeight, W, H); sx.globalAlpha = Math.min(1, (performance.now() - SH.ovAt) / 400); sx.drawImage(SH.ov, vr.x, vr.y, vr.w, vr.h); sx.globalAlpha = 1; }
+    if (s.title) captionBox(sx, W, H, s.title);
+  } else {
+    drawSlideSync(sx, W, H, s, SH.A, {phase: SH.anim ? SH.anim.from : SH.phase, t: SH.anim ? SH.animT : 0});
+    if (SH.need) { sx.fillStyle = 'rgba(0,0,0,.6)'; sx.fillRect(0, 0, W, H); centreMsg(sx, W, H, 'Video not linked', 'Click or press L to find the video file'); }
+  }
+  ctx.drawImage(SC, Math.round(R.x * dpr), Math.round(R.y * dpr));
+}
+function updateCount() {
+  const d = curDeck(), s = d?.slides[SH.i]; if (!s) return;
+  $('#showCount').textContent = `${SH.i + 1} / ${d.slides.length}${s.type === 'board' && s.board.phases.length > 1 ? ` · phase ${SH.phase + 1}/${s.board.phases.length}` : ''}`;
+  $('#showNotes').textContent = s.notes || '(no notes)';
+}
+function showNext() {
+  const d = curDeck(), s = d.slides[SH.i];
+  if (SH.black) { SH.black = false; SH.dirty = true; return; }
+  if (SH.need) { linkShowVideo(); return; }
+  if (SH.anim) { SH.phase = SH.anim.to; SH.anim = null; SH.dirty = true; updateCount(); return; }
+  if (s.type === 'clip' && SH.frozen) { SH.frozen = null; SH.ov = null; SH.dirty = true; showVideo.play().catch(() => {}); return; }
+  if (s.type === 'board' && SH.phase < s.board.phases.length - 1) { SH.anim = {from: SH.phase, to: SH.phase + 1, t0: performance.now(), dur: 1100}; SH.animT = 0; return; }
+  if (SH.i < d.slides.length - 1) goSlide(SH.i + 1);
+}
+function showPrev() {
+  const s = curDeck().slides[SH.i];
+  if (s.type === 'board' && SH.phase > 0 && !SH.anim) { SH.phase--; SH.dirty = true; updateCount(); return; }
+  if (SH.i > 0) goSlide(SH.i - 1, true);
+}
+async function linkShowVideo() { const s = curDeck().slides[SH.i]; if (s?.type === 'clip' && SH.A.c) await setupClip(s, SH.tok, true); }
+function togglePlayShow() {
+  if (!SH.live) return showNext();
+  if (SH.frozen) return showNext();
+  if (showVideo.paused) { if (showVideo.currentTime >= SH.clip.c.end - .05) { showVideo.currentTime = SH.clip.c.start; SH.fi = 0; } showVideo.play().catch(() => {}); } else showVideo.pause();
+}
+function showKey(e) {
+  const k = e.key;
+  if (k === 'Escape') { e.preventDefault(); endShow(); }
+  else if (k === 'ArrowRight' || k === 'PageDown' || k === 'Enter' || k === 'ArrowDown') { e.preventDefault(); showNext(); }
+  else if (k === ' ') { e.preventDefault(); togglePlayShow(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp') { e.preventDefault(); showPrev(); }
+  else if (k === 'b' || k === 'B' || k === '.') { SH.black = !SH.black; SH.dirty = true; }
+  else if (k === 'n' || k === 'N') $('#show').classList.toggle('notes');
+  else if (k === 'l' || k === 'L') linkShowVideo();
+  else if (k === 'Home') goSlide(0);
+  else if (k === 'End') goSlide(curDeck().slides.length - 1);
+}
+$('#show').addEventListener('click', e => { if (e.button === 0) showNext(); });
+$('#show').addEventListener('contextmenu', e => { e.preventDefault(); showPrev(); });
 
 /* ---------- menu, session backup ---------- */
 $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
@@ -1775,7 +2647,8 @@ $('#tSave').onclick = () => {
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', e => {
   const tg = e.target;
-  if (tg.matches('input, textarea, select') && tg.id !== 'speed' && tg.id !== 'fps' && tg.id !== 'filter') { if (e.key === 'Escape') tg.blur(); return; }
+  if (SH.on) { showKey(e); return; }
+  if (tg.matches('input:not([type=checkbox]):not([type=range]):not([type=color]), textarea, select') && tg.id !== 'speed' && tg.id !== 'fps' && tg.id !== 'filter') { if (e.key === 'Escape') tg.blur(); return; }
   if ($('.modal.open')) { if (e.key === 'Escape') closeModals(); return; }
   const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey;
 
@@ -1787,8 +2660,9 @@ document.addEventListener('keydown', e => {
     if (mod || e.altKey) return;
     if (e.key === 'Enter' && D.multi != null) { e.preventDefault(); finishMulti(); return; }
     if (e.key === 'Escape') {
-      if (D.multi != null) finishMulti();
+      if (D.multi != null) { finishMulti(); setTool('select'); }
       else if (D.pick) { D.pick = null; updateKeyUI(); }
+      else if (FX_BY[D.tool]?.stay) setTool('select');
       else exitDraw(true);
       return;
     }
@@ -1804,13 +2678,14 @@ document.addEventListener('keydown', e => {
       }
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && D.sel >= 0) { e.preventDefault(); deleteSel(); return; }
-    if (k === 'k') { toggleKey(); return; }
-    if (k === 'p') { toggleCal(); return; }
-    const f = FX.find(f => f.key === k);
+    if (D.ctx === 'frame' && k === 'k') { toggleKey(); return; }
+    if (D.ctx === 'frame' && k === 'p') { toggleCal(); return; }
+    const f = FX.find(f => f.key === k && (!f.only || f.only === D.ctx));
     if (f) { e.preventDefault(); setTool(f.id); }
     return;
   }
 
+  if (document.body.classList.contains('present')) { presentKey(e); return; }
   if (e.key === '?') { openModal('#helpModal'); return; }
   if (mod || e.altKey) return;
   if (!game) { if (k === 'o') $('#fileInput').click(); return; }
@@ -1834,6 +2709,7 @@ document.addEventListener('keydown', e => {
 // keep space/arrow keys from activating focused buttons
 document.addEventListener('keyup', e => { if (e.target.tagName === 'BUTTON' && e.key === ' ') e.preventDefault(); });
 document.addEventListener('focusin', e => { if (e.target.tagName === 'BUTTON') e.target.blur(); });
+document.addEventListener('change', e => { if (e.target.matches?.('input[type=checkbox], input[type=range]')) e.target.blur(); });
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && !e.target.closest('.modal')) e.target.blur(); });
 
 /* ---------- init ---------- */
