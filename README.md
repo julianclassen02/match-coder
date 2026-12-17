@@ -50,3 +50,5 @@ Switch to **Present** in the header to build a presentation instead of using Can
 5. **Present**: add a stats slide, playlists (filtered by team, player and outcome from dropdowns), clips, telestrated frames and tactics boards, then present.
 
 Backups (••• menu): *Back up everything* includes your club name and squad; *Back up this game only* includes its details and lineups.
+
+**Focus mode (F):** full screen with the video as large as possible and only the controls, timeline and hotkey bar below it. Press F or Esc to leave. Shift+1-9 still sets the outcome of the last coded clip, and a toast confirms it.

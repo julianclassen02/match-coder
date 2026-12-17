@@ -48,6 +48,9 @@ main{display:flex;height:calc(100% - 64px)}
 #sideOpen{display:none;width:30px;flex:none;border:none;border-left:1px solid var(--line);border-radius:0;background:var(--panel);flex-direction:column;align-items:center;gap:10px;padding:14px 0;font-family:var(--hfont);font-weight:700;text-transform:uppercase;color:var(--muted)}
 #sideOpen span{writing-mode:vertical-rl;letter-spacing:.06em}
 #sideOpen:hover{color:var(--text);background:#1f1f1f}
+body.focus header,body.focus aside,body.focus #sideOpen,body.focus #descBar{display:none!important}
+body.focus main{height:100%}
+body.focus #bFocus{background:var(--red);border-color:var(--red);color:#fff}
 body.side-collapsed aside{display:none}
 body.side-collapsed #sideOpen{display:flex}
 .tabs button.sidetog{flex:none;width:46px;font-size:18px;padding:8px 0}
@@ -509,6 +512,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
       <span class="sep"></span>
       <button id="bDraw" title="Draw on this frame (D)">Draw <kbd>D</kbd></button>
       <button id="bLoop" title="Loop selected clip (L)">Loop <kbd>L</kbd></button>
+      <button id="bFocus" title="Focus mode: full screen with just the video, controls, timeline and hotkeys (F, Esc to leave)">Focus <kbd>F</kbd></button>
       <span class="sep"></span>
       <span class="lbl">FPS</span>
       <select id="fps" title="Frame rate, used for frame stepping"><option>25</option><option>30</option><option>50</option><option>60</option></select>
@@ -579,6 +583,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
     <tr><td><kbd>P</kbd></td><td>Play every clip in the list</td></tr>
     <tr><td><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd></td><td>Set the outcome of the selected clip (a new clip is selected as soon as you code it)</td></tr>
     <tr><td><kbd>L</kbd></td><td>Loop the selected clip</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Focus mode: full screen, just the video, controls, timeline and hotkeys. <kbd>F</kbd> or <kbd>Esc</kbd> to leave</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>Stop clip playback</td></tr>
   </table>
   <h3>Presenting</h3>
@@ -785,6 +790,15 @@ $('#bFrameB').onclick = () => step(-1);
 $('#bFrameF').onclick = () => step(1);
 $('#fps').onchange = e => { if (game) { game.fps = +e.target.value; persist(); } };
 $('#bLoop').onclick = () => toggleLoop();
+function setFocus(on) {
+  document.body.classList.toggle('focus', on);
+  if (on) { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {} }
+  else if (document.fullscreenElement && !SH.on) document.exitFullscreen().catch(() => {});
+  requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); dirtyTL = true; });
+}
+const toggleFocus = () => { if (document.body.classList.contains('stats') || document.body.classList.contains('present')) return; if (!game) { toast('Open a game first'); return; } setFocus(!document.body.classList.contains('focus')); };
+$('#bFocus').onclick = () => toggleFocus();
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('focus') && !SH.on) setFocus(false); });
 function toggleLoop() { loop = !loop; $('#bLoop').classList.toggle('on', loop); toast(loop ? 'Loop on' : 'Loop off'); }
 
 function startClip(id, keepList) {
@@ -3433,7 +3447,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '?') { openModal('#helpModal'); return; }
   if (mod || e.altKey) return;
   if (!game) { if (k === 'o') $('#fileInput').click(); return; }
-  if (e.shiftKey && /^Digit[1-9]$/.test(e.code)) { const c = clipById(selectedClipId), o = c && outcomesFor(c)[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); setClipField('outcome', c.outcome === o ? '' : o); } return; }
+  if (e.shiftKey && /^Digit[1-9]$/.test(e.code)) { const c = clipById(selectedClipId), o = c && outcomesFor(c)[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); setClipField('outcome', c.outcome === o ? '' : o); toast(c.outcome ? `${c.label}: ${o}` : `${c.label}: outcome cleared`); } return; }
 
   switch (e.key) {
     case ' ': e.preventDefault(); togglePlay(); return;
@@ -3443,9 +3457,9 @@ document.addEventListener('keydown', e => {
     case '.': step(1); return;
     case '[': speedStep(-1); return;
     case ']': speedStep(1); return;
-    case 'Escape': stopClip(); inPoint = null; dirtyTL = true; return;
+    case 'Escape': if (document.body.classList.contains('focus')) { setFocus(false); return; } stopClip(); inPoint = null; dirtyTL = true; return;
   }
-  const act = {i: markIn, o: markOut, d: enterDraw, l: toggleLoop, p: playAll}[k];
+  const act = {i: markIn, o: markOut, d: enterDraw, l: toggleLoop, p: playAll, f: toggleFocus}[k];
   if (act) { e.preventDefault(); return act(); }
   if (e.repeat) return;
   const tag = tags.find(t => t.key.toLowerCase() === k);
