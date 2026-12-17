@@ -52,3 +52,5 @@ Switch to **Present** in the header to build a presentation instead of using Can
 Backups (••• menu): *Back up everything* includes your club name and squad; *Back up this game only* includes its details and lineups.
 
 **Focus mode (F):** full screen with the video as large as possible and only the controls, timeline and hotkey bar below it. Press F or Esc to leave. Shift+1-9 still sets the outcome of the last coded clip, and a toast confirms it.
+
+**Board direction:** in the Board tab, *Attacking direction* turns the whole board (all phases, arrows and areas) round so it matches the clip. Default is our team attacking left to right.

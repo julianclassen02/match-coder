@@ -471,6 +471,9 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
         <div class="prow"><select id="bfUs" style="flex:1"></select><input type="color" id="bcUs" title="Our colour"></div>
         <div class="psec">Opposition</div>
         <div class="prow"><select id="bfThem" style="flex:1"></select><input type="color" id="bcThem" title="Their colour"></div>
+        <div class="psec">Attacking direction</div>
+        <div class="prow"><span class="seg" id="bDir" style="flex:1"><button data-dir="r" style="flex:1;width:auto">Left → right</button><button data-dir="l" style="flex:1;width:auto">Right → left</button></span></div>
+        <div class="pnote">Turns the whole board round (every phase, arrows and areas included) so it matches the clip. Our team attacks the direction shown.</div>
         <div class="psec">Lineup spread</div>
         <div class="prow"><span class="seg" id="bSpread" style="flex:1"><button data-sp="half" style="flex:1;width:auto">Own half</button><button data-sp="full" style="flex:1;width:auto">Whole pitch</button></span></div>
         <div class="pnote">Picking a formation moves that team in this phase. Drag players to fine-tune, select one to change its label. Add players with the Us, Them and Ball tools.</div>
@@ -2298,6 +2301,7 @@ const FORMATIONS = {
   '3-4-3': [['GK', 4, 34], ['LCB', 17, 18], ['CB', 15, 34], ['RCB', 17, 50], ['LWB', 34, 8], ['LCM', 32, 27], ['RCM', 32, 41], ['RWB', 34, 60], ['LW', 50, 12], ['ST', 53, 34], ['RW', 50, 56]],
 };
 const SPREAD_K = 1.3;
+const rotShapes = list => list.forEach(s => { if (s.pts) s.pts = s.pts.map(q => ({...q, x: 105 - q.x, y: 68 - q.y})); });
 function applyFormation(shapes, team, name, color) {
   const mine = shapes.filter(s => s.type === 'player' && s.team === team);
   if (name === 'none') { mine.forEach(p => shapes.splice(shapes.indexOf(p), 1)); return shapes; }
@@ -2305,6 +2309,7 @@ function applyFormation(shapes, team, name, color) {
   F.forEach(([lab, x, y], i) => {
     const k = BOARD && BOARD.slide.board.spread === 'full' ? SPREAD_K : 1,
       pos = team === 'us' ? {x: x * k, y} : {x: 105 - x * .8 * k, y: 68 - y}, p = mine[i];
+    if (BOARD && BOARD.slide.board.flip) { pos.x = 105 - pos.x; pos.y = 68 - pos.y; }
     if (p) { p.pts = [pos]; if (team === 'us') p.label = lab; }
     else shapes.push({id: uid(), type: 'player', team, label: team === 'us' ? lab : '', pts: [pos], g: true, color, w: 'M', op: 1, keyed: false});
   });
@@ -2417,17 +2422,26 @@ function renderPhaseBar() {
 $('#phaseBar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.ph === 'add' ? addPhase() : gotoPhase(+b.dataset.ph); });
 const fmOpts = none => '<option value="">Formation…</option>' + Object.keys(FORMATIONS).map(f => `<option value="${f}">${f}</option>`).join('') + (none ? '<option value="none">None (remove)</option>' : '');
 $('#bfUs').innerHTML = fmOpts(false); $('#bfThem').innerHTML = fmOpts(true);
-function renderBoardTab() { const b = BOARD.slide.board; document.querySelectorAll('#bSpread button').forEach(x => x.classList.toggle('on', x.dataset.sp === (b.spread || 'half'))); $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bPreview').checked = !!b.preview; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
+function renderBoardTab() { const b = BOARD.slide.board; document.querySelectorAll('#bDir button').forEach(x => x.classList.toggle('on', (x.dataset.dir === 'l') === !!b.flip)); document.querySelectorAll('#bSpread button').forEach(x => x.classList.toggle('on', x.dataset.sp === (b.spread || 'half'))); $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bPreview').checked = !!b.preview; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
 $('#bPreview').addEventListener('change', e => { if (!BOARD) return; BOARD.slide.board.preview = e.target.checked; e.target.blur(); saveDecks(); });
+$('#bDir').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn || !BOARD) return;
+  const b = BOARD.slide.board, flip = btn.dataset.dir === 'l'; if (flip === !!b.flip) return;
+  snapshot(); boardStore(); b.phases.forEach(ph => rotShapes(ph.shapes));
+  b.flip = flip; D.shapes = clone(b.phases[BOARD.phase].shapes).map(normShape);
+  D.sel = -1; saveDecks(); renderBoardTab(); renderProps(); drawOverlay();
+});
 $('#bSpread').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn || !BOARD) return;
   const b = BOARD.slide.board, to = btn.dataset.sp, from = b.spread || 'half'; if (to === from) return;
   snapshot(); boardStore();
   const f = to === 'full' ? SPREAD_K : 1 / SPREAD_K;
+  if (b.flip) b.phases.forEach(ph => rotShapes(ph.shapes));
   b.phases.forEach(ph => ph.shapes.forEach(s => {
     if (s.type !== 'player' || (s.team !== 'us' && s.team !== 'them')) return;
     s.pts = s.pts.map(q => s.team === 'us' ? {...q, x: Math.max(0, Math.min(105, q.x * f))} : {...q, x: Math.max(0, Math.min(105, 105 - (105 - q.x) * f))});
   }));
+  if (b.flip) b.phases.forEach(ph => rotShapes(ph.shapes));
   b.spread = to; D.shapes = clone(b.phases[BOARD.phase].shapes).map(normShape);
   D.sel = -1; saveDecks(); renderBoardTab(); renderProps(); drawOverlay();
 });
