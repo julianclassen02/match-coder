@@ -40,3 +40,11 @@ Switch to **Present** in the header to build a presentation instead of using Can
 - **Presenting**: clip slides show a countdown to the end of the clip.
 - **Export**: **Export PDF** (Present tab) saves the whole presentation, with one page per board phase. **Export video** (clip details) records the clip with its telestrated frames as MP4 in Chrome (WebM elsewhere).
 - **Templates**: Present, New, then pick a template (player meeting, block meetings, team meeting, opposition, training, pre- and post-match).
+
+## Teams, lineups and outcomes
+
+- **Our team** (top of the code view) is remembered and fills every "us" label. **Opponent** is per game and defaults to "Opponent".
+- Each hotkey can have a preset **team** and a list of **outcome options** (Edit hotkeys). Goal for/against set the team themselves and have no outcomes.
+- Workflow: press the hotkey while watching, then optionally set the player and outcome on the clip you just coded (outcome chips or **Shift+1-9**).
+- **Lineups…** takes pasted lines like `8 John Smith`, or a CSV/TXT file. Your squad is saved for every game, the opponent's lineup per game. Player choices then come from a dropdown.
+- In the show view the clip time-left sits discreetly in the bottom-right counter, next to the phase counter.

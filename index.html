@@ -292,6 +292,7 @@ body.present.drawing #presentView{display:none}
 #descBar .lbl{color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase;white-space:nowrap}
 #descBar input[type=text]{width:130px;min-width:0}
 #descBar .seg button{width:auto;padding:4px 12px}
+#descBar input[type=text]{width:140px}
 #descBar label{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap;cursor:pointer}
 #descBar label input{accent-color:var(--red)}
 #bkBanner{position:fixed;left:20px;bottom:20px;background:#fff;color:#111;border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;display:none;align-items:center;gap:12px;z-index:25;box-shadow:0 6px 24px rgba(0,0,0,.45);font-weight:600}
@@ -299,6 +300,13 @@ body.present.drawing #presentView{display:none}
 #bkBanner button{background:#111;color:#fff;border-color:#111;padding:5px 10px}
 #bkBanner button.ghost{background:transparent;color:#444;border-color:#bbb}
 #editor .row .lbl{width:52px}
+#descBar{flex-direction:column;align-items:stretch;gap:6px}
+#descBar .drow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#descBar .sp{flex:1}
+#descBar .dname{font-weight:600;min-width:120px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#descBar #dSelPlayer,#descBar #dSelPlayerTxt{width:150px}
+#dOutChips{flex-wrap:wrap}#dOutChips button{width:auto;padding:4px 9px;font-size:12px}#dOutChips kbd{margin-left:4px}
+#tagsModal .card{max-width:980px}#tagTable input.wide{width:220px}#tagTable select{width:130px}
 .item .meta.dsc{color:#d6d6d6}
 .listbar.second{padding-top:0;border-top:0}
 #newMenu{position:absolute;top:110%;left:0;display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:300px;z-index:12;overflow:hidden;max-height:70vh;overflow-y:auto}
@@ -501,12 +509,19 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
     </div>
     <div id="timelineWrap" class="nogame"><canvas id="tl"></canvas></div>
     <div id="descBar" class="nogame">
-      <span class="lbl">Tag next clips with</span>
-      <span class="seg" id="dTeam"><button data-team="us">Us</button><button data-team="them">Them</button></span>
-      <input type="text" id="dPlayer" list="plist" placeholder="Player, e.g. 8 or Smith" autocomplete="off">
-      <input type="text" id="dOut" list="olist" placeholder="Outcome, e.g. Won" autocomplete="off">
-      <button id="dClearDesc" title="Clear team, player and outcome">Clear</button>
-      <label title="Clear these after every clip you code"><input type="checkbox" id="dReset"> Reset after each clip</label>
+      <div class="drow">
+        <span class="lbl">Our team</span><input type="text" id="dClub" placeholder="Your team name" autocomplete="off">
+        <span class="lbl">Opponent</span><input type="text" id="dOpp" placeholder="Opponent name" autocomplete="off">
+        <span class="sp"></span>
+        <span class="lbl" title="Hotkeys that set a team themselves (Corner for, Goal against…) ignore this. It applies to the others, such as Long ball.">Other hotkeys count for</span>
+        <span class="seg" id="dTeam"><button data-team="us"></button><button data-team="them"></button></span>
+        <button id="dLineups" title="Add or import the players for each team">Lineups…</button>
+      </div>
+      <div class="drow" id="dSel">
+        <span class="lbl">Last clip</span><span id="dSelName" class="dname"></span>
+        <select id="dSelPlayer"></select><input type="text" id="dSelPlayerTxt" list="plist" placeholder="Player" autocomplete="off">
+        <span class="seg" id="dOutChips"></span>
+      </div>
       <datalist id="plist"></datalist><datalist id="olist"></datalist>
     </div>
     <div id="codeBar" class="nogame"></div>
@@ -529,8 +544,6 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
         <div class="row"><span class="lbl">Label</span><input type="text" id="eLabel"></div>
         <div class="row"><span class="lbl">Tag</span><select id="eTag"></select></div>
         <div class="row"><span class="lbl">Team</span><select id="eTeam"><option value="">Not set</option><option value="us">Us</option><option value="them">Them</option></select></div>
-        <div class="row"><span class="lbl">Player</span><input type="text" id="ePlayer" list="plist" placeholder="e.g. 8 or Smith" autocomplete="off"></div>
-        <div class="row"><span class="lbl">Outcome</span><input type="text" id="eOut" list="olist" placeholder="e.g. Won, Goal" autocomplete="off"></div>
         <div class="row"><span class="lbl">Start</span><button data-n="s-1">−1s</button><span class="t" id="eStart"></span><button data-n="s+1">+1s</button><button data-n="s=">Set to now</button></div>
         <div class="row"><span class="lbl">End</span><button data-n="e-1">−1s</button><span class="t" id="eEnd"></span><button data-n="e+1">+1s</button><button data-n="e=">Set to now</button></div>
         <div class="row"><span class="lbl">Notes</span><textarea id="eNotes" placeholder="Notes…"></textarea></div>
@@ -547,7 +560,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
 <div class="modal" id="tagsModal"><div class="card">
   <h2>Hotkeys</h2>
   <p class="muted">One key press tags the moment and makes a clip from <b>before</b> to <b>after</b> that point. Tags are shared across all games.</p>
-  <table id="tagTable"><thead><tr><th></th><th>Name</th><th>Key</th><th>Before (s)</th><th>After (s)</th><th></th></tr></thead><tbody></tbody></table>
+  <table id="tagTable"><thead><tr><th></th><th>Name</th><th>Key</th><th>Before (s)</th><th>After (s)</th><th>Team</th><th>Outcome options</th><th></th></tr></thead><tbody></tbody></table>
   <div class="foot"><button id="tAdd">Add tag</button><button id="tReset">Reset to defaults</button><span class="err" id="tErr"></span><span style="flex:1"></span><button id="tCancel">Cancel</button><button class="primary" id="tSave">Save hotkeys</button></div>
 </div></div>
 
@@ -567,6 +580,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
     <tr><td>Tag keys (default <kbd>1</kbd>–<kbd>8</kbd>)</td><td>Code the moment as a clip</td></tr>
     <tr><td><kbd>I</kbd> then <kbd>O</kbd></td><td>Mark a clip by hand</td></tr>
     <tr><td><kbd>P</kbd></td><td>Play every clip in the list</td></tr>
+    <tr><td><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd></td><td>Set the outcome of the selected (or just coded) clip</td></tr>
     <tr><td><kbd>L</kbd></td><td>Loop the selected clip</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>Stop clip playback</td></tr>
   </table>
@@ -612,6 +626,16 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
   <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="tplGo">Create presentation</button></div>
 </div></div>
 <div id="expOv"><div class="box"><div class="h" style="font-size:22px" id="expT">Exporting</div><div class="bar"><i id="expBar"></i></div><div class="muted" id="expSub" style="margin-bottom:12px"></div><button id="expCancel">Cancel</button></div></div>
+<div class="modal" id="lineModal"><div class="card" style="max-width:860px">
+  <h2>Lineups</h2>
+  <p class="muted">One player per line, for example <b>8 John Smith</b> or <b>8, Smith</b>. Paste from a spreadsheet or load a CSV or text file. Your own squad is remembered for every game; the opponent's lineup is saved for this game only.</p>
+  <div style="display:flex;gap:16px">
+    <div style="flex:1"><div class="lblt muted" id="lnUsLbl" style="margin-bottom:4px"></div><textarea id="lnUs" style="width:100%;height:300px;resize:none" placeholder="1 Goalkeeper&#10;2 Right back&#10;…"></textarea><div class="foot" style="margin-top:6px"><button id="lnUsFile">Load a file…</button><span class="muted" id="lnUsN"></span></div></div>
+    <div style="flex:1"><div class="lblt muted" id="lnThemLbl" style="margin-bottom:4px"></div><textarea id="lnThem" style="width:100%;height:300px;resize:none" placeholder="1 Goalkeeper&#10;2 Right back&#10;…"></textarea><div class="foot" style="margin-top:6px"><button id="lnThemFile">Load a file…</button><span class="muted" id="lnThemN"></span></div></div>
+  </div>
+  <input type="file" id="lnFile" accept=".csv,.tsv,.txt,text/plain,text/csv" hidden>
+  <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="lnSave">Save lineups</button></div>
+</div></div>
 <div class="modal" id="linkModal"><div class="card">
   <h2>Link videos</h2>
   <p class="muted">These clip slides need their match video. Pick each file once; in Chrome it's remembered for next time.</p>
@@ -636,14 +660,14 @@ const TEXT_SIZE = {S: .026, M: .034, L: .046};
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 4];
 const RESERVED = new Set([' ', 'i', 'o', 'd', 'l', 'p', '?', ',', '.', '[', ']']);
 const DEFAULT_TAGS = [
-  {id: 't1', name: 'Corner for', key: '1', color: '#E3001B', pre: 4, post: 10},
-  {id: 't2', name: 'Corner against', key: '2', color: '#FFD60A', pre: 4, post: 10},
-  {id: 't3', name: 'Goal kick', key: '3', color: '#3FA35B', pre: 2, post: 12},
-  {id: 't4', name: 'Long ball', key: '4', color: '#4A90E2', pre: 6, post: 6},
-  {id: 't5', name: 'Chance for', key: '5', color: '#FFFFFF', pre: 12, post: 4},
-  {id: 't6', name: 'Chance against', key: '6', color: '#8A94A8', pre: 12, post: 4},
-  {id: 't7', name: 'Goal for', key: '7', color: '#FF8A00', pre: 20, post: 8},
-  {id: 't8', name: 'Goal against', key: '8', color: '#B57BFF', pre: 20, post: 8},
+  {id: 't1', name: 'Corner for', key: '1', color: '#E3001B', pre: 4, post: 10, team: 'us', outcomes: ['Chance created', 'Cleared', 'Goal']},
+  {id: 't2', name: 'Corner against', key: '2', color: '#FFD60A', pre: 4, post: 10, team: 'them', outcomes: ['Cleared', 'Chance conceded', 'Goal conceded']},
+  {id: 't3', name: 'Goal kick', key: '3', color: '#3FA35B', pre: 2, post: 12, team: '', outcomes: ['Kept possession', 'Lost possession']},
+  {id: 't4', name: 'Long ball', key: '4', color: '#4A90E2', pre: 6, post: 6, team: '', outcomes: ['Won', 'Lost']},
+  {id: 't5', name: 'Chance for', key: '5', color: '#FFFFFF', pre: 12, post: 4, team: 'us', outcomes: ['Saved', 'Blocked', 'Off target', 'Hit woodwork']},
+  {id: 't6', name: 'Chance against', key: '6', color: '#8A94A8', pre: 12, post: 4, team: 'them', outcomes: ['Saved', 'Blocked', 'Off target', 'Hit woodwork']},
+  {id: 't7', name: 'Goal for', key: '7', color: '#FF8A00', pre: 20, post: 8, team: 'us', outcomes: []},
+  {id: 't8', name: 'Goal against', key: '8', color: '#B57BFF', pre: 20, post: 8, team: 'them', outcomes: []},
 ];
 
 /* ---------- helpers ---------- */
@@ -680,6 +704,7 @@ const fileBase = () => (game?.title || 'match').normalize('NFC').replace(/[^\p{L
 /* ---------- state ---------- */
 let tags = store.get('mc.tags', null) || clone(DEFAULT_TAGS);
 if (tags[0]?.id === 't1' && tags[0].name === 'OVER' && tags[1]?.id === 't2' && tags[1].name === 'FLOOD') { tags[0] = clone(DEFAULT_TAGS[0]); tags[1] = clone(DEFAULT_TAGS[1]); store.set('mc.tags', tags); }
+tags.forEach(t => { const d = DEFAULT_TAGS.find(x => x.id === t.id); if (t.team === undefined) t.team = d?.team ?? ''; if (!Array.isArray(t.outcomes)) t.outcomes = d ? [...d.outcomes] : []; }); store.set('mc.tags', tags);
 let game = null;             // {key,title,fileName,fileSize,fps,clips,frames}
 let selectedClipId = null, filter = 'all', inPoint = null, loop = false, active = null, dirtyTL = true;
 const tagOf = c => tags.find(t => t.id === c.tagId);
@@ -799,8 +824,8 @@ requestAnimationFrame(tick);
 function codeTag(tag) {
   if (!game || !video.duration) return;
   const t = video.currentTime;
-  const c = {id: uid(), tagId: tag.id, label: tag.name, at: t, start: Math.max(0, t - tag.pre), end: Math.min(video.duration, t + tag.post), notes: '', ...descNow()};
-  game.clips.push(c); afterCoded();
+  const c = {id: uid(), tagId: tag.id, label: tag.name, at: t, start: Math.max(0, t - tag.pre), end: Math.min(video.duration, t + tag.post), notes: '', ...descNow(tag)};
+  game.clips.push(c); selectedClipId = c.id;
   persist(); renderCodeBar(); renderClips(); dirtyTL = true;
   const b = $(`.code[data-id="${tag.id}"]`); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
   toast(`${tag.name} coded at ${fmt(t)}`);
@@ -812,8 +837,8 @@ function markOut() {
   if (inPoint == null) { toast('Press I to set the start first'); return; }
   if (t <= inPoint + 0.2) { toast('End must be after the start'); return; }
   const n = game.clips.filter(c => !c.tagId).length + 1;
-  const c = {id: uid(), tagId: null, label: `Clip ${n}`, at: inPoint, start: inPoint, end: t, notes: '', ...descNow()};
-  game.clips.push(c); afterCoded(); inPoint = null; selectedClipId = c.id;
+  const c = {id: uid(), tagId: null, label: `Clip ${n}`, at: inPoint, start: inPoint, end: t, notes: '', ...descNow(null)};
+  game.clips.push(c); inPoint = null; selectedClipId = c.id;
   persist(); renderClips(); dirtyTL = true;
   video.pause();
   const l = $('#eLabel'); l.focus(); l.select();
@@ -838,12 +863,14 @@ function filteredClips() {
 }
 let filter2 = 'all';
 const normS = s => String(s || '').trim().toLowerCase(), normP = s => normS(s).replace(/^#/, '');
-const TEAM_NAME = {us: 'Us', them: 'Them'};
-const descOf = c => [c.team && TEAM_NAME[c.team], c.player && (/^\d+$/.test(c.player.trim()) ? '#' + c.player.trim() : c.player), c.outcome].filter(Boolean).join(' · ');
+let club = store.get('mc.club', ''), squad = store.get('mc.squad', []);
+const TEAM_NAME = {get us() { return club.trim() || 'Us'; }, get them() { return game?.opp?.trim() || 'Opponent'; }};
+const descOf = c => [c.team && TEAM_NAME[c.team], c.player && (/^\d/.test(c.player.trim()) ? '#' + c.player.trim() : c.player), c.outcome].filter(Boolean).join(' · ');
+function samePlayer(a, b) { const x = normP(a), y = normP(b); if (!x || !y) return false; if (x === y) return true; const tx = x.split(/\s+/), ty = y.split(/\s+/); return tx.every(t => ty.includes(t)) || ty.every(t => tx.includes(t)); }
 function clipMatches(c, f) {
   if (f.tags?.length && !f.tags.includes(c.tagId || 'manual')) return false;
   if (f.team && c.team !== f.team) return false;
-  if (f.player && normP(c.player) !== normP(f.player)) return false;
+  if (f.player && !samePlayer(c.player, f.player)) return false;
   if (f.outcome && normS(c.outcome) !== normS(f.outcome)) return false;
   return true;
 }
@@ -858,6 +885,7 @@ function knownValues() {
   for (const k of allGameKeys()) for (const c of gameData(k)?.clips || []) {
     if (c.player?.trim()) P.set(normP(c.player), c.player.trim()); if (c.outcome?.trim()) O.set(normS(c.outcome), c.outcome.trim());
   }
+  for (const k of allGameKeys()) { const g = gameData(k); [...lineupFor('us', g), ...lineupFor('them', g)].forEach(p => P.set(normP(p.label), p.label)); }
   return {players: [...P.values()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})), outcomes: [...O.values()].sort()};
 }
 const OUTCOME_HINTS = ['Success', 'Unsuccessful', 'Won', 'Lost', 'Chance created', 'Shot on target', 'Shot off target', 'Goal', 'Saved', 'Cleared'];
@@ -866,23 +894,69 @@ function refreshLists() {
   $('#plist').innerHTML = kv.players.map(p => `<option value="${esc(p)}">`).join('');
   $('#olist').innerHTML = [...new Set([...kv.outcomes, ...OUTCOME_HINTS])].map(p => `<option value="${esc(p)}">`).join('');
 }
-/* tag the next clips (sticky) */
-let desc = store.get('mc.desc', null) || {team: '', player: '', outcome: '', reset: false};
-const descNow = () => { const o = {}; if (desc.team) o.team = desc.team; if (desc.player.trim()) o.player = desc.player.trim(); if (desc.outcome.trim()) o.outcome = desc.outcome.trim(); return o; };
-function renderDesc() {
-  $$('#dTeam button').forEach(b => b.classList.toggle('on', b.dataset.team === desc.team));
-  if (document.activeElement !== $('#dPlayer')) $('#dPlayer').value = desc.player;
-  if (document.activeElement !== $('#dOut')) $('#dOut').value = desc.outcome;
-  $('#dReset').checked = !!desc.reset;
+/* teams, lineups and the clip descriptor bar */
+let desc = {team: store.get('mc.desc', null)?.team || ''};
+const descNow = tag => { const t = tag?.team || desc.team; return t ? {team: t} : {}; };
+const OUT_ALL = () => [...new Set(tags.flatMap(t => t.outcomes || []))];
+const outcomesFor = c => { const t = tagOf(c); return t ? (t.outcomes || []) : OUT_ALL(); };
+function parseLineup(text) {
+  const out = [], seen = new Set();
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    if (/^(no\.?|number|#|name|player|shirt|squad)\b/i.test(line) && !/\d/.test(line)) continue;
+    const parts = line.split(/[\t,;]+/).map(x => x.trim()).filter(Boolean); let num = '', rest = [];
+    for (const t of parts.length > 1 ? parts : line.split(/\s+/)) { if (!num && /^#?\d{1,3}$/.test(t)) num = t.replace('#', ''); else rest.push(t); }
+    const name = rest.join(' ').trim(); if (!num && !name) continue;
+    const label = [num, name].filter(Boolean).join(' '); if (seen.has(label.toLowerCase())) continue; seen.add(label.toLowerCase()); out.push({num, name, label});
+  }
+  return out.sort((a, b) => (+a.num || 999) - (+b.num || 999) || a.name.localeCompare(b.name));
 }
-function afterCoded() { if (desc.reset) { desc.team = desc.player = desc.outcome = ''; store.set('mc.desc', desc); renderDesc(); } }
-$('#dTeam').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; desc.team = desc.team === b.dataset.team ? '' : b.dataset.team; store.set('mc.desc', desc); renderDesc(); });
-$('#dPlayer').addEventListener('input', e => { desc.player = e.target.value; store.set('mc.desc', desc); });
-$('#dOut').addEventListener('input', e => { desc.outcome = e.target.value; store.set('mc.desc', desc); });
-$('#dPlayer').addEventListener('focus', refreshLists); $('#dOut').addEventListener('focus', refreshLists); $('#ePlayer').addEventListener('focus', refreshLists); $('#eOut').addEventListener('focus', refreshLists);
-$('#dPlayer').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#dOut').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#dReset').addEventListener('change', e => { desc.reset = e.target.checked; store.set('mc.desc', desc); });
-$('#dClearDesc').onclick = () => { desc.team = desc.player = desc.outcome = ''; store.set('mc.desc', desc); renderDesc(); };
+const lineupFor = (team, g = game) => team === 'us' ? (g?.lineup?.us?.length ? g.lineup.us : squad) : team === 'them' ? (g?.lineup?.them || []) : [];
+const lineText = l => l.map(p => p.label).join('\n');
+function refreshTeamLabels() {
+  $$('#eTeam option, #stTeam option').forEach(o => { if (o.value === 'us' || o.value === 'them') o.textContent = TEAM_NAME[o.value]; });
+  $$('#dTeam button').forEach(b => { b.textContent = TEAM_NAME[b.dataset.team]; b.classList.toggle('on', b.dataset.team === desc.team); });
+}
+function renderDesc() {
+  if (document.activeElement !== $('#dClub')) $('#dClub').value = club;
+  if (document.activeElement !== $('#dOpp')) $('#dOpp').value = game?.opp || '';
+  refreshTeamLabels();
+  const nl = lineupFor('us').length + lineupFor('them').length; $('#dLineups').textContent = nl ? `Lineups (${nl})…` : 'Lineups…';
+  const c = clipById(selectedClipId);
+  $('#dSel').style.opacity = c ? 1 : .55;
+  $('#dSelName').textContent = c ? `${c.label}${c.team ? ' · ' + TEAM_NAME[c.team] : ''} · ${fmt(c.start)}` : 'Code or select a clip';
+  const lu = c ? lineupFor(c.team) : [], sel = $('#dSelPlayer'), txt = $('#dSelPlayerTxt');
+  sel.style.display = c && lu.length ? '' : 'none'; txt.style.display = c && !lu.length ? '' : 'none';
+  if (c && lu.length) sel.innerHTML = '<option value="">Player…</option>' + lu.map(p => `<option value="${esc(p.label)}">${esc(/^\d/.test(p.label) ? '#' + p.label : p.label)}</option>`).join('') + (c.player && !lu.some(p => p.label === c.player) ? `<option value="${esc(c.player)}">${esc(c.player)}</option>` : ''), sel.value = c.player || '';
+  else if (c && document.activeElement !== txt) txt.value = c.player || '';
+  const outs = c ? outcomesFor(c) : [];
+  $('#dOutChips').innerHTML = !c ? '' : outs.length ? outs.map((o, i) => `<button data-o="${esc(o)}" class="${c.outcome === o ? 'on' : ''}">${esc(o)}${i < 9 ? `<kbd>⇧${i + 1}</kbd>` : ''}</button>`).join('') + (c.outcome && !outs.includes(c.outcome) ? `<button class="on" data-o="${esc(c.outcome)}">${esc(c.outcome)}</button>` : '') : '<span class="muted">No outcome options for this event. Add some in Edit hotkeys.</span>';
+}
+function setClipField(f, v) { const c = clipById(selectedClipId); if (!c) return; if (v) c[f] = v; else delete c[f]; persist(); renderClips(); renderCodeBar(); dirtyTL = true; }
+$('#dClub').addEventListener('input', e => { club = e.target.value; store.set('mc.club', club); refreshTeamLabels(); renderClips(); });
+$('#dOpp').addEventListener('input', e => { if (!game) return; game.opp = e.target.value; persist(); refreshTeamLabels(); renderClips(); });
+for (const id of ['#dClub', '#dOpp', '#dSelPlayerTxt']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#dTeam').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; desc.team = desc.team === b.dataset.team ? '' : b.dataset.team; store.set('mc.desc', desc); refreshTeamLabels(); });
+$('#dSelPlayer').addEventListener('change', e => setClipField('player', e.target.value));
+$('#dSelPlayerTxt').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.player = e.target.value.trim() || undefined; if (!c.player) delete c.player; persist(); } });
+$('#dSelPlayerTxt').addEventListener('blur', () => renderClips());
+$('#dSelPlayerTxt').addEventListener('focus', refreshLists);
+$('#dOutChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = clipById(selectedClipId); setClipField('outcome', c?.outcome === b.dataset.o ? '' : b.dataset.o); });
+/* lineup dialog */
+let lnTarget = null;
+$('#dLineups').onclick = () => {
+  if (!game) return;
+  $('#lnUsLbl').textContent = `${TEAM_NAME.us} (your squad, remembered for every game)`; $('#lnThemLbl').textContent = `${TEAM_NAME.them} (this game only)`;
+  $('#lnUs').value = lineText(lineupFor('us')); $('#lnThem').value = lineText(lineupFor('them')); lnCount(); openModal('#lineModal');
+};
+const lnCount = () => { $('#lnUsN').textContent = `${parseLineup($('#lnUs').value).length} players`; $('#lnThemN').textContent = `${parseLineup($('#lnThem').value).length} players`; };
+$('#lnUs').addEventListener('input', lnCount); $('#lnThem').addEventListener('input', lnCount);
+$('#lnUsFile').onclick = () => { lnTarget = '#lnUs'; $('#lnFile').click(); }; $('#lnThemFile').onclick = () => { lnTarget = '#lnThem'; $('#lnFile').click(); };
+$('#lnFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !lnTarget) return; $(lnTarget).value = lineText(parseLineup(await f.text())); lnCount(); };
+$('#lnSave').onclick = () => {
+  const us = parseLineup($('#lnUs').value), them = parseLineup($('#lnThem').value);
+  squad = us; store.set('mc.squad', squad); game.lineup = {us: [], them}; persist(); closeModals(); renderClips(); toast(`Saved ${us.length} + ${them.length} players`);
+};
 function renderClips() {
   if (!game) { $('#clipList').innerHTML = ''; return; }
   const used = new Set(game.clips.map(c => c.tagId));
@@ -923,15 +997,13 @@ function deleteClip(id) {
 }
 function renderEditor() {
   const c = clipById(selectedClipId);
-  $('#editor').classList.toggle('on', !!c);
+  $('#editor').classList.toggle('on', !!c); renderDesc();
   if (!c) return;
   if (document.activeElement !== $('#eLabel')) $('#eLabel').value = c.label;
   if (document.activeElement !== $('#eNotes')) $('#eNotes').value = c.notes || '';
   $('#eTag').innerHTML = `<option value="">Manual (no tag)</option>` + tags.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
   $('#eTag').value = c.tagId || '';
   $('#eTeam').value = c.team || '';
-  if (document.activeElement !== $('#ePlayer')) $('#ePlayer').value = c.player || '';
-  if (document.activeElement !== $('#eOut')) $('#eOut').value = c.outcome || '';
   $('#eStart').textContent = fmt(c.start, true); $('#eEnd').textContent = fmt(c.end, true);
 }
 function editClip(fn) { const c = clipById(selectedClipId); if (!c) return; fn(c); persist(); dirtyTL = true; renderClips(); }
@@ -954,9 +1026,6 @@ $('#editor').addEventListener('click', e => {
   });
 });
 $('#eTeam').onchange = e => editClip(c => { c.team = e.target.value || undefined; });
-$('#ePlayer').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.player = e.target.value; persist(); } });
-$('#eOut').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.outcome = e.target.value; persist(); } });
-for (const id of ['#ePlayer', '#eOut']) { $(id).addEventListener('blur', () => renderClips()); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); }
 $('#eDel').onclick = () => selectedClipId && deleteClip(selectedClipId);
 
 /* ---------- tabs ---------- */
@@ -2429,7 +2498,7 @@ function computeStats(key, o = {}) {
     if (!by.has(id)) { const t = tags.find(x => x.id === id); by.set(id, {id, name: t ? t.name : 'Manual', color: t ? t.color : '#999', total: 0, us: 0, them: 0, h1: 0, h2: 0, out: new Map(), clips: []}); }
     const r = by.get(id), at = c.at ?? c.start; r.total++; r.clips.push(c); if (c.team === 'us') r.us++; if (c.team === 'them') r.them++; at < ht ? r.h1++ : r.h2++;
     const addOut = (m, v) => { const k = normS(v), e = m.get(k) || {name: v.trim(), n: 0}; e.n++; m.set(k, e); };
-    if (c.outcome?.trim()) addOut(r.out, c.outcome);
+    if (c.outcome?.trim()) addOut(r.out, c.outcome); else if ((tags.find(x => x.id === id)?.outcomes || []).length) r.unset = (r.unset || 0) + 1;
     if (c.player?.trim()) { const pk = normP(c.player), pr = players.get(pk) || {name: c.player.trim(), total: 0, tags: new Map(), out: new Map()}; pr.total++; pr.tags.set(r.name, (pr.tags.get(r.name) || 0) + 1); if (c.outcome?.trim()) addOut(pr.out, c.outcome); players.set(pk, pr); }
   }
   const rows = [...tags.map(t => t.id), 'manual'].filter(id => by.has(id)).map(id => by.get(id));
@@ -2466,7 +2535,7 @@ function drawStatsSlide(ctx, W, H, s) {
   if (!st) { centreMsg(ctx, W, H, 'Choose a game for these stats'); return; }
   ctx.fillStyle = '#fff'; ctx.font = `700 ${H * .075}px "Barlow Condensed", sans-serif`; ctx.fillText((st.gd.title || 'Match').toUpperCase(), W * .08, H * .155, W * .84);
   const showTl = o.timeline !== false, cap = showTl ? 6 : 10, rows = [...st.rows].sort((a, b) => b.total - a.total).slice(0, cap), rh = H * .052, top = H * .2;
-  const cols = [['', W * .08, 'l'], ['TOTAL', W * .5, 'r'], ['US', W * .6, 'r'], ['THEM', W * .7, 'r'], ['1ST HALF', W * .82, 'r'], ['2ND HALF', W * .93, 'r']];
+  const cols = [['', W * .08, 'l'], ['TOTAL', W * .5, 'r'], [TEAM_NAME.us.toUpperCase().slice(0, 9), W * .6, 'r'], [TEAM_NAME.them.toUpperCase().slice(0, 9), W * .7, 'r'], ['1ST HALF', W * .82, 'r'], ['2ND HALF', W * .93, 'r']];
   ctx.font = `700 ${H * .03}px "Barlow Condensed", sans-serif`; ctx.fillStyle = '#8c8c8c';
   cols.forEach(([t, x, al]) => { ctx.textAlign = al === 'r' ? 'right' : 'left'; ctx.fillText(t, x, top + rh * .6); });
   rows.forEach((r, i) => {
@@ -2607,7 +2676,7 @@ function playlistProps(s) {
   const chip = (id, name, color) => `<label class="chip"><input type="checkbox" data-pltag="${id}" ${pl.tags.includes(id) ? 'checked' : ''}><span class="dot" style="background:${color}"></span>${esc(name)}</label>`;
   return fld('Games', `<select data-pl="games"><option value="all">All games</option>${gamesIndex().map(g => `<option value="${esc(g.key)}">${esc(g.title)}</option>`).join('')}</select>`)
     + fld('Tags (none ticked = every tag)', `<div class="chips">${tags.map(t => chip(t.id, t.name, t.color)).join('')}${chip('manual', 'Manual clips', '#999')}</div>`)
-    + fld('Team', `<select data-pl="team"><option value="">Either</option><option value="us">Us</option><option value="them">Them</option></select>`)
+    + fld('Team', `<select data-pl="team"><option value="">Either</option><option value="us">${esc(TEAM_NAME.us)}</option><option value="them">${esc(TEAM_NAME.them)}</option></select>`)
     + fld('Player', `<input type="text" data-pl="player" list="plist" value="${esc(pl.player)}" placeholder="Any player">`)
     + fld('Outcome', `<input type="text" data-pl="outcome" list="olist" value="${esc(pl.outcome)}" placeholder="Any outcome">`)
     + fld('Maximum clips (0 = all)', `<input type="text" data-pl="max" value="${pl.max || 0}">`)
@@ -2623,7 +2692,7 @@ function updatePlMatches() {
 function statsProps(s) {
   const st = s.stat || (s.stat = {game: '', team: '', player: ''});
   return fld('Game', `<select data-st="game">${gamesIndex().map(g => `<option value="${esc(g.key)}">${esc(g.title)}</option>`).join('')}</select>`)
-    + fld('Team', `<select data-st="team"><option value="">Both teams</option><option value="us">Us</option><option value="them">Them</option></select>`)
+    + fld('Team', `<select data-st="team"><option value="">Both teams</option><option value="us">${esc(TEAM_NAME.us)}</option><option value="them">${esc(TEAM_NAME.them)}</option></select>`)
     + fld('Player', `<input type="text" data-st="player" list="plist" value="${esc(st.player)}" placeholder="All players">`)
     + `<label class="pchk"><input type="checkbox" data-st="timeline" ${st.timeline !== false ? 'checked' : ''}> Show the timeline</label><div class="pnote">Kick-off and half-time are set in the Stats tab.</div>`;
 }
@@ -2775,8 +2844,8 @@ function renderStats() {
   $('#stKoNow').disabled = $('#stHtNow').disabled = game?.key !== ST.key;
   const st = computeStats(ST.key, ST), n = (m) => m ? [...m.values()].sort((a, b) => b.n - a.n).map(e => `${esc(e.name)} ${e.n}`).join(' · ') : '';
   const sum = a => a.reduce((x, y) => x + y, 0), z = v => v || '<span class="muted">–</span>';
-  let h = `<div><h3>By event</h3>${st.rows.length ? `<table class="stt"><thead><tr><th>Event</th><th class="n">Total</th><th class="n">Us</th><th class="n">Them</th><th class="n">1st half</th><th class="n">2nd half</th><th>Outcomes</th></tr></thead><tbody>`
-    + st.rows.map(r => `<tr><td><span class="dot" style="background:${r.color}"></span>${esc(r.name)}</td><td class="n"><b>${r.total}</b></td><td class="n">${z(r.us)}</td><td class="n">${z(r.them)}</td><td class="n">${z(r.h1)}</td><td class="n">${z(r.h2)}</td><td class="muted">${n(r.out)}</td></tr>`).join('')
+  let h = `<div><h3>By event</h3>${st.rows.length ? `<table class="stt"><thead><tr><th>Event</th><th class="n">Total</th><th class="n">${esc(TEAM_NAME.us)}</th><th class="n">${esc(TEAM_NAME.them)}</th><th class="n">1st half</th><th class="n">2nd half</th><th>Outcomes</th></tr></thead><tbody>`
+    + st.rows.map(r => `<tr><td><span class="dot" style="background:${r.color}"></span>${esc(r.name)}</td><td class="n"><b>${r.total}</b></td><td class="n">${z(r.us)}</td><td class="n">${z(r.them)}</td><td class="n">${z(r.h1)}</td><td class="n">${z(r.h2)}</td><td class="muted">${n(r.out)}${r.unset ? `${r.out.size ? ' · ' : ''}<i>Not set ${r.unset}</i>` : ''}</td></tr>`).join('')
     + `<tr class="tot"><td>All events</td><td class="n">${sum(st.rows.map(r => r.total))}</td><td class="n">${sum(st.rows.map(r => r.us))}</td><td class="n">${sum(st.rows.map(r => r.them))}</td><td class="n">${sum(st.rows.map(r => r.h1))}</td><td class="n">${sum(st.rows.map(r => r.h2))}</td><td></td></tr></tbody></table>`
     : '<div class="muted">No coded clips match.</div>'}${st.hasHT ? '' : '<div class="muted" style="margin-top:6px">Half-time is not set, so the halves are split at the middle of the video. Set Kick-off and Half-time above for exact splits.</div>'}</div>`;
   if (st.players.length) h += `<div><h3>By player</h3><table class="stt"><thead><tr><th>Player</th><th class="n">Total</th><th>Events</th><th>Outcomes</th></tr></thead><tbody>${st.players.map(p => `<tr><td>${esc(/^\d+$/.test(p.name) ? '#' + p.name : p.name)}</td><td class="n"><b>${p.total}</b></td><td class="muted">${[...p.tags].map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td><td class="muted">${n(p.out)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -3018,7 +3087,7 @@ function sizeShow() {
 async function goSlide(i, fromEnd) {
   i = clamp(i, 0, SH.slides.length - 1);
   const s = SH.slides[i], tok = ++SH.tok;
-  SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.pv = 0; SH.live = false; SH.need = false; SH.clip = null;
+  SH.lastRem = null; SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.pv = 0; SH.live = false; SH.need = false; SH.clip = null;
   showVideo.pause(); showVideo.style.visibility = 'hidden';
   SH.pv = 0; SH.phase = s.type === 'board' && fromEnd ? s.board.phases.length - 1 : 0;
   SH.A = await assetsFor(s); if (tok !== SH.tok) return;
@@ -3057,7 +3126,7 @@ async function freezeOn(f) {
 function showTick() {
   if (!SH.on) return; requestAnimationFrame(showTick);
   const s = SH.slides[SH.i]; if (!s) return;
-  if (SH.live && SH.clip && !showVideo.paused) SH.dirty = true;
+  if (SH.live && SH.clip) { const r = Math.ceil(Math.max(0, SH.clip.c.end - showVideo.currentTime)); if (r !== SH.lastRem) { SH.lastRem = r; updateCount(); } }
   if (SH.live && SH.clip && !SH.frozen && !showVideo.paused) {
     const t = showVideo.currentTime, c = SH.clip.c, f = SH.fq[SH.fi];
     if (f && t >= f.t - .04) freezeOn(f);
@@ -3078,7 +3147,6 @@ function drawShow() {
   if (s.type === 'clip' && SH.live) {
     if (SH.ov) { const vr = fitRect(showVideo.videoWidth, showVideo.videoHeight, W, H); sx.globalAlpha = Math.min(1, (performance.now() - SH.ovAt) / 400); sx.drawImage(SH.ov, vr.x, vr.y, vr.w, vr.h); sx.globalAlpha = 1; }
     if (s.title) captionBox(sx, W, H, s.title);
-    if (SH.clip) { const rem = Math.max(0, SH.clip.c.end - showVideo.currentTime), fs = H * .04, txt = `${fmt(Math.ceil(rem))} LEFT`; sx.font = `700 ${fs}px "Barlow Condensed", sans-serif`; const bw = sx.measureText(txt).width + fs * .8; sx.fillStyle = 'rgba(17,17,17,.8)'; sx.fillRect(W - bw - fs * .4, H - fs * 1.9, bw, fs * 1.4); sx.fillStyle = '#FFD60A'; sx.textBaseline = 'middle'; sx.textAlign = 'left'; sx.fillText(txt, W - bw, H - fs * 1.18); }
   } else {
     const an = SH.anim, back = an && an.to < an.from;
     drawSlideSync(sx, W, H, s, SH.A, {phase: an ? Math.min(an.from, an.to) : SH.phase, t: an ? (back ? 1 - SH.animT : SH.animT) : 0, pv: SH.pv ? Math.max(.03, Math.min(1, (performance.now() - SH.pvAt) / 350)) : 0});
@@ -3088,7 +3156,7 @@ function drawShow() {
 }
 function updateCount() {
   const s = SH.slides[SH.i]; if (!s) return;
-  $('#showCount').textContent = `${SH.i + 1} / ${SH.slides.length}${s.type === 'board' && s.board.phases.length > 1 ? ` · phase ${SH.phase + 1}/${s.board.phases.length}` : ''}${s.pl ? ` · playlist clip ${s.pl.j + 1}/${s.pl.n}` : ''}`;
+  $('#showCount').textContent = `${SH.i + 1} / ${SH.slides.length}${s.type === 'board' && s.board.phases.length > 1 ? ` · phase ${SH.phase + 1}/${s.board.phases.length}` : ''}${s.pl ? ` · playlist clip ${s.pl.j + 1}/${s.pl.n}` : ''}${s.type === 'clip' && SH.live && SH.clip ? ` · ${fmt(Math.ceil(Math.max(0, SH.clip.c.end - showVideo.currentTime)))} left` : ''}`;
   $('#showNotes').textContent = s.notes || '(no notes)';
 }
 function showNext() {
@@ -3251,18 +3319,20 @@ function renderTagTable() {
     <td><input type="text" class="key" data-f="key" maxlength="1" value="${esc(t.key)}"></td>
     <td><input type="number" class="num" data-f="pre" min="0" max="120" value="${t.pre}"></td>
     <td><input type="number" class="num" data-f="post" min="0" max="120" value="${t.post}"></td>
+    <td><select data-f="team"><option value="">Chosen when coding</option><option value="us" ${t.team === 'us' ? 'selected' : ''}>${esc(TEAM_NAME.us)}</option><option value="them" ${t.team === 'them' ? 'selected' : ''}>${esc(TEAM_NAME.them)}</option></select></td>
+    <td><input type="text" class="wide" data-f="outcomes" placeholder="Won, Lost" value="${esc((t.outcomes || []).join(', '))}"></td>
     <td><button data-del="${i}" title="Remove">✕</button></td></tr>`).join('');
 }
 $('#btnTags').onclick = () => { draftTags = clone(tags); $('#tErr').textContent = ''; renderTagTable(); openModal('#tagsModal'); };
 $('#tagTable').addEventListener('input', e => {
   const tr = e.target.closest('tr'), f = e.target.dataset.f; if (!tr || !f) return;
   const t = draftTags[+tr.dataset.i];
-  t[f] = (f === 'pre' || f === 'post') ? Math.max(0, +e.target.value || 0) : e.target.value;
+  t[f] = (f === 'pre' || f === 'post') ? Math.max(0, +e.target.value || 0) : f === 'outcomes' ? e.target.value.split(',').map(x => x.trim()).filter(Boolean) : e.target.value;
 });
 $('#tagTable').addEventListener('click', e => { const d = e.target.dataset.del; if (d != null) { draftTags.splice(+d, 1); renderTagTable(); } });
 $('#tAdd').onclick = () => {
   const free = '123456789qwertyuasfghjkxcvbnm'.split('').find(k => !RESERVED.has(k) && !draftTags.some(t => t.key.toLowerCase() === k)) || '';
-  draftTags.push({id: uid(), name: 'New tag', key: free, color: '#FFFFFF', pre: 8, post: 6}); renderTagTable();
+  draftTags.push({id: uid(), name: 'New tag', key: free, color: '#FFFFFF', pre: 8, post: 6, team: '', outcomes: []}); renderTagTable();
 };
 $('#tReset').onclick = () => { draftTags = clone(DEFAULT_TAGS); renderTagTable(); };
 $('#tCancel').onclick = closeModals;
@@ -3324,6 +3394,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '?') { openModal('#helpModal'); return; }
   if (mod || e.altKey) return;
   if (!game) { if (k === 'o') $('#fileInput').click(); return; }
+  if (e.shiftKey && /^Digit[1-9]$/.test(e.code)) { const c = clipById(selectedClipId), o = c && outcomesFor(c)[+e.code.slice(5) - 1]; if (o) { e.preventDefault(); setClipField('outcome', c.outcome === o ? '' : o); } return; }
 
   switch (e.key) {
     case ' ': e.preventDefault(); togglePlay(); return;
@@ -3349,7 +3420,7 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 
 /* ---------- init ---------- */
 function renderAll() { renderCodeBar(); renderClips(); renderFrames(); dirtyTL = true; }
-renderRecent(); renderDesc(); renderAll(); sizeTimeline(); backupInit();
+renderRecent(); renderAll(); renderDesc(); sizeTimeline(); backupInit();
 </script>
 </body>
 </html>
