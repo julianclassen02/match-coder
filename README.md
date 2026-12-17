@@ -28,3 +28,15 @@ Switch to **Present** in the header to build a presentation instead of using Can
 - **Clips** play in the slide and freeze on any drawn frame inside them, with the graphics fading in. Click or press → to carry on.
 - **Presenting:** ▶ Present goes full screen. → / Space / click for the next step, ← back, B black screen, N presenter notes, Esc to stop.
 - Clips from other games need their video file: you pick it once, and Chrome remembers it.
+
+
+## Backup, tags, playlists, stats and export
+
+- **Back up everything** (••• menu) saves every game, tag, presentation and saved picture to one JSON file. **Restore everything** loads it again on any computer. The app also asks the browser to keep its storage permanently, and reminds you after a week without a backup.
+- **Auto-backup to a folder** (Chrome and Edge): pick a folder, for example one synced by OneDrive or Google Drive, and the app keeps `match-coder-backup.json` up to date there.
+- **Tag next clips with** (under the timeline): team, player and outcome are added to every clip you code until you change or clear them. You can also edit them per clip in the clip details, and filter the clip list by them.
+- **Playlist slides** are built from a filter (game, tags, team, player, outcome) and expand into one clip per match when presenting. **Match stats slides** show counts and a timeline.
+- **Stats tab**: counts by event, per half and per player, plus a timeline per game. Set kick-off and half-time for exact halves.
+- **Presenting**: clip slides show a countdown to the end of the clip.
+- **Export**: **Export PDF** (Present tab) saves the whole presentation, with one page per board phase. **Export video** (clip details) records the clip with its telestrated frames as MP4 in Chrome (WebM elsewhere).
+- **Templates**: Present, New, then pick a template (player meeting, block meetings, team meeting, opposition, training, pre- and post-match).

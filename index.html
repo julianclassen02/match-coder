@@ -67,7 +67,7 @@ body.has-game #empty{display:none}
 /* Draw mode: Piero-style layout */
 .stagerow{flex:1;display:flex;min-height:0}
 #drawTop,#fxPanel,#propPanel{display:none}
-body.drawing header,body.drawing aside,body.drawing .controls,body.drawing #timelineWrap,body.drawing #codeBar,body.drawing #sideOpen{display:none!important}
+body.drawing header,body.drawing aside,body.drawing .controls,body.drawing #timelineWrap,body.drawing #codeBar,body.drawing #descBar,body.drawing #sideOpen{display:none!important}
 body.drawing main{height:100%}
 body.drawing #drawTop,body.drawing #fxPanel,body.drawing #propPanel{display:flex}
 #drawTop{height:52px;flex:none;align-items:center;gap:8px;padding:0 12px;background:var(--dark);border-bottom:2px solid var(--yellow)}
@@ -288,12 +288,57 @@ body.present.drawing #presentView{display:none}
 .linkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #222}
 .linkrow .nm{flex:1}.linkrow .nm small{display:block;color:var(--muted)}
 .linkrow .ok{color:#5fd17a;font-weight:600}
+#descBar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;flex-wrap:nowrap;overflow:hidden}
+#descBar .lbl{color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase;white-space:nowrap}
+#descBar input[type=text]{width:130px;min-width:0}
+#descBar .seg button{width:auto;padding:4px 12px}
+#descBar label{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap;cursor:pointer}
+#descBar label input{accent-color:var(--red)}
+#bkBanner{position:fixed;left:20px;bottom:20px;background:#fff;color:#111;border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;display:none;align-items:center;gap:12px;z-index:25;box-shadow:0 6px 24px rgba(0,0,0,.45);font-weight:600}
+#bkBanner.on{display:flex}
+#bkBanner button{background:#111;color:#fff;border-color:#111;padding:5px 10px}
+#bkBanner button.ghost{background:transparent;color:#444;border-color:#bbb}
+#editor .row .lbl{width:52px}
+.item .meta.dsc{color:#d6d6d6}
+.listbar.second{padding-top:0;border-top:0}
+#newMenu{position:absolute;top:110%;left:0;display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:300px;z-index:12;overflow:hidden;max-height:70vh;overflow-y:auto}
+#newMenu.open{display:flex}
+#newMenu button{border:none;border-radius:0;text-align:left;padding:9px 14px;background:transparent}
+#newMenu button:hover{background:#262626}
+#newMenu button small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+#newMenu .hd{padding:8px 14px 4px;color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:12px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:flex;align-items:center;gap:5px;background:#111;border:1px solid var(--line);border-radius:14px;padding:3px 9px;font-size:12px;cursor:pointer}
+.chip{flex:none}.chip input{accent-color:var(--red);width:13px;height:13px;padding:0;margin:0;flex:none}.chip .dot{width:8px;height:8px;border-radius:50%}
+#plMatches{max-height:170px;overflow:auto}
+#plMatches div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#statsView{display:none;height:calc(100% - 64px);flex-direction:column}
+body.stats #statsView{display:flex}
+body.stats main,body.stats #presentView{display:none}
+#stTop{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#stTop .sp{flex:1}#stTop input[type=text]{width:74px;text-align:center}#stTop .lbl{color:var(--muted)}
+#stTables{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:18px;min-height:0}
+#stTables h3{margin:0 0 6px;font-family:var(--hfont);font-size:18px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+#stTables h3::before{content:"";width:4px;height:16px;background:var(--red)}
+table.stt{border-collapse:collapse;width:100%;max-width:1100px}
+table.stt th{text-align:left;color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:12px;padding:5px 10px;border-bottom:1px solid var(--line)}
+table.stt td{padding:6px 10px;border-bottom:1px solid #222;font-variant-numeric:tabular-nums}
+table.stt td.n,table.stt th.n{text-align:right;width:70px}
+table.stt .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
+#stTlWrap{height:300px;flex:none;border-top:1px solid var(--line);background:var(--panel);padding:10px 16px}
+#stTl{width:100%;height:100%;display:block}
+#expOv{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:40}
+#expOv.on{display:flex}
+#expOv .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px;min-width:340px;text-align:center}
+#expOv .bar{height:6px;background:#2a2a2a;border-radius:3px;margin:14px 0;overflow:hidden}#expOv .bar i{display:block;height:100%;width:0;background:var(--red)}
 </style>
+
 </head>
 <body class="tool-arrow">
 <header>
   <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
-  <div class="modesw"><button id="mCode" class="on">Code</button><button id="mPres">Present</button></div>
+  <div class="modesw"><button id="mCode" class="on">Code</button><button id="mStats">Stats</button><button id="mPres">Present</button></div>
   <input id="gameTitle" placeholder="No game loaded" title="Game title (used in file names)" disabled>
   <div class="actions">
     <button class="primary" id="btnOpen">Open game</button>
@@ -302,11 +347,15 @@ body.present.drawing #presentView{display:none}
   </div>
   <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
   <input type="file" id="sessionInput" accept=".json,application/json" hidden>
+  <input type="file" id="restoreAllInput" accept=".json,application/json" hidden>
 </header>
 <div id="menu">
   <button id="mCsv">Export clips (CSV)</button>
-  <button id="mExport">Back up session (JSON)</button>
-  <button id="mImport">Restore session from JSON</button>
+  <button id="mBackup">Back up everything</button>
+  <button id="mRestoreAll">Restore everything…</button>
+  <button id="mAuto">Auto-backup to a folder…</button>
+  <button id="mExport">Back up this game only (JSON)</button>
+  <button id="mImport">Restore this game from JSON</button>
   <button id="mFramesCsv">Export frames list (CSV)</button>
   <button id="mHelp">Keyboard shortcuts <kbd>?</kbd></button>
 </div>
@@ -315,10 +364,11 @@ body.present.drawing #presentView{display:none}
   <div id="pvTop">
     <select id="deckSel" title="Presentations"></select>
     <input id="deckTitle" placeholder="Presentation title">
-    <button id="deckNew">New</button><button id="deckDel">Delete</button>
+    <div class="addwrap"><button id="deckNew">New ▾</button><div id="newMenu"></div></div><button id="deckDel">Delete</button>
     <span class="sp"></span>
     <div class="addwrap"><button id="slideAddBtn">+ Add slide</button>
-      <div id="addMenu"><button data-add="title">Title slide</button><button data-add="text">Bullet points</button><button data-add="board">Tactics board</button><button data-add="pick">Clips and frames…</button></div></div>
+      <div id="addMenu"><button data-add="title">Title slide</button><button data-add="text">Bullet points</button><button data-add="board">Tactics board</button><button data-add="pick">Clips and frames…</button><button data-add="playlist">Playlist from tags…</button><button data-add="stats">Match stats</button></div></div>
+    <button id="pdfBtn" title="Download the whole presentation as a PDF">Export PDF</button>
     <button id="presentBtn" class="primary">▶ Present</button>
   </div>
   <div class="pvRow">
@@ -326,6 +376,19 @@ body.present.drawing #presentView{display:none}
     <div id="slideStage"><div id="slideBox"><canvas id="pvCv"></canvas></div><div id="slideEmpty">Add a slide with <b>&nbsp;+ Add slide</b></div></div>
     <div id="slideProps"></div>
   </div>
+</section>
+<section id="statsView">
+  <div id="stTop">
+    <select id="stGame" title="Game"></select>
+    <select id="stTeam"><option value="">Both teams</option><option value="us">Us</option><option value="them">Them</option></select>
+    <select id="stPlayer"></select>
+    <span class="lbl">Kick-off</span><input type="text" id="stKo" placeholder="0:00" title="Where the match starts in the video (mm:ss)"><button id="stKoNow" title="Use the video's current time">Use video time</button>
+    <span class="lbl">Half-time</span><input type="text" id="stHt" placeholder="mm:ss" title="Where the second half starts in the video (mm:ss)"><button id="stHtNow" title="Use the video's current time">Use video time</button>
+    <span class="sp"></span>
+    <button id="stSlide" class="primary">Add to presentation</button>
+  </div>
+  <div id="stTables"></div>
+  <div id="stTlWrap"><canvas id="stTl"></canvas></div>
 </section>
 <main>
   <section class="left">
@@ -437,6 +500,15 @@ body.present.drawing #presentView{display:none}
       <select id="fps" title="Frame rate, used for frame stepping"><option>25</option><option>30</option><option>50</option><option>60</option></select>
     </div>
     <div id="timelineWrap" class="nogame"><canvas id="tl"></canvas></div>
+    <div id="descBar" class="nogame">
+      <span class="lbl">Tag next clips with</span>
+      <span class="seg" id="dTeam"><button data-team="us">Us</button><button data-team="them">Them</button></span>
+      <input type="text" id="dPlayer" list="plist" placeholder="Player, e.g. 8 or Smith" autocomplete="off">
+      <input type="text" id="dOut" list="olist" placeholder="Outcome, e.g. Won" autocomplete="off">
+      <button id="dClearDesc" title="Clear team, player and outcome">Clear</button>
+      <label title="Clear these after every clip you code"><input type="checkbox" id="dReset"> Reset after each clip</label>
+      <datalist id="plist"></datalist><datalist id="olist"></datalist>
+    </div>
     <div id="codeBar" class="nogame"></div>
   </section>
 
@@ -451,14 +523,18 @@ body.present.drawing #presentView{display:none}
         <select id="filter"></select>
         <button id="bPlayAll" title="Play every clip in this list in order (P)">Play all <kbd>P</kbd></button>
       </div>
+      <div class="listbar second nogame" id="listbar2"><select id="filter2" title="Filter by team, player or outcome"></select></div>
       <div class="list" id="clipList"></div>
       <div id="editor">
         <div class="row"><span class="lbl">Label</span><input type="text" id="eLabel"></div>
         <div class="row"><span class="lbl">Tag</span><select id="eTag"></select></div>
+        <div class="row"><span class="lbl">Team</span><select id="eTeam"><option value="">Not set</option><option value="us">Us</option><option value="them">Them</option></select></div>
+        <div class="row"><span class="lbl">Player</span><input type="text" id="ePlayer" list="plist" placeholder="e.g. 8 or Smith" autocomplete="off"></div>
+        <div class="row"><span class="lbl">Outcome</span><input type="text" id="eOut" list="olist" placeholder="e.g. Won, Goal" autocomplete="off"></div>
         <div class="row"><span class="lbl">Start</span><button data-n="s-1">−1s</button><span class="t" id="eStart"></span><button data-n="s+1">+1s</button><button data-n="s=">Set to now</button></div>
         <div class="row"><span class="lbl">End</span><button data-n="e-1">−1s</button><span class="t" id="eEnd"></span><button data-n="e+1">+1s</button><button data-n="e=">Set to now</button></div>
         <div class="row"><span class="lbl">Notes</span><textarea id="eNotes" placeholder="Notes…"></textarea></div>
-        <div class="row" style="justify-content:flex-end"><button id="eDel">Delete clip</button></div>
+        <div class="row" style="justify-content:flex-end"><button id="eVid" title="Record this clip, with its telestrated frames, as a video file you can send">Export video</button><button id="eDel">Delete clip</button></div>
       </div>
     </div>
     <div class="pane" id="paneFrames">
@@ -528,6 +604,14 @@ body.present.drawing #presentView{display:none}
     <div class="pickmain"><div class="tabs"><button data-pk="clips" class="on">Clips</button><button data-pk="frames">Frames</button></div><div id="pickList" class="picklist"></div></div></div>
   <div class="foot"><span class="muted" id="pickInfo"></span><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="pickAdd">Add slides</button></div>
 </div></div>
+<div class="modal" id="tplModal"><div class="card">
+  <h2 id="tplH">New presentation</h2>
+  <p class="muted" id="tplDesc"></p>
+  <div class="fld" style="margin-bottom:10px"><div class="lblt muted" id="tplNameLbl" style="margin-bottom:4px"></div><input type="text" id="tplName" style="width:100%" list="plist"></div>
+  <div class="fld"><div class="lblt muted" style="margin-bottom:4px">Game for the stats and playlists (optional)</div><select id="tplGame" style="width:100%"></select></div>
+  <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="tplGo">Create presentation</button></div>
+</div></div>
+<div id="expOv"><div class="box"><div class="h" style="font-size:22px" id="expT">Exporting</div><div class="bar"><i id="expBar"></i></div><div class="muted" id="expSub" style="margin-bottom:12px"></div><button id="expCancel">Cancel</button></div></div>
 <div class="modal" id="linkModal"><div class="card">
   <h2>Link videos</h2>
   <p class="muted">These clip slides need their match video. Pick each file once; in Chrome it's remembered for next time.</p>
@@ -536,6 +620,7 @@ body.present.drawing #presentView{display:none}
 </div></div>
 <div id="show"><video id="showVideo" playsinline></video><canvas id="showCv"></canvas><div id="showNotes"></div><div id="showCount"></div></div>
 
+<div id="bkBanner"><span id="bkText"></span><button id="bkGo"></button><button id="bkLater" class="ghost">Later</button></div>
 <div id="toast"></div>
 
 <script>
@@ -601,17 +686,17 @@ const tagOf = c => tags.find(t => t.id === c.tagId);
 const clipById = id => game?.clips.find(c => c.id === id);
 
 let saveTimer;
-function persist() {
+function flushGame() {
   if (!game) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    store.set('mc.game.' + game.key, game);
-    const idx = store.get('mc.games', []).filter(g => g.key !== game.key);
-    idx.unshift({key: game.key, title: game.title, fileName: game.fileName, clips: game.clips.length, frames: game.frames.length, updated: Date.now()});
-    store.set('mc.games', idx.slice(0, 20));
-  }, 250);
+  if (video.duration && isFinite(video.duration)) game.dur = video.duration;
+  store.set('mc.game.' + game.key, game);
+  const idx = store.get('mc.games', []).filter(g => g.key !== game.key);
+  idx.unshift({key: game.key, title: game.title, fileName: game.fileName, clips: game.clips.length, frames: game.frames.length, updated: Date.now()});
+  store.set('mc.games', idx.slice(0, 50));
+  scheduleAuto();
 }
-window.addEventListener('beforeunload', () => { if (game) { clearTimeout(saveTimer); store.set('mc.game.' + game.key, game); } });
+function persist() { if (!game) return; clearTimeout(saveTimer); saveTimer = setTimeout(flushGame, 250); }
+window.addEventListener('beforeunload', () => { if (game) { clearTimeout(saveTimer); if (video.duration && isFinite(video.duration)) game.dur = video.duration; store.set('mc.game.' + game.key, game); } });
 
 /* ---------- open a game ---------- */
 function openFile(file) {
@@ -714,8 +799,8 @@ requestAnimationFrame(tick);
 function codeTag(tag) {
   if (!game || !video.duration) return;
   const t = video.currentTime;
-  const c = {id: uid(), tagId: tag.id, label: tag.name, at: t, start: Math.max(0, t - tag.pre), end: Math.min(video.duration, t + tag.post), notes: ''};
-  game.clips.push(c);
+  const c = {id: uid(), tagId: tag.id, label: tag.name, at: t, start: Math.max(0, t - tag.pre), end: Math.min(video.duration, t + tag.post), notes: '', ...descNow()};
+  game.clips.push(c); afterCoded();
   persist(); renderCodeBar(); renderClips(); dirtyTL = true;
   const b = $(`.code[data-id="${tag.id}"]`); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
   toast(`${tag.name} coded at ${fmt(t)}`);
@@ -727,8 +812,8 @@ function markOut() {
   if (inPoint == null) { toast('Press I to set the start first'); return; }
   if (t <= inPoint + 0.2) { toast('End must be after the start'); return; }
   const n = game.clips.filter(c => !c.tagId).length + 1;
-  const c = {id: uid(), tagId: null, label: `Clip ${n}`, at: inPoint, start: inPoint, end: t, notes: ''};
-  game.clips.push(c); inPoint = null; selectedClipId = c.id;
+  const c = {id: uid(), tagId: null, label: `Clip ${n}`, at: inPoint, start: inPoint, end: t, notes: '', ...descNow()};
+  game.clips.push(c); afterCoded(); inPoint = null; selectedClipId = c.id;
   persist(); renderClips(); dirtyTL = true;
   video.pause();
   const l = $('#eLabel'); l.focus(); l.select();
@@ -747,8 +832,57 @@ $('#codeBar').addEventListener('click', e => { const b = e.target.closest('.code
 /* ---------- clip list ---------- */
 function filteredClips() {
   if (!game) return [];
-  return game.clips.filter(c => filter === 'all' ? true : filter === 'manual' ? !c.tagId : c.tagId === filter).sort((a, b) => a.start - b.start);
+  const [k2, v2] = filter2.split(/:(.*)/s);
+  return game.clips.filter(c => (filter === 'all' ? true : filter === 'manual' ? !c.tagId : c.tagId === filter)
+    && (filter2 === 'all' || (k2 === 'team' ? c.team === v2 : k2 === 'player' ? normP(c.player) === normP(v2) : normS(c.outcome) === normS(v2)))).sort((a, b) => a.start - b.start);
 }
+let filter2 = 'all';
+const normS = s => String(s || '').trim().toLowerCase(), normP = s => normS(s).replace(/^#/, '');
+const TEAM_NAME = {us: 'Us', them: 'Them'};
+const descOf = c => [c.team && TEAM_NAME[c.team], c.player && (/^\d+$/.test(c.player.trim()) ? '#' + c.player.trim() : c.player), c.outcome].filter(Boolean).join(' · ');
+function clipMatches(c, f) {
+  if (f.tags?.length && !f.tags.includes(c.tagId || 'manual')) return false;
+  if (f.team && c.team !== f.team) return false;
+  if (f.player && normP(c.player) !== normP(f.player)) return false;
+  if (f.outcome && normS(c.outcome) !== normS(f.outcome)) return false;
+  return true;
+}
+const allGameKeys = () => [...new Set([...(game ? [game.key] : []), ...Object.keys(localStorage).filter(k => k.startsWith('mc.game.')).map(k => k.slice(8))])];
+function resolvePlaylist(f) {
+  const keys = !f.games || f.games === 'all' ? allGameKeys() : f.games, out = [];
+  for (const k of keys) { const gd = gameData(k); if (!gd) continue; gd.clips.filter(c => clipMatches(c, f)).sort((a, b) => a.start - b.start).forEach(c => out.push({game: k, c})); }
+  return f.max > 0 ? out.slice(0, f.max) : out;
+}
+function knownValues() {
+  const P = new Map(), O = new Map();
+  for (const k of allGameKeys()) for (const c of gameData(k)?.clips || []) {
+    if (c.player?.trim()) P.set(normP(c.player), c.player.trim()); if (c.outcome?.trim()) O.set(normS(c.outcome), c.outcome.trim());
+  }
+  return {players: [...P.values()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})), outcomes: [...O.values()].sort()};
+}
+const OUTCOME_HINTS = ['Success', 'Unsuccessful', 'Won', 'Lost', 'Chance created', 'Shot on target', 'Shot off target', 'Goal', 'Saved', 'Cleared'];
+function refreshLists() {
+  const kv = knownValues();
+  $('#plist').innerHTML = kv.players.map(p => `<option value="${esc(p)}">`).join('');
+  $('#olist').innerHTML = [...new Set([...kv.outcomes, ...OUTCOME_HINTS])].map(p => `<option value="${esc(p)}">`).join('');
+}
+/* tag the next clips (sticky) */
+let desc = store.get('mc.desc', null) || {team: '', player: '', outcome: '', reset: false};
+const descNow = () => { const o = {}; if (desc.team) o.team = desc.team; if (desc.player.trim()) o.player = desc.player.trim(); if (desc.outcome.trim()) o.outcome = desc.outcome.trim(); return o; };
+function renderDesc() {
+  $$('#dTeam button').forEach(b => b.classList.toggle('on', b.dataset.team === desc.team));
+  if (document.activeElement !== $('#dPlayer')) $('#dPlayer').value = desc.player;
+  if (document.activeElement !== $('#dOut')) $('#dOut').value = desc.outcome;
+  $('#dReset').checked = !!desc.reset;
+}
+function afterCoded() { if (desc.reset) { desc.team = desc.player = desc.outcome = ''; store.set('mc.desc', desc); renderDesc(); } }
+$('#dTeam').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; desc.team = desc.team === b.dataset.team ? '' : b.dataset.team; store.set('mc.desc', desc); renderDesc(); });
+$('#dPlayer').addEventListener('input', e => { desc.player = e.target.value; store.set('mc.desc', desc); });
+$('#dOut').addEventListener('input', e => { desc.outcome = e.target.value; store.set('mc.desc', desc); });
+$('#dPlayer').addEventListener('focus', refreshLists); $('#dOut').addEventListener('focus', refreshLists); $('#ePlayer').addEventListener('focus', refreshLists); $('#eOut').addEventListener('focus', refreshLists);
+$('#dPlayer').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#dOut').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#dReset').addEventListener('change', e => { desc.reset = e.target.checked; store.set('mc.desc', desc); });
+$('#dClearDesc').onclick = () => { desc.team = desc.player = desc.outcome = ''; store.set('mc.desc', desc); renderDesc(); };
 function renderClips() {
   if (!game) { $('#clipList').innerHTML = ''; return; }
   const used = new Set(game.clips.map(c => c.tagId));
@@ -757,18 +891,25 @@ function renderClips() {
   if (!opts.some(o => o[0] === filter)) filter = 'all';
   $('#filter').innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
   $('#filter').value = filter;
+  const teams = [...new Set(game.clips.map(c => c.team).filter(Boolean))], pl = new Map(), ou = new Map();
+  game.clips.forEach(c => { if (c.player?.trim()) pl.set(normP(c.player), c.player.trim()); if (c.outcome?.trim()) ou.set(normS(c.outcome), c.outcome.trim()); });
+  const o2 = [['all', 'Any team, player or outcome'], ...teams.map(t => ['team:' + t, 'Team: ' + TEAM_NAME[t]]), ...[...pl.values()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})).map(p => ['player:' + p, 'Player: ' + p]), ...[...ou.values()].sort().map(o => ['out:' + o, 'Outcome: ' + o])];
+  if (!o2.some(o => o[0] === filter2)) filter2 = 'all';
+  $('#filter2').innerHTML = o2.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); $('#filter2').value = filter2;
+  $('#listbar2').style.display = o2.length > 1 ? '' : 'none';
   const list = filteredClips();
   $('#clipList').innerHTML = list.length ? list.map(c => {
     const t = tagOf(c);
     return `<div class="item ${c.id === selectedClipId ? 'sel' : ''} ${active?.clipId === c.id ? 'playing' : ''}" data-id="${c.id}">
       <span class="dot" style="background:${t ? t.color : '#999'}"></span>
-      <div class="main"><div class="lab">${esc(c.label)}</div><div class="meta">${fmt(c.start)} – ${fmt(c.end)} · ${(c.end - c.start).toFixed(0)}s${t && t.name !== c.label ? ' · ' + esc(t.name) : ''}${c.notes ? ' · ✎' : ''}</div></div>
+      <div class="main"><div class="lab">${esc(c.label)}</div><div class="meta">${fmt(c.start)} – ${fmt(c.end)} · ${(c.end - c.start).toFixed(0)}s${t && t.name !== c.label ? ' · ' + esc(t.name) : ''}${c.notes ? ' · ✎' : ''}</div>${descOf(c) ? `<div class="meta dsc">${esc(descOf(c))}</div>` : ''}</div>
       <button data-act="del" title="Delete">✕</button></div>`;
   }).join('') : `<div class="emptyList">No clips yet.<br>Press a tag key (<kbd>1</kbd>–<kbd>8</kbd>) while the game plays,<br>or <kbd>I</kbd> and <kbd>O</kbd> to mark a clip by hand.</div>`;
   $('#nClips').textContent = game.clips.length ? `(${game.clips.length})` : '';
   renderEditor();
 }
 $('#filter').onchange = e => { filter = e.target.value; renderClips(); };
+$('#filter2').onchange = e => { filter2 = e.target.value; renderClips(); };
 $('#clipList').addEventListener('click', e => {
   const item = e.target.closest('.item'); if (!item) return;
   if (e.target.closest('[data-act="del"]')) { deleteClip(item.dataset.id); return; }
@@ -788,6 +929,9 @@ function renderEditor() {
   if (document.activeElement !== $('#eNotes')) $('#eNotes').value = c.notes || '';
   $('#eTag').innerHTML = `<option value="">Manual (no tag)</option>` + tags.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
   $('#eTag').value = c.tagId || '';
+  $('#eTeam').value = c.team || '';
+  if (document.activeElement !== $('#ePlayer')) $('#ePlayer').value = c.player || '';
+  if (document.activeElement !== $('#eOut')) $('#eOut').value = c.outcome || '';
   $('#eStart').textContent = fmt(c.start, true); $('#eEnd').textContent = fmt(c.end, true);
 }
 function editClip(fn) { const c = clipById(selectedClipId); if (!c) return; fn(c); persist(); dirtyTL = true; renderClips(); }
@@ -809,6 +953,10 @@ $('#editor').addEventListener('click', e => {
     if (n === 'e=') { if (now > c.start) c.end = now; else toast('End must be after the start'); }
   });
 });
+$('#eTeam').onchange = e => editClip(c => { c.team = e.target.value || undefined; });
+$('#ePlayer').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.player = e.target.value; persist(); } });
+$('#eOut').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.outcome = e.target.value; persist(); } });
+for (const id of ['#ePlayer', '#eOut']) { $(id).addEventListener('blur', () => renderClips()); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); }
 $('#eDel').onclick = () => selectedClipId && deleteClip(selectedClipId);
 
 /* ---------- tabs ---------- */
@@ -1954,7 +2102,7 @@ const idb = (() => {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
   const tx = async (store, mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
-  return {get: (s, k) => tx(s, 'readonly', o => o.get(k)), set: (s, k, v) => tx(s, 'readwrite', o => o.put(v, k)), del: (s, k) => tx(s, 'readwrite', o => o.delete(k))};
+  return {keys: s => tx(s, 'readonly', o => o.getAllKeys()), get: (s, k) => tx(s, 'readonly', o => o.get(k)), set: (s, k, v) => tx(s, 'readwrite', o => o.put(v, k)), del: (s, k) => tx(s, 'readwrite', o => o.delete(k))};
 })();
 const imgKey = (kind, gk, id) => `${kind}:${gk}:${id}`;
 const blobOf = (c, q = .9) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
@@ -2027,11 +2175,11 @@ function ensureDeck() {
   return curDeck();
 }
 let deckTimer;
-const flushDecks = () => { clearTimeout(deckTimer); store.set('mc.decks', decks); store.set('mc.deckCur', deckId); };
+const flushDecks = () => { clearTimeout(deckTimer); store.set('mc.decks', decks); store.set('mc.deckCur', deckId); scheduleAuto(); };
 function saveDecks() { clearTimeout(deckTimer); deckTimer = setTimeout(flushDecks, 250); }
 window.addEventListener('beforeunload', () => { if (BOARD) boardStore(); flushDecks(); });
 const newSlide = (type, extra = {}) => ({id: uid(), type, title: '', body: '', notes: '', ...extra});
-const TYPE_NAME = {title: 'Title', text: 'Bullet points', board: 'Tactics board', clip: 'Clip', frame: 'Frame'};
+const TYPE_NAME = {title: 'Title', text: 'Bullet points', board: 'Tactics board', clip: 'Clip', frame: 'Frame', playlist: 'Playlist', stats: 'Match stats'};
 
 /* ---------- tactics board ---------- */
 const BHm = [50 / 113, 0, 4 / 113, 0, 50 / 76, 4 / 76, 0, 0, 1], BHi = inv3(BHm);
@@ -2240,6 +2388,96 @@ function drawTextSlide(ctx, W, H, s) {
     }
   }
 }
+function drawEmptySlot(ctx, W, H, A) {
+  ctx.save(); ctx.strokeStyle = '#555'; ctx.lineWidth = Math.max(2, H * .004); ctx.setLineDash([H * .02, H * .015]);
+  ctx.strokeRect(W * .12, H * .2, W * .76, H * .6); ctx.restore();
+  centreMsg(ctx, W, H, 'EMPTY CLIP SLOT', A.sub);
+}
+const parseT = v => { v = String(v || '').trim(); if (!v) return null; const m = v.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1] * 60 + +m[2]; const n = Number(v); return isFinite(n) ? n : null; };
+function plSummary(pl = {}) {
+  const b = [!pl.games || pl.games === 'all' ? 'All games' : pl.games.map(gameTitle).join(', ')];
+  if (pl.tags?.length) b.push(pl.tags.map(id => id === 'manual' ? 'Manual clips' : tags.find(t => t.id === id)?.name).filter(Boolean).join(' + '));
+  if (pl.team) b.push(TEAM_NAME[pl.team]); if (pl.player) b.push('Player ' + pl.player); if (pl.outcome) b.push('Outcome: ' + pl.outcome); if (pl.max) b.push('First ' + pl.max);
+  return b;
+}
+function drawPlaylistCard(ctx, W, H, s, A) {
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .06, H * .17, W * .008, H * .5);
+  ctx.fillStyle = '#FFD60A'; ctx.font = `700 ${H * .045}px "Barlow Condensed", sans-serif`; ctx.fillText('PLAYLIST', W * .08, H * .2);
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${H * .1}px "Barlow Condensed", sans-serif`;
+  const tl = wrapLines(ctx, (s.title || 'Playlist').toUpperCase(), W * .4).slice(0, 2); tl.forEach((l, i) => ctx.fillText(l, W * .08, H * .32 + i * H * .1));
+  let y = H * .32 + tl.length * H * .1 + H * .02;
+  ctx.font = `500 ${H * .04}px Barlow, sans-serif`; ctx.fillStyle = '#bdbdbd';
+  for (const b of plSummary(s.pl).slice(0, 5)) { ctx.fillText(b, W * .08, y, W * .4); y += H * .056; }
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${H * .085}px "Barlow Condensed", sans-serif`; ctx.fillText(`${A.n ?? 0} CLIP${A.n === 1 ? '' : 'S'}`, W * .08, H * .9);
+  const cw = W * .2, ch = cw * 9 / 16, gx = W * .52, gy = H * .2;
+  for (let i = 0; i < 4; i++) {
+    const x = gx + (i % 2) * (cw + W * .02), y2 = gy + Math.floor(i / 2) * (ch + W * .02);
+    ctx.fillStyle = '#1f1f1f'; ctx.fillRect(x, y2, cw, ch);
+    const th = A.thumbs?.[i], it = A.list?.[i];
+    if (th) { const r = fitRect(th.width, th.height, cw, ch); ctx.drawImage(th, x + r.x, y2 + r.y, r.w, r.h); }
+    if (it) { ctx.fillStyle = 'rgba(17,17,17,.78)'; ctx.fillRect(x, y2 + ch - H * .05, cw, H * .05); ctx.fillStyle = '#fff'; ctx.font = `600 ${H * .031}px "Barlow Condensed", sans-serif`; ctx.textBaseline = 'middle'; ctx.fillText(it.c.label.toUpperCase(), x + W * .008, y2 + ch - H * .025, cw - W * .016); ctx.textBaseline = 'alphabetic'; }
+  }
+}
+function computeStats(key, o = {}) {
+  const gd = gameData(key); if (!gd) return null;
+  const clips = gd.clips.filter(c => (!o.team || c.team === o.team) && (!o.player || normP(c.player) === normP(o.player)));
+  const dur = gd.dur || Math.max(60, ...gd.clips.map(c => c.end)), ko = gd.ko || 0, hasHT = gd.ht != null, ht = hasHT ? gd.ht : ko + (dur - ko) / 2;
+  const by = new Map(), players = new Map();
+  for (const c of clips) {
+    const id = c.tagId || 'manual';
+    if (!by.has(id)) { const t = tags.find(x => x.id === id); by.set(id, {id, name: t ? t.name : 'Manual', color: t ? t.color : '#999', total: 0, us: 0, them: 0, h1: 0, h2: 0, out: new Map(), clips: []}); }
+    const r = by.get(id), at = c.at ?? c.start; r.total++; r.clips.push(c); if (c.team === 'us') r.us++; if (c.team === 'them') r.them++; at < ht ? r.h1++ : r.h2++;
+    const addOut = (m, v) => { const k = normS(v), e = m.get(k) || {name: v.trim(), n: 0}; e.n++; m.set(k, e); };
+    if (c.outcome?.trim()) addOut(r.out, c.outcome);
+    if (c.player?.trim()) { const pk = normP(c.player), pr = players.get(pk) || {name: c.player.trim(), total: 0, tags: new Map(), out: new Map()}; pr.total++; pr.tags.set(r.name, (pr.tags.get(r.name) || 0) + 1); if (c.outcome?.trim()) addOut(pr.out, c.outcome); players.set(pk, pr); }
+  }
+  const rows = [...tags.map(t => t.id), 'manual'].filter(id => by.has(id)).map(id => by.get(id));
+  return {gd, key, clips, rows, players: [...players.values()].sort((a, b) => b.total - a.total), dur, ko, ht, hasHT};
+}
+function drawLanes(ctx, X, Y, W, H, st, o = {}) {
+  const fs = o.fs || 13, hits = [], lanes = st.rows;
+  ctx.save(); ctx.textBaseline = 'middle';
+  if (!lanes.length) { ctx.fillStyle = '#777'; ctx.font = `500 ${fs * 1.2}px Barlow, sans-serif`; ctx.textAlign = 'left'; ctx.fillText('Code some clips to see the timeline', X, Y + fs * 2); ctx.restore(); return hits; }
+  const labW = Math.min(fs * 11, W * .22), axisH = fs * 1.9, laneH = Math.min(fs * 2.6, (H - axisH) / lanes.length), x0 = X + labW, x1 = X + W, span = Math.max(1, st.dur - st.ko), tx = t => x0 + (t - st.ko) / span * (x1 - x0);
+  lanes.forEach((r, i) => {
+    const y = Y + i * laneH;
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.07)'; ctx.fillRect(X, y, W, laneH);
+    ctx.fillStyle = '#dcdcdc'; ctx.font = `600 ${fs * 1.05}px "Barlow Condensed", sans-serif`; ctx.textAlign = 'left'; ctx.fillText(r.name.toUpperCase(), X + fs * .5, y + laneH / 2, labW - fs);
+    for (const c of r.clips) {
+      const cx = tx(c.at ?? c.start); if (cx < x0 - 3 || cx > x1 + 3) continue;
+      const w = Math.max(4, fs * .4), h = laneH * .62, yy = y + (laneH - h) / 2;
+      ctx.fillStyle = r.color; ctx.fillRect(cx - w / 2, yy, w, h);
+      if (c.team === 'them') { ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, fs * .1); ctx.strokeRect(cx - w / 2, yy, w, h); }
+      hits.push({x: cx - w, y, w: w * 2, h: laneH, c, key: st.key});
+    }
+  });
+  const ay = Y + lanes.length * laneH; ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, ay); ctx.lineTo(x1, ay); ctx.stroke();
+  ctx.fillStyle = '#8c8c8c'; ctx.font = `500 ${fs * .95}px Barlow, sans-serif`; ctx.textAlign = 'center';
+  const step = span > 4000 ? 900 : 300; for (let m = 0; m * step <= span; m++) { const x = tx(st.ko + m * step); ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x, ay + fs * .4); ctx.stroke(); ctx.fillText(`${m * step / 60}'`, x, ay + fs * 1.2); }
+  if (st.hasHT) { const x = tx(st.ht); ctx.strokeStyle = '#FFD60A'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x, Y); ctx.lineTo(x, ay); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#FFD60A'; ctx.fillText('HT', x, ay + fs * 1.2); }
+  ctx.restore(); return hits;
+}
+function drawStatsSlide(ctx, W, H, s) {
+  const o = s.stat || {}, st = o.game ? computeStats(o.game, o) : null;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .06, H * .06, W * .008, H * .1);
+  ctx.fillStyle = '#FFD60A'; ctx.font = `700 ${H * .038}px "Barlow Condensed", sans-serif`; ctx.fillText(`MATCH SUMMARY${o.team ? ' · ' + TEAM_NAME[o.team].toUpperCase() : ''}${o.player ? ' · ' + o.player.toUpperCase() : ''}`, W * .08, H * .09);
+  if (!st) { centreMsg(ctx, W, H, 'Choose a game for these stats'); return; }
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${H * .075}px "Barlow Condensed", sans-serif`; ctx.fillText((st.gd.title || 'Match').toUpperCase(), W * .08, H * .155, W * .84);
+  const showTl = o.timeline !== false, cap = showTl ? 6 : 10, rows = [...st.rows].sort((a, b) => b.total - a.total).slice(0, cap), rh = H * .052, top = H * .2;
+  const cols = [['', W * .08, 'l'], ['TOTAL', W * .5, 'r'], ['US', W * .6, 'r'], ['THEM', W * .7, 'r'], ['1ST HALF', W * .82, 'r'], ['2ND HALF', W * .93, 'r']];
+  ctx.font = `700 ${H * .03}px "Barlow Condensed", sans-serif`; ctx.fillStyle = '#8c8c8c';
+  cols.forEach(([t, x, al]) => { ctx.textAlign = al === 'r' ? 'right' : 'left'; ctx.fillText(t, x, top + rh * .6); });
+  rows.forEach((r, i) => {
+    const y = top + rh * (i + 1);
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'; ctx.fillRect(W * .06, y, W * .88, rh);
+    ctx.fillStyle = r.color; ctx.fillRect(W * .07, y + rh * .25, W * .006, rh * .5);
+    ctx.font = `600 ${H * .037}px "Barlow Condensed", sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(r.name.toUpperCase(), W * .08 + W * .01, y + rh * .68, W * .36);
+    ctx.textAlign = 'right'; [r.total, r.us, r.them, r.h1, r.h2].forEach((v, j) => { ctx.fillStyle = j === 0 ? '#fff' : '#bdbdbd'; ctx.fillText(v || '–', cols[j + 1][1], y + rh * .68); });
+  });
+  if (showTl) drawLanes(ctx, W * .06, top + rh * (rows.length + 1) + H * .035, W * .88, H * .93 - (top + rh * (rows.length + 1) + H * .035), {...st, rows: st.rows}, {fs: H * .028});
+}
 function drawSlideSync(ctx, W, H, s, A = {}, st = {}) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!st.live) { ctx.fillStyle = '#141414'; ctx.fillRect(0, 0, W, H); }
@@ -2248,19 +2486,22 @@ function drawSlideSync(ctx, W, H, s, A = {}, st = {}) {
   else if (t === 'frame') {
     if (A.comp) { const r = fitRect(A.comp.width, A.comp.height, W, H); ctx.drawImage(A.comp, r.x, r.y, r.w, r.h); }
     else centreMsg(ctx, W, H, A.err || 'Frame', A.sub);
-  } else if (t === 'board') {
+  } else if (t === 'playlist') drawPlaylistCard(ctx, W, H, s, A, st);
+  else if (t === 'stats') drawStatsSlide(ctx, W, H, s);
+  else if (t === 'board') {
     const r = fitRect(113, 76, W, H, H * .02), bc = boardCanvas(s.board, st.phase || 0, st.t || 0, Math.round(r.w), Math.round(r.h), st.pv || 0);
     ctx.drawImage(bc, r.x, r.y);
     if ((s.board.phases.length > 1) && st.chip) { const fs = H * .04; ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`; ctx.fillStyle = 'rgba(17,17,17,.8)'; ctx.fillRect(W - fs * 5.4, H - fs * 1.9, fs * 5, fs * 1.4); ctx.fillStyle = '#FFD60A'; ctx.textBaseline = 'middle'; ctx.fillText(`${s.board.phases.length} PHASES`, W - fs * 4.9, H - fs * 1.18); }
   } else if (t === 'clip' && !st.live) {
-    if (A.thumb) { const r = fitRect(A.thumb.width, A.thumb.height, W, H); ctx.drawImage(A.thumb, r.x, r.y, r.w, r.h); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); }
+    if (A.empty) drawEmptySlot(ctx, W, H, A);
+    else if (A.thumb) { const r = fitRect(A.thumb.width, A.thumb.height, W, H); ctx.drawImage(A.thumb, r.x, r.y, r.w, r.h); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); }
     if (A.c) {
-      const R = H * .09; ctx.fillStyle = 'rgba(227,0,27,.92)'; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(W / 2 - R * .3, H / 2 - R * .45); ctx.lineTo(W / 2 + R * .5, H / 2); ctx.lineTo(W / 2 - R * .3, H / 2 + R * .45); ctx.fill();
+      const R = H * .09; if (!st.pdf) { ctx.fillStyle = 'rgba(227,0,27,.92)'; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(W / 2 - R * .3, H / 2 - R * .45); ctx.lineTo(W / 2 + R * .5, H / 2); ctx.lineTo(W / 2 - R * .3, H / 2 + R * .45); ctx.fill(); }
       ctx.font = `700 ${H * .045}px "Barlow Condensed", sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
       ctx.fillText(`CLIP · ${A.c.label.toUpperCase()} · ${fmt(A.c.start)}–${fmt(A.c.end)}`, W * .03, H * .93, W * .94);
       ctx.font = `500 ${H * .032}px Barlow, sans-serif`; ctx.fillStyle = '#bbb'; ctx.fillText(gameTitle(s.ref.game), W * .03, H * .97, W * .94);
-    } else centreMsg(ctx, W, H, A.err || 'Clip');
+    } else if (!A.empty) centreMsg(ctx, W, H, A.err || 'Clip', A.sub);
   }
   if (t !== 'title' && t !== 'text' && s.title) captionBox(ctx, W, H, s.title);
   ctx.restore();
@@ -2277,6 +2518,8 @@ async function frameComposite(ref) {
   const c = composeOn(img, f); COMP.set(ck, c); return {comp: c, f};
 }
 async function assetsFor(s) {
+  if ((s.type === 'frame' || s.type === 'clip') && !s.ref) return {err: 'Empty slot', sub: s.slot ? `${s.slot}: choose a clip or frame` : 'Choose a clip or frame', empty: true};
+  if (s.type === 'playlist') { const list = resolvePlaylist(s.pl || {}); return {list, thumbs: await Promise.all(list.slice(0, 4).map(it => loadImg(imgKey('clip', it.game, it.c.id)))), n: list.length}; }
   if (s.type === 'frame') return frameComposite(s.ref);
   if (s.type === 'clip') {
     const c = gameData(s.ref.game)?.clips.find(x => x.id === s.ref.id);
@@ -2289,12 +2532,13 @@ async function assetsFor(s) {
 function setMode(m) {
   if (D.on) exitDraw(true);
   const pres = m === 'present';
-  document.body.classList.toggle('present', pres);
-  $('#mCode').classList.toggle('on', !pres); $('#mPres').classList.toggle('on', pres);
-  if (pres) { video.pause(); active = null; ensureDeck(); document.fonts?.ready.then(renderPresent); renderPresent(); }
+  document.body.classList.toggle('present', pres); document.body.classList.toggle('stats', m === 'stats');
+  $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', pres); $('#mStats').classList.toggle('on', m === 'stats');
+  if (m === 'stats') { video.pause(); active = null; renderStats(); }
+  else if (pres) { video.pause(); active = null; ensureDeck(); document.fonts?.ready.then(renderPresent); renderPresent(); }
   else requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); });
 }
-$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present');
+$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present'); $('#mStats').onclick = () => setMode('stats');
 function renderPresent() {
   const d = ensureDeck();
   $('#deckSel').innerHTML = decks.map(x => `<option value="${x.id}">${esc(x.title || 'Untitled')}</option>`).join(''); $('#deckSel').value = d.id;
@@ -2323,6 +2567,7 @@ async function renderSlidePreview() {
 new ResizeObserver(() => { if (document.body.classList.contains('present')) renderSlidePreview(); }).observe($('#slideBox'));
 const fld = (label, html) => `<div class="fld"><div class="lblt">${label}</div>${html}</div>`;
 function refInfo(s) {
+  if (!s.ref) return `Empty slot${s.slot ? ': ' + esc(s.slot) : ''}`;
   const gd = gameData(s.ref.game), gt = esc(gameTitle(s.ref.game));
   if (s.type === 'clip') { const c = gd?.clips.find(x => x.id === s.ref.id); return c ? `${gt}<br>${esc(c.label)} · ${fmt(c.start)}–${fmt(c.end)}` : 'Clip deleted'; }
   const f = gd?.frames.find(x => x.id === s.ref.id); return f ? `${gt}<br>${fmt(f.t, true)} · ${f.shapes.length} effect${f.shapes.length === 1 ? '' : 's'}` : 'Frame deleted';
@@ -2338,21 +2583,59 @@ function renderSlideProps() {
     h += fld('Layout', `<select data-f="type"><option value="title">Title slide</option><option value="text">Bullet points</option></select>`);
   }
   if (s.type === 'board') h += `<button class="primary" id="spEdit">Edit board</button><div class="pnote">${s.board.phases.length} phase${s.board.phases.length === 1 ? '' : 's'}. When presenting, each click animates the players to the next phase.</div>`;
-  if (s.type === 'clip' || s.type === 'frame') h += `<div class="pnote">${refInfo(s)}</div>`;
-  if (s.type === 'clip') {
+  if (s.type === 'clip' || s.type === 'frame') h += `<div class="pnote">${refInfo(s)}</div><button id="spFill">${s.ref ? 'Replace with another clip or frame…' : 'Choose a clip or frame…'}</button>`;
+  if (s.type === 'playlist') h += playlistProps(s);
+  if (s.type === 'stats') h += statsProps(s);
+  if (s.type === 'clip' && s.ref) {
     const gd = gameData(s.ref.game), c = gd?.clips.find(x => x.id === s.ref.id), nf = c ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).length : 0;
     h += `<label class="pchk"><input type="checkbox" data-f="freeze" ${s.freeze !== false ? 'checked' : ''}> Freeze on drawn frames <span class="muted">· ${nf} in this clip</span></label>`;
     h += `<label class="pchk"><input type="checkbox" data-f="loop" ${s.loop ? 'checked' : ''}> Loop</label>`;
     h += `<label class="pchk"><input type="checkbox" data-f="sound" ${s.sound !== false ? 'checked' : ''}> Sound</label>`;
     h += fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`);
   }
-  if (s.type === 'frame') h += `<button id="spOpen">Edit drawing</button>`;
+  if (s.type === 'frame' && s.ref) h += `<button id="spOpen">Edit drawing</button>`;
   h += fld('Presenter notes', `<textarea data-f="notes" placeholder="Press N while presenting to show these">${esc(s.notes)}</textarea>`);
   h += `<div class="prow"><button id="spPlay">▶ From here</button><button id="spDup">Duplicate</button><button id="spDel">Delete</button></div>`;
   P.innerHTML = h;
   const sel = P.querySelector('select[data-f="type"]'); if (sel) sel.value = s.type;
   const sp = P.querySelector('select[data-f="speed"]'); if (sp) sp.value = String(s.speed || 1);
+  if (s.type === 'playlist') { const pl = s.pl; P.querySelector('[data-pl="games"]').value = !pl.games || pl.games === 'all' ? 'all' : pl.games[0]; P.querySelector('[data-pl="team"]').value = pl.team || ''; updatePlMatches(); }
+  if (s.type === 'stats') { P.querySelector('[data-st="game"]').value = s.stat.game || ''; P.querySelector('[data-st="team"]').value = s.stat.team || ''; }
 }
+function playlistProps(s) {
+  const pl = s.pl || (s.pl = {games: 'all', tags: [], team: '', player: '', outcome: '', max: 0});
+  const chip = (id, name, color) => `<label class="chip"><input type="checkbox" data-pltag="${id}" ${pl.tags.includes(id) ? 'checked' : ''}><span class="dot" style="background:${color}"></span>${esc(name)}</label>`;
+  return fld('Games', `<select data-pl="games"><option value="all">All games</option>${gamesIndex().map(g => `<option value="${esc(g.key)}">${esc(g.title)}</option>`).join('')}</select>`)
+    + fld('Tags (none ticked = every tag)', `<div class="chips">${tags.map(t => chip(t.id, t.name, t.color)).join('')}${chip('manual', 'Manual clips', '#999')}</div>`)
+    + fld('Team', `<select data-pl="team"><option value="">Either</option><option value="us">Us</option><option value="them">Them</option></select>`)
+    + fld('Player', `<input type="text" data-pl="player" list="plist" value="${esc(pl.player)}" placeholder="Any player">`)
+    + fld('Outcome', `<input type="text" data-pl="outcome" list="olist" value="${esc(pl.outcome)}" placeholder="Any outcome">`)
+    + fld('Maximum clips (0 = all)', `<input type="text" data-pl="max" value="${pl.max || 0}">`)
+    + `<label class="pchk"><input type="checkbox" data-f="freeze" ${s.freeze !== false ? 'checked' : ''}> Freeze on drawn frames</label><label class="pchk"><input type="checkbox" data-f="sound" ${s.sound !== false ? 'checked' : ''}> Sound</label>`
+    + fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`)
+    + `<div class="pnote" id="plMatches"></div>`;
+}
+function updatePlMatches() {
+  const s = curDeck()?.slides[slideSel], el = $('#plMatches'); if (!s || s.type !== 'playlist' || !el) return;
+  const list = resolvePlaylist(s.pl);
+  el.innerHTML = `<b>${list.length} clip${list.length === 1 ? '' : 's'} match</b>` + list.slice(0, 15).map(it => `<div>${esc(it.c.label)}${descOf(it.c) ? ' · ' + esc(descOf(it.c)) : ''} <span class="muted">· ${fmt(it.c.start)}</span></div>`).join('') + (list.length > 15 ? `<div class="muted">…and ${list.length - 15} more</div>` : '');
+}
+function statsProps(s) {
+  const st = s.stat || (s.stat = {game: '', team: '', player: ''});
+  return fld('Game', `<select data-st="game">${gamesIndex().map(g => `<option value="${esc(g.key)}">${esc(g.title)}</option>`).join('')}</select>`)
+    + fld('Team', `<select data-st="team"><option value="">Both teams</option><option value="us">Us</option><option value="them">Them</option></select>`)
+    + fld('Player', `<input type="text" data-st="player" list="plist" value="${esc(st.player)}" placeholder="All players">`)
+    + `<label class="pchk"><input type="checkbox" data-st="timeline" ${st.timeline !== false ? 'checked' : ''}> Show the timeline</label><div class="pnote">Kick-off and half-time are set in the Stats tab.</div>`;
+}
+document.addEventListener('input', e => {
+  const s = curDeck()?.slides[slideSel]; if (!s || !e.target.closest('#slideProps')) return;
+  const t = e.target, pk = t.dataset.pl, sk = t.dataset.st;
+  if (pk && s.pl) { s.pl[pk] = pk === 'games' ? (t.value === 'all' ? 'all' : [t.value]) : pk === 'max' ? Math.max(0, parseInt(t.value) || 0) : t.value; updatePlMatches(); }
+  else if (t.dataset.pltag && s.pl) { const set = new Set(s.pl.tags); t.checked ? set.add(t.dataset.pltag) : set.delete(t.dataset.pltag); s.pl.tags = [...set]; updatePlMatches(); }
+  else if (sk && s.stat) s.stat[sk] = t.type === 'checkbox' ? t.checked : t.value;
+  else return;
+  saveDecks(); clearTimeout(propTimer); propTimer = setTimeout(async () => { renderSlidePreview(); updateThumb(slideSel); if (s.type === 'playlist' && await ensureThumbs(resolvePlaylist(s.pl))) { renderSlidePreview(); updateThumb(slideSel); } }, 150);
+});
 let propTimer;
 $('#slideProps').addEventListener('input', e => {
   const f = e.target.dataset.f, s = curDeck()?.slides[slideSel]; if (!f || !s) return;
@@ -2367,6 +2650,7 @@ $('#slideProps').addEventListener('click', async e => {
   else if (id === 'spPlay') startShow(slideSel);
   else if (id === 'spDup') { const c = clone(s); c.id = uid(); d.slides.splice(slideSel + 1, 0, c); slideSel++; saveDecks(); renderPresent(); }
   else if (id === 'spDel') { d.slides.splice(slideSel, 1); saveDecks(); renderPresent(); }
+  else if (id === 'spFill') openPicker(slideSel);
   else if (id === 'spOpen') {
     if (s.ref.game !== game?.key) { toast('Open that game first (Open game), then try again'); return; }
     const f = game.frames.find(x => x.id === s.ref.id); if (!f) return;
@@ -2384,6 +2668,8 @@ $('#addMenu').addEventListener('click', e => {
   if (k === 'title') addSlides([newSlide('title', {title: 'Title'})]);
   else if (k === 'text') addSlides([newSlide('text', {title: 'Key points', body: 'First point\nSecond point'})]);
   else if (k === 'board') { const s = newSlide('board', {board: newBoard()}); addSlides([s]); enterBoard(s); }
+  else if (k === 'playlist') { const sl = newSlide('playlist', {title: 'Playlist', pl: {games: game ? [game.key] : 'all', tags: [], team: '', player: '', outcome: '', max: 0}, freeze: true, sound: true, speed: 1}); addSlides([sl]); ensureThumbs(resolvePlaylist(sl.pl)).then(n => n && renderPresent()); }
+  else if (k === 'stats') { const gk = game?.key || gamesIndex()[0]?.key; if (!gk) { toast('Code a game first'); return; } addSlides([newSlide('stats', {stat: {game: gk, team: '', player: ''}})]); }
   else openPicker();
 });
 $('#deckSel').onchange = e => { deckId = e.target.value; slideSel = 0; saveDecks(); renderPresent(); };
@@ -2416,9 +2702,9 @@ function presentKey(e) {
 
 /* ---------- picker: clips and frames from any game ---------- */
 const PK = {game: null, tab: 'clips', sel: new Map(), items: []};
-function openPicker() {
+function openPicker(replaceIdx = null) {
   const gi = gamesIndex(); if (!gi.length) { toast('Code a game first, then add its clips and frames'); return; }
-  PK.game = gi[0].key; PK.sel = new Map(); PK.tab = 'clips'; renderPicker(); openModal('#pickModal');
+  PK.replace = replaceIdx; PK.game = gi[0].key; PK.sel = new Map(); PK.tab = 'clips'; renderPicker(); openModal('#pickModal');
 }
 function renderPicker() {
   const gi = gamesIndex();
@@ -2438,13 +2724,25 @@ $('#pickGames').addEventListener('click', e => { const g = e.target.closest('.g'
 $$('#pickModal [data-pk]').forEach(b => b.onclick = () => { PK.tab = b.dataset.pk; renderPicker(); });
 $('#pickList').addEventListener('change', e => {
   const it = PK.items[+e.target.dataset.n]; if (!it) return; const k = `${it.kind}|${it.game}|${it.id}`;
+  if (PK.replace != null) { PK.sel = new Map(); $$('#pickList input').forEach(i => { if (i !== e.target) i.checked = false; }); }
   if (e.target.checked) PK.sel.set(k, it); else PK.sel.delete(k); $('#pickInfo').textContent = `${PK.sel.size} selected`;
 });
 $('#pickAdd').onclick = async () => {
   const items = [...PK.sel.values()]; closeModals(); if (!items.length) return;
+  if (PK.replace != null) {
+    const sl = curDeck().slides[PK.replace], it = items[0]; if (!sl) return;
+    sl.type = it.kind; sl.ref = {game: it.game, id: it.id}; delete sl.slot; sl.freeze = sl.freeze !== false; saveDecks();
+    await prepareAssets([it]); IMG.clear(); COMP.clear(); PK.replace = null; renderPresent(); return;
+  }
   addSlides(items.map(it => newSlide(it.kind, {ref: {game: it.game, id: it.id}, freeze: true, loop: false, sound: true, speed: 1})));
   await prepareAssets(items); IMG.clear(); renderPresent();
 };
+async function ensureThumbs(list) {
+  const need = [];
+  for (const it of list) if (it.game === game?.key && !(await idb.get('images', imgKey('clip', it.game, it.c.id)).catch(() => null))) need.push({kind: 'clip', game: it.game, id: it.c.id});
+  if (need.length) { await prepareAssets(need); IMG.clear(); }
+  return need.length;
+}
 async function prepareAssets(items) {
   const mine = items.filter(it => it.game === game?.key && video.videoWidth); if (!mine.length) return;
   const back = video.currentTime; video.pause(); toast('Preparing pictures…');
@@ -2462,12 +2760,230 @@ async function prepareAssets(items) {
   await seekTo(back);
 }
 
+/* ---------- stats view ---------- */
+const ST = {key: null, team: '', player: '', hits: []};
+const fmtOpt = t => t == null ? '' : fmt(t);
+function renderStats() {
+  const keys = allGameKeys(), T = $('#stTables');
+  if (!keys.length) { T.innerHTML = '<div class="emptyList">Code a game first. Stats and the timeline are built from your coded clips.</div>'; $('#stTl').getContext('2d').clearRect(0, 0, 9999, 9999); return; }
+  if (!keys.includes(ST.key)) ST.key = game?.key || keys[0];
+  $('#stGame').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(gameTitle(k))}</option>`).join(''); $('#stGame').value = ST.key;
+  const gd = gameData(ST.key), pl = new Map(); gd.clips.forEach(c => { if (c.player?.trim()) pl.set(normP(c.player), c.player.trim()); });
+  $('#stPlayer').innerHTML = '<option value="">All players</option>' + [...pl.values()].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  if (![...pl.values()].includes(ST.player)) ST.player = ''; $('#stPlayer').value = ST.player; $('#stTeam').value = ST.team;
+  if (document.activeElement !== $('#stKo')) $('#stKo').value = gd.ko ? fmt(gd.ko) : ''; if (document.activeElement !== $('#stHt')) $('#stHt').value = fmtOpt(gd.ht);
+  $('#stKoNow').disabled = $('#stHtNow').disabled = game?.key !== ST.key;
+  const st = computeStats(ST.key, ST), n = (m) => m ? [...m.values()].sort((a, b) => b.n - a.n).map(e => `${esc(e.name)} ${e.n}`).join(' · ') : '';
+  const sum = a => a.reduce((x, y) => x + y, 0), z = v => v || '<span class="muted">–</span>';
+  let h = `<div><h3>By event</h3>${st.rows.length ? `<table class="stt"><thead><tr><th>Event</th><th class="n">Total</th><th class="n">Us</th><th class="n">Them</th><th class="n">1st half</th><th class="n">2nd half</th><th>Outcomes</th></tr></thead><tbody>`
+    + st.rows.map(r => `<tr><td><span class="dot" style="background:${r.color}"></span>${esc(r.name)}</td><td class="n"><b>${r.total}</b></td><td class="n">${z(r.us)}</td><td class="n">${z(r.them)}</td><td class="n">${z(r.h1)}</td><td class="n">${z(r.h2)}</td><td class="muted">${n(r.out)}</td></tr>`).join('')
+    + `<tr class="tot"><td>All events</td><td class="n">${sum(st.rows.map(r => r.total))}</td><td class="n">${sum(st.rows.map(r => r.us))}</td><td class="n">${sum(st.rows.map(r => r.them))}</td><td class="n">${sum(st.rows.map(r => r.h1))}</td><td class="n">${sum(st.rows.map(r => r.h2))}</td><td></td></tr></tbody></table>`
+    : '<div class="muted">No coded clips match.</div>'}${st.hasHT ? '' : '<div class="muted" style="margin-top:6px">Half-time is not set, so the halves are split at the middle of the video. Set Kick-off and Half-time above for exact splits.</div>'}</div>`;
+  if (st.players.length) h += `<div><h3>By player</h3><table class="stt"><thead><tr><th>Player</th><th class="n">Total</th><th>Events</th><th>Outcomes</th></tr></thead><tbody>${st.players.map(p => `<tr><td>${esc(/^\d+$/.test(p.name) ? '#' + p.name : p.name)}</td><td class="n"><b>${p.total}</b></td><td class="muted">${[...p.tags].map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td><td class="muted">${n(p.out)}</td></tr>`).join('')}</tbody></table></div>`;
+  else h += '<div class="muted">Add a player to clips (the "Tag next clips with" row, or in a clip\'s details) to get a player breakdown.</div>';
+  T.innerHTML = h; drawStatsTl(st);
+}
+function drawStatsTl(st) {
+  const cv = $('#stTl'), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = Math.max(2, r.width * dpr); cv.height = Math.max(2, r.height * dpr);
+  const x = cv.getContext('2d'); x.scale(dpr, dpr); ST.hits = drawLanes(x, 0, 0, r.width, r.height - 4, st, {fs: 13});
+}
+$('#stTl').addEventListener('click', e => {
+  const r = $('#stTl').getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, h = ST.hits.find(h => px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h); if (!h) return;
+  if (game?.key === h.key) { setMode('code'); startClip(h.c.id, false); } else toast('Open that game\'s video to jump to this clip');
+});
+new ResizeObserver(() => { if (document.body.classList.contains('stats')) renderStats(); }).observe($('#stTlWrap'));
+$('#stGame').onchange = e => { ST.key = e.target.value; ST.player = ''; renderStats(); };
+$('#stTeam').onchange = e => { ST.team = e.target.value; renderStats(); };
+$('#stPlayer').onchange = e => { ST.player = e.target.value; renderStats(); };
+function setGameTime(k, v) { const gd = gameData(ST.key); if (!gd) return; if (v == null) delete gd[k]; else gd[k] = v; if (gd === game) persist(); else store.set('mc.game.' + ST.key, gd); renderStats(); }
+$('#stKo').addEventListener('change', e => setGameTime('ko', parseT(e.target.value)));
+$('#stHt').addEventListener('change', e => setGameTime('ht', parseT(e.target.value)));
+$('#stKoNow').onclick = () => setGameTime('ko', video.currentTime); $('#stHtNow').onclick = () => setGameTime('ht', video.currentTime);
+$('#stSlide').onclick = () => { if (!ST.key) return; setMode('present'); addSlides([newSlide('stats', {stat: {game: ST.key, team: ST.team, player: ST.player}})]); toast('Stats slide added'); };
+
+/* ---------- presentation templates ---------- */
+const tagId = n => tags.find(t => normS(t.name) === normS(n))?.id;
+const mkT = {
+  title: (t, b) => newSlide('title', {title: t, body: b || ''}),
+  text: (t, pts) => newSlide('text', {title: t, body: pts.join('\n')}),
+  slot: cap => newSlide('clip', {ref: null, slot: cap, title: cap, freeze: true, loop: false, sound: true, speed: 1}),
+  slots: caps => caps.map(c => mkT.slot(c)),
+  board: (title, us, them, phases = 1) => { const b = {ours: '#E3001B', theirs: '#2B3A55', preview: true, phases: [{shapes: []}]}; if (us) applyFormation(b.phases[0].shapes, 'us', us, b.ours); if (them) applyFormation(b.phases[0].shapes, 'them', them, b.theirs); for (let i = 1; i < phases; i++) b.phases.push({shapes: clone(b.phases[0].shapes.filter(x => x.type === 'player'))}); return newSlide('board', {title, board: b}); },
+  play: (title, pl, gk) => newSlide('playlist', {title, pl: {games: gk ? [gk] : 'all', tags: [], team: '', player: '', outcome: '', max: 0, ...pl}, freeze: true, sound: true, speed: 1}),
+  tagPlay: (title, names, gk) => { const ids = names.map(tagId).filter(Boolean); return mkT.play(title, {tags: ids}, gk); },
+  stats: (gk, title) => gk ? [newSlide('stats', {title: title || '', stat: {game: gk, team: '', player: ''}})] : [],
+};
+const TEMPLATES = [
+  {id: 'player', name: 'Individual player meeting', desc: 'Role, strengths, development areas, targets', label: 'Player (name or number)', ph: 'e.g. 8 or Smith', req: true,
+    make: (n, g) => ({title: `${n} · 1:1 review`, slides: [mkT.title(`${n} · 1:1 review`, 'Individual meeting'), mkT.text('Role and expectations', ['Position and role in our game model', 'What we ask in possession', 'What we ask out of possession']), mkT.text('Strengths', ['What you do well', 'Back each point with a clip']), ...mkT.slots(['Strength 1', 'Strength 2', 'Strength 3']), mkT.text('Areas to develop', ['What we want to improve', 'Back each point with a clip']), ...mkT.slots(['Development 1', 'Development 2', 'Development 3']), mkT.play(`All clips of ${n}`, {player: n}, g), mkT.board('Where I want you to be', '4-3-3', null), mkT.text('Targets for the next four weeks', ['Target 1', 'Target 2', 'Target 3', 'Review date']), mkT.text('Your view', ['How do you feel it is going?', 'What support do you need?'])]})},
+  {id: 'def', name: 'Defensive block meeting', desc: 'Back line and goalkeeper: shape, principles, examples', label: 'Group (optional)', ph: 'e.g. Back four',
+    make: (n, g) => ({title: n || 'Defensive block', slides: [mkT.title(n || 'Defensive block', 'Block meeting'), mkT.text('Principles out of possession', ['Line height and compactness', 'Pressing triggers and cover', 'Protecting the box']), mkT.board('Our defensive shape', '4-3-3', '4-3-3', 2), mkT.text('Principles in possession', ['Building from the back', 'Passing options and angles']), ...mkT.slots(['Good example 1', 'Good example 2', 'To improve 1', 'To improve 2']), mkT.tagPlay('Goals against', ['Goal against'], g), mkT.tagPlay('Chances against', ['Chance against'], g), mkT.text('Roles and individual notes', ['Goalkeeper', 'Centre-backs', 'Full-backs']), mkT.text('Next steps', ['Training focus', 'Next review'])]})},
+  {id: 'mid', name: 'Midfield block meeting', desc: 'Midfield: occupation, distances, pressing', label: 'Group (optional)', ph: 'e.g. Midfield three',
+    make: (n, g) => ({title: n || 'Midfield block', slides: [mkT.title(n || 'Midfield block', 'Block meeting'), mkT.text('Principles', ['Occupying the half-spaces', 'Distances between the lines', 'Pressing and counter-pressing']), mkT.board('Midfield shape', '4-3-3', '4-3-3', 2), ...mkT.slots(['Good example 1', 'Good example 2', 'To improve 1', 'To improve 2']), mkT.tagPlay('Long balls', ['Long ball'], g), mkT.tagPlay('Chances for', ['Chance for'], g), mkT.text('Roles and individual notes', ['Holding midfielder', 'Central midfielders']), mkT.text('Next steps', ['Training focus', 'Next review'])]})},
+  {id: 'att', name: 'Attacking block meeting', desc: 'Forwards: movement, box occupation, pressing', label: 'Group (optional)', ph: 'e.g. Front three',
+    make: (n, g) => ({title: n || 'Attacking block', slides: [mkT.title(n || 'Attacking block', 'Block meeting'), mkT.text('Principles in the final third', ['Movement off the ball', 'Crossing and box occupation', 'Pressing from the front']), mkT.board('Attacking shape', '4-3-3', '4-3-3', 2), ...mkT.slots(['Good example 1', 'Good example 2', 'To improve 1', 'To improve 2']), mkT.tagPlay('Goals for', ['Goal for'], g), mkT.tagPlay('Chances for', ['Chance for'], g), mkT.tagPlay('Corners for', ['Corner for'], g), mkT.text('Roles and individual notes', ['Wingers', 'Striker']), mkT.text('Next steps', ['Training focus', 'Next review'])]})},
+  {id: 'team', name: 'Team meeting', desc: 'Last match, shape, plan for the week', label: 'Title (optional)', ph: 'e.g. Week 12',
+    make: (n, g) => ({title: n || 'Team meeting', slides: [mkT.title(n || 'Team meeting', 'Whole squad'), mkT.text('Last match', ['Result and headline numbers', 'What worked', 'What did not']), ...mkT.stats(g), mkT.tagPlay('Goals for', ['Goal for'], g), mkT.tagPlay('Goals against', ['Goal against'], g), mkT.text('Game model reminder', ['In possession', 'Out of possession', 'Transitions']), mkT.board('Our shape', '4-3-3', null), mkT.text('This week', ['Training focus', 'Selection and availability', 'Standards'])]})},
+  {id: 'opp', name: 'Opposition analysis', desc: 'Their shape, phases, set pieces, how we hurt them', label: 'Opponent', ph: 'e.g. Hemel Hempstead', req: true,
+    make: (n, g) => ({title: `${n} · Opposition analysis`, slides: [mkT.title(`${n} · Opposition analysis`, 'Scouting report'), mkT.text('Overview', ['League position and form', 'Style of play', 'Usual formation']), mkT.board('Likely line-up', null, '4-3-3'), mkT.text('Build-up', ['How they play out from the back']), ...mkT.slots(['Build-up 1', 'Build-up 2']), mkT.text('Pressing and defending', ['Where and how they press']), ...mkT.slots(['Press 1', 'Press 2']), mkT.text('Transitions', ['When they win it', 'When they lose it']), ...mkT.slots(['Transition 1', 'Transition 2']), mkT.text('Set pieces', ['Corners', 'Free kicks', 'Throw-ins']), ...mkT.slots(['Set piece 1', 'Set piece 2']), mkT.text('Key players', ['Danger man', 'Weaknesses', 'Set-piece takers']), mkT.board('How we hurt them', '4-3-3', '4-3-3', 2), mkT.text('Our plan', ['In possession', 'Out of possession', 'Set pieces'])]})},
+  {id: 'training', name: 'Training analysis', desc: 'Session aim, drill, coaching points, examples', label: 'Session name', ph: 'e.g. Tuesday pressing session', req: true,
+    make: (n, g) => ({title: `${n} · Training review`, slides: [mkT.title(`${n} · Training review`, 'Session analysis'), mkT.text('Session aim', ['What we set out to work on', 'Why it matters in matches']), mkT.board('Drill set-up', null, null), mkT.text('Coaching points', ['Point 1', 'Point 2', 'Point 3']), ...mkT.slots(['Good example', 'To improve']), mkT.text('Player notes', ['Who stood out', 'Who needs more work']), mkT.text('Next session', ['Focus', 'Progression'])]})},
+  {id: 'pre', name: 'Pre-match analysis', desc: 'Opposition summary, our plan, set pieces, roles', label: 'Opponent', ph: 'e.g. Hemel Hempstead', req: true,
+    make: (n, g) => ({title: `${n} · Pre-match`, slides: [mkT.title(`${n} · Pre-match`, 'Match preparation'), mkT.text('Opposition summary', ['Shape and style', 'Strengths', 'Weaknesses']), ...mkT.slots(['Their key moment 1', 'Their key moment 2']), mkT.board('Line-ups', '4-3-3', '4-3-3'), mkT.board('Our plan in possession', '4-3-3', '4-3-3', 2), mkT.text('Out of possession', ['Press', 'Mid-block', 'Low block']), mkT.text('Set pieces', ['Attacking corners', 'Defending corners', 'Free kicks']), mkT.text('Roles and reminders', ['Key roles', 'Individual reminders']), mkT.text('Key messages', ['Message 1', 'Message 2', 'Message 3'])]})},
+  {id: 'post', name: 'Post-match analysis', desc: 'Stats, goals and chances, best and worst clips', label: 'Opponent and result', ph: 'e.g. Hemel Hempstead 2-1', req: true,
+    make: (n, g) => ({title: `${n} · Post-match review`, slides: [mkT.title(`${n} · Post-match review`, 'Match analysis'), ...mkT.stats(g), mkT.text('Phases of the game', ['First 15 minutes', 'Before half-time', 'Second half', 'Final 15 minutes']), mkT.tagPlay('Goals for', ['Goal for'], g), mkT.tagPlay('Goals against', ['Goal against'], g), mkT.tagPlay('Chances for', ['Chance for'], g), mkT.tagPlay('Chances against', ['Chance against'], g), ...mkT.slots(['Positive 1', 'Positive 2', 'Positive 3', 'To fix 1', 'To fix 2', 'To fix 3']), mkT.text('Individual shout-outs', ['Player and why']), mkT.text('What we fix this week', ['Priority 1', 'Priority 2', 'Priority 3'])]})},
+];
+function renderNewMenu() {
+  $('#newMenu').innerHTML = '<button data-tpl="blank">Blank presentation<small>Start empty and add slides yourself</small></button><div class="hd">Templates</div>' + TEMPLATES.map(t => `<button data-tpl="${t.id}">${esc(t.name)}<small>${esc(t.desc)}</small></button>`).join('');
+}
+renderNewMenu();
+$('#deckNew').onclick = e => { e.stopPropagation(); $('#newMenu').classList.toggle('open'); };
+document.addEventListener('click', e => { if (!e.target.closest('.addwrap')) $('#newMenu').classList.remove('open'); });
+let TPL = null;
+$('#newMenu').addEventListener('click', e => {
+  const id = e.target.closest('button')?.dataset.tpl; if (!id) return; $('#newMenu').classList.remove('open');
+  if (id === 'blank') { const d = {id: uid(), title: 'New presentation', slides: []}; decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); renderPresent(); $('#deckTitle').select(); return; }
+  TPL = TEMPLATES.find(t => t.id === id);
+  $('#tplH').textContent = TPL.name; $('#tplDesc').textContent = TPL.desc + '. You can edit, add and delete every slide afterwards.';
+  $('#tplNameLbl').textContent = TPL.label; $('#tplName').value = ''; $('#tplName').placeholder = TPL.ph;
+  $('#tplGame').innerHTML = '<option value="">No game (stats and playlists use all games)</option>' + gamesIndex().map(g => `<option value="${esc(g.key)}">${esc(g.title)}</option>`).join('');
+  $('#tplGame').value = game?.key || '';
+  refreshLists(); openModal('#tplModal'); setTimeout(() => $('#tplName').focus(), 50);
+});
+$('#tplGo').onclick = () => {
+  const n = $('#tplName').value.trim(); if (TPL.req && !n) { $('#tplName').focus(); return; }
+  const r = TPL.make(n, $('#tplGame').value || null), d = {id: uid(), title: r.title, slides: r.slides};
+  decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); closeModals(); renderPresent(); toast(`${TPL.name} created`);
+  (async () => { let any = 0; for (const sl of d.slides) if (sl.type === 'playlist') any += await ensureThumbs(resolvePlaylist(sl.pl)); if (any && curDeck() === d) renderPresent(); })();
+};
+$('#tplName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#tplGo').click(); });
+
+/* ---------- export: presentation as PDF ---------- */
+function makePdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (i, fn) => { offs[i] = len; push(`${i} 0 obj\n`); fn(); push('\nendobj\n'); };
+  const PW = 960, PH = 540, n = pages.length, total = 3 + n * 3;
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push(`<< /Type /Pages /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>`));
+  pages.forEach((j, i) => {
+    const o = 3 + i * 3, cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(o, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${o + 2} 0 R >> >> /Contents ${o + 1} 0 R >>`));
+    obj(o + 1, () => push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(o + 2, () => { push(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>\nstream\n`); push(j.bytes); push('\nendstream'); });
+  });
+  const xr = len; push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let i = 1; i < total; i++) push(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, {type: 'application/pdf'});
+}
+function progress(title, sub, pct) { $('#expOv').classList.add('on'); $('#expT').textContent = title; $('#expSub').textContent = sub || ''; $('#expBar').style.width = Math.round((pct || 0) * 100) + '%'; }
+const progressEnd = () => $('#expOv').classList.remove('on');
+let expCancel = false; $('#expCancel').onclick = () => { expCancel = true; };
+async function exportDeckPdf() {
+  const d = curDeck(); if (!d || !d.slides.length) { toast('Add slides first'); return; }
+  expCancel = false; const W = 1280, H = 720, pages = [];
+  progress('Exporting PDF', 'Preparing pictures…', 0);
+  for (const sl of d.slides) if (sl.type === 'playlist') await ensureThumbs(resolvePlaylist(sl.pl));
+  try { await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.load('500 20px Barlow'); } catch (e) {}
+  const page = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const add = async c => { const b = await blobOf(c, .9); pages.push({bytes: new Uint8Array(await b.arrayBuffer()), w: W, h: H}); };
+  for (let i = 0; i < d.slides.length; i++) {
+    if (expCancel) { progressEnd(); toast('Export cancelled'); return; }
+    progress('Exporting PDF', `Slide ${i + 1} of ${d.slides.length}`, i / d.slides.length);
+    const sl = d.slides[i];
+    if ((sl.type === 'clip' || sl.type === 'frame') && !sl.ref) continue;
+    if (sl.type === 'playlist') {
+      const A = await assetsFor(sl), per = 9, np = Math.max(1, Math.ceil(A.list.length / per));
+      for (let pg = 0; pg < np; pg++) { const c = page(), x = c.getContext('2d'); x.fillStyle = '#141414'; x.fillRect(0, 0, W, H); await drawPlaylistSheet(x, W, H, sl, A.list.slice(pg * per, pg * per + per), pg, np, A.list.length); await add(c); }
+      continue;
+    }
+    let A = await assetsFor(sl), sl2 = sl;
+    if (sl.type === 'clip' && A.c) { const gd = gameData(sl.ref.game), f = gd?.frames.filter(f => f.t >= A.c.start - .01 && f.t <= A.c.end).sort((a, b) => a.t - b.t)[0]; if (f) { const fc = await frameComposite({game: sl.ref.game, id: f.id}); if (fc.comp) { A = fc; sl2 = {...sl, type: 'frame'}; } } }
+    if (sl.type === 'board') { const n = sl.board.phases.length; for (let k = 0; k < n; k++) { const c = page(); drawSlideSync(c.getContext('2d'), W, H, sl, A, {phase: k, t: 0, pv: k < n - 1 ? 1 : 0, pdf: true}); await add(c); } continue; }
+    const c = page(); drawSlideSync(c.getContext('2d'), W, H, sl2, A, {pdf: true}); await add(c);
+  }
+  progress('Exporting PDF', 'Building the file…', .97);
+  const blob = makePdf(pages); progressEnd();
+  download(blob, `${(d.title || 'presentation').normalize('NFC').replace(/[^\p{L}\p{N}._ -]+/gu, '').trim() || 'presentation'}.pdf`);
+  toast(`PDF saved: ${pages.length} page${pages.length === 1 ? '' : 's'}`);
+}
+async function drawPlaylistSheet(x, W, H, s, items, pg, np, total) {
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.fillStyle = '#E3001B'; x.fillRect(W * .04, H * .05, W * .006, H * .07);
+  x.fillStyle = '#fff'; x.font = `700 ${H * .07}px "Barlow Condensed", sans-serif`; x.fillText((s.title || 'Playlist').toUpperCase(), W * .06, H * .105, W * .7);
+  x.fillStyle = '#8c8c8c'; x.font = `600 ${H * .035}px "Barlow Condensed", sans-serif`; x.textAlign = 'right'; x.fillText(`${total} CLIP${total === 1 ? '' : 'S'}${np > 1 ? ` · PAGE ${pg + 1}/${np}` : ''}`, W * .96, H * .1); x.textAlign = 'left';
+  const cw = W * .29, ch = cw * 9 / 16, gx = W * .04, gy = H * .17, gap = W * .02;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], cx = gx + (i % 3) * (cw + gap), cy = gy + Math.floor(i / 3) * (ch + H * .075), th = await loadImg(imgKey('clip', it.game, it.c.id));
+    x.fillStyle = '#222'; x.fillRect(cx, cy, cw, ch); if (th) { const r = fitRect(th.width, th.height, cw, ch); x.drawImage(th, cx + r.x, cy + r.y, r.w, r.h); }
+    x.fillStyle = '#fff'; x.font = `600 ${H * .033}px "Barlow Condensed", sans-serif`; x.fillText(it.c.label.toUpperCase(), cx, cy + ch + H * .032, cw);
+    x.fillStyle = '#8c8c8c'; x.font = `500 ${H * .024}px Barlow, sans-serif`; x.fillText(`${descOf(it.c) ? descOf(it.c) + ' · ' : ''}${fmt(it.c.start)}`, cx, cy + ch + H * .058, cw);
+  }
+}
+$('#pdfBtn').onclick = () => exportDeckPdf().catch(e => { progressEnd(); toast('Could not export the PDF'); console.error(e); });
+
+/* ---------- export: clip as video ---------- */
+async function exportClipVideo(c) {
+  if (!game || !video.src || !c) { toast('Open the game video first'); return; }
+  if (!window.MediaRecorder) { toast('This browser cannot record video. Use Chrome.'); return; }
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)); if (!mime) { toast('This browser cannot record video'); return; }
+  const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+  stopClip(); video.pause(); if (D.on) exitDraw(true);
+  expCancel = false; progress('Exporting clip', 'Keep this tab open while it records (the clip plays in real time)', 0);
+  const xv = document.createElement('video'); xv.src = video.src; xv.playsInline = true; xv.preload = 'auto';
+  let ac = null;
+  try {
+    await once(xv, 'loadedmetadata', 10000);
+    const W = Math.min(1280, xv.videoWidth) & ~1, H = Math.round(W * xv.videoHeight / xv.videoWidth) & ~1, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), frames = game.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).sort((a, b) => a.t - b.t);
+    try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
+    const stream = cv.captureStream(30);
+    try { ac = new AudioContext(); const src = ac.createMediaElementSource(xv), dest = ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t)); await ac.resume(); } catch (e) { ac = null; }
+    const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 6e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopped = new Promise(r => rec.onstop = r);
+    xv.currentTime = c.start; await once(xv, 'seeked', 5000);
+    let fi = 0, ov = null, ovAt = 0, hold = 0, frozen = false; const dur = c.end - c.start;
+    const draw = () => { x.drawImage(xv, 0, 0, W, H); if (ov) { x.globalAlpha = Math.min(1, (performance.now() - ovAt) / 400); x.drawImage(ov, 0, 0, W, H); x.globalAlpha = 1; } if (c.label) captionBox(x, W, H, c.label); };
+    draw(); rec.start(500); await xv.play();
+    while (!expCancel) {
+      await new Promise(r => requestAnimationFrame(r)); const now = performance.now();
+      if (!frozen) {
+        const f = frames[fi];
+        if (f && xv.currentTime >= f.t - .04) { frozen = true; fi++; xv.pause(); xv.currentTime = f.t; await once(xv, 'seeked', 1500); ov = overlayFor(f, xv); ovAt = performance.now(); hold = ovAt + 2600; }
+        else if (xv.currentTime >= c.end - .02 || xv.ended) break;
+      } else if (now >= hold) { frozen = false; ov = null; await xv.play(); }
+      draw(); progress('Exporting clip', `${fmt(Math.max(0, xv.currentTime - c.start))} of ${fmt(dur)}`, clamp((xv.currentTime - c.start) / dur, 0, 1));
+    }
+    xv.pause(); rec.stop(); await stopped; if (ac) ac.close().catch(() => {}); progressEnd();
+    if (expCancel) { toast('Export cancelled'); return; }
+    download(new Blob(chunks, {type: mime.split(';')[0]}), `${fileBase()}_${(c.label || 'clip').replace(/[^\p{L}\p{N}._-]+/gu, '-')}.${ext}`);
+    toast(ext === 'mp4' ? 'Clip saved as MP4' : 'Clip saved (this browser records WebM, Chrome records MP4)');
+  } catch (e) { progressEnd(); toast('Could not export this clip'); console.error(e); if (ac) ac.close().catch(() => {}); }
+}
+$('#eVid').onclick = () => exportClipVideo(clipById(selectedClipId));
+
 /* ---------- show (fullscreen presenting) ---------- */
-const SH = {on: false, i: 0, phase: 0, anim: null, animT: 0, frozen: null, fq: [], fi: 0, black: false, A: {}, rect: {x: 0, y: 0, w: 0, h: 0}, ov: null, ovAt: 0, tok: 0, live: false, clip: null, need: false, dirty: true};
+const SH = {slides: [], on: false, i: 0, phase: 0, anim: null, animT: 0, frozen: null, fq: [], fi: 0, black: false, A: {}, rect: {x: 0, y: 0, w: 0, h: 0}, ov: null, ovAt: 0, tok: 0, live: false, clip: null, need: false, dirty: true};
 const showVideo = $('#showVideo'), SC = document.createElement('canvas');
+function expandDeck(d) {
+  const out = [];
+  d.slides.forEach((sl, i) => {
+    if (sl.type === 'playlist') {
+      const list = resolvePlaylist(sl.pl || {});
+      if (!list.length) { out.push({...newSlide('text', {title: sl.title || 'Playlist', body: 'No clips match this playlist yet.'}), src: i}); return; }
+      list.forEach(({game: g, c}, j) => out.push({id: sl.id + ':' + c.id, type: 'clip', ref: {game: g, id: c.id}, title: [sl.title, c.label + (descOf(c) ? ' · ' + descOf(c) : '')].filter(Boolean).join(' — '), freeze: sl.freeze !== false, loop: false, sound: sl.sound !== false, speed: sl.speed || 1, notes: j === 0 ? sl.notes || '' : '', src: i, pl: {j, n: list.length}}));
+    } else if ((sl.type === 'clip' || sl.type === 'frame') && !sl.ref) { /* empty slot: skipped when presenting */ }
+    else out.push({...sl, src: i});
+  });
+  return out;
+}
 async function startShow(from = 0) {
   const d = ensureDeck(); if (!d.slides.length) { toast('Add a slide first'); return; }
-  const keys = [...new Set(d.slides.filter(s => s.type === 'clip').map(s => s.ref.game))], missing = [];
+  if (!expandDeck(d).length) { toast('Nothing to show yet: fill the empty slots first'); return; }
+  const keys = [...new Set(expandDeck(d).filter(s => s.type === 'clip').map(s => s.ref.game))], missing = [];
   for (const k of keys) if (!await hasVideo(k)) missing.push(k);
   if (missing.length) { openLinkModal(missing, () => beginShow(from)); return; }
   beginShow(from);
@@ -2480,6 +2996,7 @@ function openLinkModal(keys, go) {
   openModal('#linkModal');
 }
 function beginShow(from) {
+  SH.slides = expandDeck(curDeck()); { const i = SH.slides.findIndex(x => x.src >= from); from = i < 0 ? 0 : i; }
   SH.on = true; SH.black = false; $('#show').style.display = 'block'; $('#show').classList.remove('notes');
   try { $('#show').requestFullscreen?.().catch(() => {}); } catch (e) {}
   sizeShow(); goSlide(from); requestAnimationFrame(showTick);
@@ -2499,8 +3016,8 @@ function sizeShow() {
   SH.dirty = true;
 }
 async function goSlide(i, fromEnd) {
-  const d = curDeck(); i = clamp(i, 0, d.slides.length - 1);
-  const s = d.slides[i], tok = ++SH.tok;
+  i = clamp(i, 0, SH.slides.length - 1);
+  const s = SH.slides[i], tok = ++SH.tok;
   SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.pv = 0; SH.live = false; SH.need = false; SH.clip = null;
   showVideo.pause(); showVideo.style.visibility = 'hidden';
   SH.pv = 0; SH.phase = s.type === 'board' && fromEnd ? s.board.phases.length - 1 : 0;
@@ -2520,8 +3037,8 @@ async function setupClip(s, tok, interactive) {
   SH.clip = {c, s}; SH.live = true; showVideo.style.visibility = 'visible'; SH.dirty = true;
   showVideo.play().catch(() => {});
 }
-function overlayFor(f) {
-  const v = showVideo, W = v.videoWidth, H = v.videoHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+function overlayFor(f, v = showVideo) {
+  const W = v.videoWidth, H = v.videoHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), shapes = (f.shapes || []).map(normShape), cc = calcCal(f.cal?.pts);
   let mask = null;
   if (f.key?.on && f.key.samples?.length && shapes.some(s => s.keyed)) {
@@ -2539,7 +3056,8 @@ async function freezeOn(f) {
 }
 function showTick() {
   if (!SH.on) return; requestAnimationFrame(showTick);
-  const s = curDeck()?.slides[SH.i]; if (!s) return;
+  const s = SH.slides[SH.i]; if (!s) return;
+  if (SH.live && SH.clip && !showVideo.paused) SH.dirty = true;
   if (SH.live && SH.clip && !SH.frozen && !showVideo.paused) {
     const t = showVideo.currentTime, c = SH.clip.c, f = SH.fq[SH.fi];
     if (f && t >= f.t - .04) freezeOn(f);
@@ -2553,13 +3071,14 @@ function showTick() {
 function drawShow() {
   const cv = $('#showCv'), ctx = cv.getContext('2d'), dpr = devicePixelRatio || 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-  const s = curDeck()?.slides[SH.i];
+  const s = SH.slides[SH.i];
   if (SH.black || !s) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
   const R = SH.rect, W = Math.round(R.w * dpr), H = Math.round(R.h * dpr);
   SC.width = W; SC.height = H; const sx = SC.getContext('2d');
   if (s.type === 'clip' && SH.live) {
     if (SH.ov) { const vr = fitRect(showVideo.videoWidth, showVideo.videoHeight, W, H); sx.globalAlpha = Math.min(1, (performance.now() - SH.ovAt) / 400); sx.drawImage(SH.ov, vr.x, vr.y, vr.w, vr.h); sx.globalAlpha = 1; }
     if (s.title) captionBox(sx, W, H, s.title);
+    if (SH.clip) { const rem = Math.max(0, SH.clip.c.end - showVideo.currentTime), fs = H * .04, txt = `${fmt(Math.ceil(rem))} LEFT`; sx.font = `700 ${fs}px "Barlow Condensed", sans-serif`; const bw = sx.measureText(txt).width + fs * .8; sx.fillStyle = 'rgba(17,17,17,.8)'; sx.fillRect(W - bw - fs * .4, H - fs * 1.9, bw, fs * 1.4); sx.fillStyle = '#FFD60A'; sx.textBaseline = 'middle'; sx.textAlign = 'left'; sx.fillText(txt, W - bw, H - fs * 1.18); }
   } else {
     const an = SH.anim, back = an && an.to < an.from;
     drawSlideSync(sx, W, H, s, SH.A, {phase: an ? Math.min(an.from, an.to) : SH.phase, t: an ? (back ? 1 - SH.animT : SH.animT) : 0, pv: SH.pv ? Math.max(.03, Math.min(1, (performance.now() - SH.pvAt) / 350)) : 0});
@@ -2568,12 +3087,12 @@ function drawShow() {
   ctx.drawImage(SC, Math.round(R.x * dpr), Math.round(R.y * dpr));
 }
 function updateCount() {
-  const d = curDeck(), s = d?.slides[SH.i]; if (!s) return;
-  $('#showCount').textContent = `${SH.i + 1} / ${d.slides.length}${s.type === 'board' && s.board.phases.length > 1 ? ` · phase ${SH.phase + 1}/${s.board.phases.length}` : ''}`;
+  const s = SH.slides[SH.i]; if (!s) return;
+  $('#showCount').textContent = `${SH.i + 1} / ${SH.slides.length}${s.type === 'board' && s.board.phases.length > 1 ? ` · phase ${SH.phase + 1}/${s.board.phases.length}` : ''}${s.pl ? ` · playlist clip ${s.pl.j + 1}/${s.pl.n}` : ''}`;
   $('#showNotes').textContent = s.notes || '(no notes)';
 }
 function showNext() {
-  const d = curDeck(), s = d.slides[SH.i];
+  const s = SH.slides[SH.i];
   if (SH.black) { SH.black = false; SH.dirty = true; return; }
   if (SH.need) { linkShowVideo(); return; }
   if (SH.anim) { SH.phase = SH.anim.to; SH.anim = null; SH.dirty = true; updateCount(); return; }
@@ -2581,15 +3100,15 @@ function showNext() {
   if (s.type === 'board' && SH.phase < s.board.phases.length - 1) {
     if (s.board.preview && !SH.pv) { SH.pv = 1; SH.pvAt = performance.now(); SH.dirty = true; return; }
     SH.pv = 0; SH.anim = {from: SH.phase, to: SH.phase + 1, t0: performance.now(), dur: 1100}; SH.animT = 0; return; }
-  if (SH.i < d.slides.length - 1) goSlide(SH.i + 1);
+  if (SH.i < SH.slides.length - 1) goSlide(SH.i + 1);
 }
 function showPrev() {
-  const s = curDeck().slides[SH.i];
+  const s = SH.slides[SH.i];
   if (s.type === 'board' && SH.pv) { SH.pv = 0; SH.dirty = true; return; }
   if (s.type === 'board' && SH.phase > 0) { SH.anim = {from: SH.phase, to: SH.phase - 1, t0: performance.now(), dur: 900}; SH.animT = 0; return; }
   if (SH.i > 0) goSlide(SH.i - 1, true);
 }
-async function linkShowVideo() { const s = curDeck().slides[SH.i]; if (s?.type === 'clip' && SH.A.c) await setupClip(s, SH.tok, true); }
+async function linkShowVideo() { const s = SH.slides[SH.i]; if (s?.type === 'clip' && SH.A.c) await setupClip(s, SH.tok, true); }
 function togglePlayShow() {
   if (!SH.live) return showNext();
   if (SH.frozen) return showNext();
@@ -2605,7 +3124,7 @@ function showKey(e) {
   else if (k === 'n' || k === 'N') $('#show').classList.toggle('notes');
   else if (k === 'l' || k === 'L') linkShowVideo();
   else if (k === 'Home') goSlide(0);
-  else if (k === 'End') goSlide(curDeck().slides.length - 1);
+  else if (k === 'End') goSlide(SH.slides.length - 1);
 }
 $('#show').addEventListener('click', e => { if (e.button === 0) showNext(); });
 $('#show').addEventListener('contextmenu', e => { e.preventDefault(); showPrev(); });
@@ -2636,6 +3155,87 @@ $('#mFramesCsv').onclick = () => {
   [...game.frames].sort((a, b) => a.t - b.t).forEach(f => rows.push([fmt(f.t, true), f.t.toFixed(2), f.shapes.length, game.clips.find(c => f.t >= c.start && f.t <= c.end)?.label || '']));
   download(new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n')], {type: 'text/csv'}), `${fileBase()}_frames.csv`);
 };
+
+/* ---------- backup everything ---------- */
+const blobToDataUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const dataUrlToBlob = u => fetch(u).then(r => r.blob());
+async function buildBackup() {
+  clearTimeout(saveTimer); flushGame(); flushDecks();
+  const games = {}; for (const k of allGameKeys()) { const g = gameData(k); if (g) games[k] = g; }
+  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
+  const parts = [JSON.stringify(meta).slice(0, -1), ',"images":{'];
+  let n = 0;
+  for (const k of await idb.keys('images').catch(() => [])) {
+    try { const b = await idb.get('images', k); if (b) { parts.push((n++ ? ',' : '') + JSON.stringify(k) + ':' + JSON.stringify(await blobToDataUrl(b))); } } catch (e) {}
+  }
+  parts.push('}}');
+  return {blob: new Blob(parts, {type: 'application/json'}), games: Object.keys(games).length, decks: decks.length, images: n};
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+$('#mBackup').onclick = async () => {
+  $('#menu').classList.remove('open'); toast('Preparing backup…');
+  const b = await buildBackup(); download(b.blob, `match-coder-backup-${stamp()}.json`);
+  store.set('mc.lastBackup', Date.now()); hideBanner();
+  toast(`Backed up ${b.games} game${b.games === 1 ? '' : 's'}, ${b.decks} presentation${b.decks === 1 ? '' : 's'}, ${b.images} pictures`);
+};
+$('#mRestoreAll').onclick = () => { $('#menu').classList.remove('open'); $('#restoreAllInput').click(); };
+$('#restoreAllInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'match-coder' || !data.games) throw new Error('bad');
+    const ng = Object.keys(data.games).length, nd = (data.decks || []).length, ni = Object.keys(data.images || {}).length;
+    if (!confirm(`Restore ${ng} game${ng === 1 ? '' : 's'}, ${nd} presentation${nd === 1 ? '' : 's'} and ${ni} pictures from this backup?\n\nItems with the same name are replaced by the backup. Everything else stays.`)) return;
+    toast('Restoring…');
+    for (const [k, g] of Object.entries(data.games)) store.set('mc.game.' + k, g);
+    const idx = new Map(store.get('mc.games', []).map(g => [g.key, g]));
+    (data.gamesIndex || []).forEach(g => idx.set(g.key, g));
+    store.set('mc.games', [...idx.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 50));
+    const have = new Map(decks.map(d => [d.id, d]));
+    (data.decks || []).forEach(d => have.set(d.id, d)); decks = [...have.values()]; deckId = deckId || data.deckCur || decks[0]?.id || null;
+    if (Array.isArray(data.tags) && data.tags.length) { tags = data.tags; store.set('mc.tags', tags); }
+    for (const [k, u] of Object.entries(data.images || {})) { try { await idb.set('images', k, await dataUrlToBlob(u)); } catch (e2) {} }
+    store.set('mc.decks', decks); store.set('mc.deckCur', deckId); store.set('mc.lastBackup', Date.now());
+    alert('Restored. The page will reload now.'); game = null; location.reload();
+  } catch (err) { toast('That file is not a Match Coder backup'); }
+};
+/* reminder banner + folder auto-backup */
+const AUTO = {h: null, ok: false, timer: null, dirty: false};
+let bkMode = null;
+function showBanner(text, btn, mode) { bkMode = mode; $('#bkText').textContent = text; $('#bkGo').textContent = btn; $('#bkBanner').classList.add('on'); }
+function hideBanner() { $('#bkBanner').classList.remove('on'); bkMode = null; }
+function checkBanner() {
+  if (AUTO.h && !AUTO.ok) { showBanner(`Auto-backup to "${AUTO.h.name}" is paused`, 'Resume', 'auto'); return; }
+  if (AUTO.ok) return;
+  if (!(store.get('mc.games', []).length || decks.length)) return;
+  const last = store.get('mc.lastBackup', 0), now = Date.now();
+  if (now - last < 7 * 864e5 || now < store.get('mc.bkSnooze', 0)) return;
+  showBanner(last ? `Last backup was ${Math.floor((now - last) / 864e5)} days ago` : 'You have not backed up yet', 'Back up now', 'manual');
+}
+$('#bkGo').onclick = () => { const m = bkMode; hideBanner(); if (m === 'auto') resumeAuto(); else $('#mBackup').click(); };
+$('#bkLater').onclick = () => { store.set('mc.bkSnooze', Date.now() + 2 * 864e5); hideBanner(); };
+async function writeAuto() {
+  const b = await buildBackup(), fh = await AUTO.h.getFileHandle('match-coder-backup.json', {create: true}), w = await fh.createWritable();
+  await w.write(b.blob); await w.close(); store.set('mc.lastBackup', Date.now()); AUTO.dirty = false;
+}
+function scheduleAuto() { AUTO.dirty = true; if (!AUTO.ok || AUTO.timer) return; AUTO.timer = setTimeout(() => { AUTO.timer = null; if (AUTO.dirty && AUTO.ok) writeAuto().catch(() => { AUTO.ok = false; checkBanner(); }); }, 5 * 60e3); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && AUTO.ok && AUTO.dirty) { clearTimeout(AUTO.timer); AUTO.timer = null; writeAuto().catch(() => {}); } });
+async function resumeAuto() {
+  try { if (await AUTO.h.requestPermission({mode: 'readwrite'}) === 'granted') { AUTO.ok = true; await writeAuto(); toast(`Auto-backup on: ${AUTO.h.name}`); } else checkBanner(); } catch (e) { checkBanner(); }
+}
+$('#mAuto').onclick = async () => {
+  $('#menu').classList.remove('open');
+  if (!window.showDirectoryPicker) { toast('Folder backup needs Chrome or Edge'); return; }
+  try {
+    AUTO.h = await showDirectoryPicker({mode: 'readwrite', id: 'mc-backup'}); await idb.set('handles', '__backupDir', AUTO.h);
+    AUTO.ok = true; toast('Backing up…'); await writeAuto(); toast(`Auto-backup on. Saved to "${AUTO.h.name}", then every few minutes after changes`);
+  } catch (e) { if (e.name !== 'AbortError') toast('Could not use that folder'); }
+};
+async function backupInit() {
+  try { navigator.storage?.persist?.(); } catch (e) {}
+  try { AUTO.h = await idb.get('handles', '__backupDir'); if (AUTO.h) AUTO.ok = await AUTO.h.queryPermission({mode: 'readwrite'}) === 'granted'; } catch (e) { AUTO.h = null; }
+  setTimeout(checkBanner, 2500);
+}
 
 /* ---------- modals, tag editor ---------- */
 function openModal(id) { $(id).classList.add('open'); $('#menu').classList.remove('open'); }
@@ -2749,7 +3349,7 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 
 /* ---------- init ---------- */
 function renderAll() { renderCodeBar(); renderClips(); renderFrames(); dirtyTL = true; }
-renderRecent(); renderAll(); sizeTimeline();
+renderRecent(); renderDesc(); renderAll(); sizeTimeline(); backupInit();
 </script>
 </body>
 </html>
