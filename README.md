@@ -41,10 +41,12 @@ Switch to **Present** in the header to build a presentation instead of using Can
 - **Export**: **Export PDF** (Present tab) saves the whole presentation, with one page per board phase. **Export video** (clip details) records the clip with its telestrated frames as MP4 in Chrome (WebM elsewhere).
 - **Templates**: Present, New, then pick a template (player meeting, block meetings, team meeting, opposition, training, pre- and post-match).
 
-## Teams, lineups and outcomes
+## Workflow
 
-- **Our team** (top of the code view) is remembered and fills every "us" label. **Opponent** is per game and defaults to "Opponent".
-- Each hotkey can have a preset **team** and a list of **outcome options** (Edit hotkeys). Goal for/against set the team themselves and have no outcomes.
-- Workflow: press the hotkey while watching, then optionally set the player and outcome on the clip you just coded (outcome chips or **Shift+1-9**).
-- **Lineups…** takes pasted lines like `8 John Smith`, or a CSV/TXT file. Your squad is saved for every game, the opponent's lineup per game. Player choices then come from a dropdown.
-- In the show view the clip time-left sits discreetly in the bottom-right counter, next to the phase counter.
+1. **Open game**, pick the video. The **Game details** dialog opens: your team, opponent, home/away, date, kick-off, second-half start, and both matchday lineups (paste `8 John Smith` lines or load a CSV/TXT). Tick *Save as our full squad* to reuse it with *Use saved squad* next time. Coding is blocked until both lineups are in. Click the game title in the header to reopen the dialog. The title becomes e.g. "Hemel (A) · 14 Dec".
+2. **Code** with the hotkeys. Each hotkey can have a preset team and a list of outcome options (Edit hotkeys). For hotkeys without a team, the bar under the timeline sets which team they count for (Not set by default, reset for each game).
+3. The clip you just coded is selected. Set its **player** and **outcome** in the clip panel on the right, or press **Shift+1-9** for the outcome.
+4. **Stats** shows the tables and timeline per game, using that game's team names.
+5. **Present**: add a stats slide, playlists (filtered by team, player and outcome from dropdowns), clips, telestrated frames and tactics boards, then present.
+
+Backups (••• menu): *Back up everything* includes your club name and squad; *Back up this game only* includes its details and lineups.
