@@ -1,6 +1,6 @@
 # Match Coder
 
-Light video analysis tool for Flackwell Heath FC. Open a match video from your computer, code it with hotkeys, play clips back, and draw on freeze-frames to export JPGs for the Canva presentations.
+Light video analysis tool. Open a match video from your computer, code it with hotkeys, play clips back, and draw on freeze-frames to export JPGs for presentations.
 
 **Live:** https://julianclassen02.github.io/match-coder/
 

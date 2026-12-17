@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Match Coder · Flackwell Heath FC</title>
-<link rel="icon" href="crest.png">
+<title>Match Coder · Video analysis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='5' width='6' height='16' fill='%23E3001B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
 kbd{font-family:var(--hfont);font-weight:700;font-size:11px;background:#2a2a2a;border:1px solid #3a3a3a;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#ddd}
 .h{font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 
-/* Header, styled like the deck: red bar, condensed title, crest top right */
+/* Header: red bar, condensed title */
 header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--dark);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}
 .brand .bar{width:6px;height:40px;background:var(--red)}
@@ -37,7 +37,6 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 #gameTitle{flex:1;max-width:520px;font-family:var(--hfont);font-size:18px;font-weight:600;background:transparent;border-color:transparent}
 #gameTitle:hover{border-color:var(--line)}
 header .actions{display:flex;gap:8px;margin-left:auto}
-header .crest{height:48px}
 
 main{display:flex;height:calc(100% - 64px)}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -51,7 +50,6 @@ body.drawing #draw{pointer-events:auto;cursor:crosshair}
 body.drawing.tool-select #draw{cursor:default}
 body.drawing #stage{outline:3px solid var(--yellow);outline-offset:-3px}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-#empty img{height:110px;opacity:.95}
 #empty .big{font-family:var(--hfont);font-size:28px;font-weight:700;text-transform:uppercase}
 #empty .muted{color:var(--muted);max-width:440px}
 #empty .recent{margin-top:8px;color:var(--muted);font-size:13px;max-width:460px}
@@ -95,13 +93,15 @@ body.drawing.key-open #keyBar{display:flex}
 #tl{width:100%;height:100%;display:block;cursor:pointer}
 
 /* Code bar */
-#codeBar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 10px;background:var(--panel);border-top:1px solid var(--line)}
-.code{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-family:var(--hfont);font-weight:700;font-size:15px;text-transform:uppercase}
-.code .dot{width:10px;height:10px;border-radius:50%}
-.code .n{color:var(--muted);font-weight:600;font-size:13px}
+#codeBar{display:flex;flex-wrap:nowrap;overflow:hidden;gap:5px;padding:8px 12px 10px;background:var(--panel);border-top:1px solid var(--line)}
+.code{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 7px;flex:1 1 0;min-width:0;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-family:var(--hfont);font-weight:700;font-size:15px;text-transform:uppercase;text-align:left}
+.code .top{display:flex;align-items:center;gap:6px}
+.code .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.code kbd{flex:none}
+.code .n{color:var(--muted);font-weight:600;font-size:13px;margin-left:auto}
+.code .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:1.1;font-size:13px;letter-spacing:.01em}
 .code.flash{animation:fl .45s ease-out}
 @keyframes fl{from{background:var(--red);color:#fff}to{background:var(--panel2)}}
-#codeBar .hint{color:var(--muted);font-size:12px;align-self:center;margin-left:auto}
 
 /* Sidebar */
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -132,7 +132,7 @@ body.drawing.key-open #keyBar{display:flex}
 #editor .row button{padding:4px 7px;font-size:12px}
 
 /* Modals */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
+.modal{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
 .modal.open{display:flex}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;max-width:720px;width:92%;max-height:86vh;overflow:auto}
 .card h2{margin:0 0 4px;font-family:var(--hfont);font-size:24px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
@@ -147,8 +147,13 @@ th{font-family:var(--hfont);text-transform:uppercase;color:var(--muted);font-wei
 #tagTable input[type=color]{width:38px;height:30px;padding:2px}
 .card .foot{display:flex;gap:8px;margin-top:14px;align-items:center}
 .card .foot .err{color:#ff6b6b;font-size:13px}
-.keys td:first-child{white-space:nowrap;width:180px}
-.keys h3{font-family:var(--hfont);text-transform:uppercase;margin:14px 0 4px;color:var(--red)}
+.card.keys{max-width:980px;max-height:none;overflow:hidden;padding:16px 20px}
+.keys .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.keys td{padding:3px 4px}
+.keys td:first-child{white-space:nowrap;width:1%;padding-right:14px}
+.keys .foot{margin-top:8px}
+@media (max-width:860px){.keys .cols{grid-template-columns:1fr}}
+.keys h3{font-family:var(--hfont);text-transform:uppercase;margin:10px 0 2px;color:var(--red)}
 #menu{position:absolute;top:58px;right:76px;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:none;flex-direction:column;z-index:15;min-width:200px;overflow:hidden}
 #menu.open{display:flex}
 #menu button{border:none;border-radius:0;text-align:left;padding:10px 14px;background:transparent}
@@ -161,7 +166,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
 </head>
 <body class="tool-arrow">
 <header>
-  <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Flackwell Heath FC · Video analysis</div></div></div>
+  <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
   <input id="gameTitle" placeholder="No game loaded" title="Game title (used in file names)" disabled>
   <div class="actions">
     <button class="primary" id="btnOpen">Open game</button>
@@ -169,7 +174,6 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
     <button id="btnCsv" class="nogame">Export CSV</button>
     <button id="btnMenu" title="More">•••</button>
   </div>
-  <img class="crest" src="crest.png" alt="Flackwell Heath FC">
   <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
   <input type="file" id="sessionInput" accept=".json,application/json" hidden>
 </header>
@@ -203,7 +207,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
         <span class="sep"></span>
         <button id="dUndo" title="Undo (Cmd/Ctrl+Z)">↶</button><button id="dRedo" title="Redo (Cmd/Ctrl+Shift+Z)">↷</button><button id="dClear" title="Clear all drawings">Clear</button>
         <span class="sep"></span>
-        <button id="dCopy" title="Copy image, paste into Canva (Cmd/Ctrl+C)">Copy</button>
+        <button id="dCopy" title="Copy image to the clipboard (Cmd/Ctrl+C)">Copy</button>
         <button id="dSave" class="primary" title="Save JPG (Cmd/Ctrl+S)">Save JPG</button>
         <button id="dDone" title="Back to video (Esc / D)">Done</button>
       </div>
@@ -230,7 +234,6 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
       <input id="textInput" placeholder="Type label, Enter">
       <div id="drawBadge">Draw mode · frame frozen</div>
       <div id="empty">
-        <img src="crest.png" alt="">
         <div class="big">Open a match video</div>
         <div class="muted">Click <b>Open game</b> or drop an MP4 here. The video plays from your computer and is never uploaded. Your coding is saved in this browser.</div>
         <div class="recent" id="recent"></div>
@@ -282,7 +285,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
         <div class="row"><span class="lbl">Tag</span><select id="eTag"></select></div>
         <div class="row"><span class="lbl">Start</span><button data-n="s-1">−1s</button><span class="t" id="eStart"></span><button data-n="s+1">+1s</button><button data-n="s=">Set to now</button></div>
         <div class="row"><span class="lbl">End</span><button data-n="e-1">−1s</button><span class="t" id="eEnd"></span><button data-n="e+1">+1s</button><button data-n="e=">Set to now</button></div>
-        <div class="row"><span class="lbl">Notes</span><textarea id="eNotes" placeholder="Coaching point for Mark…"></textarea></div>
+        <div class="row"><span class="lbl">Notes</span><textarea id="eNotes" placeholder="Notes…"></textarea></div>
         <div class="row" style="justify-content:flex-end"><button id="eDel">Delete clip</button></div>
       </div>
     </div>
@@ -301,6 +304,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
 
 <div class="modal" id="helpModal"><div class="card keys">
   <h2>Keyboard shortcuts</h2>
+  <div class="cols"><div>
   <h3>Video</h3>
   <table>
     <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
@@ -317,6 +321,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
     <tr><td><kbd>L</kbd></td><td>Loop the selected clip</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>Stop clip playback</td></tr>
   </table>
+  </div><div>
   <h3>Drawing</h3>
   <table>
     <tr><td><kbd>D</kbd></td><td>Freeze frame and draw / back to video</td></tr>
@@ -325,8 +330,9 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
     <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo (add <kbd>Shift</kbd> to redo)</td></tr>
     <tr><td><kbd>Delete</kbd></td><td>Delete selected drawing</td></tr>
     <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>S</kbd></td><td>Save JPG</td></tr>
-    <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>C</kbd></td><td>Copy image to paste into Canva</td></tr>
+    <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>C</kbd></td><td>Copy image to the clipboard</td></tr>
   </table>
+  </div></div>
   <div class="foot"><span style="flex:1"></span><button class="primary" data-close>Close</button></div>
 </div></div>
 
@@ -345,8 +351,8 @@ const TEXT_SIZE = {S: .026, M: .034, L: .046};
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 4];
 const RESERVED = new Set([' ', 'i', 'o', 'd', 'l', 'p', '?', ',', '.', '[', ']']);
 const DEFAULT_TAGS = [
-  {id: 't1', name: 'OVER', key: '1', color: '#E3001B', pre: 10, post: 6},
-  {id: 't2', name: 'FLOOD', key: '2', color: '#FFD60A', pre: 10, post: 6},
+  {id: 't1', name: 'Corner for', key: '1', color: '#E3001B', pre: 4, post: 10},
+  {id: 't2', name: 'Corner against', key: '2', color: '#FFD60A', pre: 4, post: 10},
   {id: 't3', name: 'Goal kick', key: '3', color: '#3FA35B', pre: 2, post: 12},
   {id: 't4', name: 'Long ball', key: '4', color: '#4A90E2', pre: 6, post: 6},
   {id: 't5', name: 'Chance for', key: '5', color: '#FFFFFF', pre: 12, post: 4},
@@ -388,6 +394,7 @@ const fileBase = () => (game?.title || 'match').normalize('NFC').replace(/[^\p{L
 
 /* ---------- state ---------- */
 let tags = store.get('mc.tags', null) || clone(DEFAULT_TAGS);
+if (tags[0]?.id === 't1' && tags[0].name === 'OVER' && tags[1]?.id === 't2' && tags[1].name === 'FLOOD') { tags[0] = clone(DEFAULT_TAGS[0]); tags[1] = clone(DEFAULT_TAGS[1]); store.set('mc.tags', tags); }
 let game = null;             // {key,title,fileName,fileSize,fps,clips,frames}
 let selectedClipId = null, filter = 'all', inPoint = null, loop = false, active = null, dirtyTL = true;
 const tagOf = c => tags.find(t => t.id === c.tagId);
@@ -533,8 +540,7 @@ $('#bOut').onclick = markOut;
 function renderCodeBar() {
   const counts = {}; (game?.clips || []).forEach(c => counts[c.tagId] = (counts[c.tagId] || 0) + 1);
   $('#codeBar').innerHTML = tags.map(t => `<button class="code" data-id="${t.id}" title="${esc(t.name)}: ${t.pre}s before, ${t.post}s after">
-    <kbd>${esc(t.key.toUpperCase())}</kbd><span class="dot" style="background:${t.color}"></span>${esc(t.name)}<span class="n">${counts[t.id] || 0}</span></button>`).join('')
-    + `<span class="hint">Press a key to code the moment · <kbd>?</kbd> all shortcuts</span>`;
+    <span class="top"><kbd>${esc(t.key.toUpperCase())}</kbd><span class="dot" style="background:${t.color}"></span><span class="n">${counts[t.id] || 0}</span></span><span class="nm">${esc(t.name)}</span></button>`).join('');
 }
 $('#codeBar').addEventListener('click', e => { const b = e.target.closest('.code'); if (b) { const t = tags.find(x => x.id === b.dataset.id); if (t) codeTag(t); } });
 
@@ -1345,7 +1351,7 @@ async function copyCurrent() {
     const c = await composeFrame(currentFrame());
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
-    toast('Copied. Paste it straight into Canva');
+    toast('Copied to clipboard. Paste it straight into your slides or docs');
   } catch (e) { toast('This browser blocked copying. Use Save JPG'); }
 }
 function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
