@@ -177,6 +177,7 @@ body.drawing #stage{outline:none}
 .item.playing .lab::after{content:" ▶";color:var(--red)}
 .item .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .item .main{flex:1;min-width:0}
+.star{color:var(--yellow);font-size:12px;margin-left:6px;font-weight:700}
 .item .lab{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .meta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .item button{padding:3px 7px;font-size:12px}
@@ -723,6 +724,8 @@ let game = null;             // {key,title,fileName,fileSize,fps,clips,frames}
 let selectedClipId = null, filter = 'all', inPoint = null, loop = false, active = null, dirtyTL = true;
 const tagOf = c => tags.find(t => t.id === c.tagId);
 const clipById = id => game?.clips.find(c => c.id === id);
+const nDrawn = (gd, c) => (gd?.frames || []).filter(f => f.t >= c.start - .01 && f.t <= c.end).length;
+const starTag = n => n ? `<span class="star" title="${n} telestrated frame${n === 1 ? '' : 's'} in this clip">★${n > 1 ? n : ''}</span>` : '';
 
 let saveTimer;
 function flushGame() {
@@ -1000,7 +1003,7 @@ function renderClips() {
     const t = tagOf(c);
     return `<div class="item ${c.id === selectedClipId ? 'sel' : ''} ${active?.clipId === c.id ? 'playing' : ''}" data-id="${c.id}">
       <span class="dot" style="background:${t ? t.color : '#999'}"></span>
-      <div class="main"><div class="lab">${esc(c.label)}</div><div class="meta">${fmt(c.start)} – ${fmt(c.end)} · ${(c.end - c.start).toFixed(0)}s${t && t.name !== c.label ? ' · ' + esc(t.name) : ''}${c.notes ? ' · ✎' : ''}</div>${descOf(c) ? `<div class="meta dsc">${esc(descOf(c))}</div>` : ''}</div>
+      <div class="main"><div class="lab">${esc(c.label)}${starTag(nDrawn(game, c))}</div><div class="meta">${fmt(c.start)} – ${fmt(c.end)} · ${(c.end - c.start).toFixed(0)}s${t && t.name !== c.label ? ' · ' + esc(t.name) : ''}${c.notes ? ' · ✎' : ''}</div>${descOf(c) ? `<div class="meta dsc">${esc(descOf(c))}</div>` : ''}</div>
       <button data-act="del" title="Delete">✕</button></div>`;
   }).join('') : `<div class="emptyList">No clips yet.<br>Press a tag key (<kbd>1</kbd>–<kbd>8</kbd>) while the game plays,<br>or <kbd>I</kbd> and <kbd>O</kbd> to mark a clip by hand.</div>`;
   $('#nClips').textContent = game.clips.length ? `(${game.clips.length})` : '';
@@ -1039,7 +1042,7 @@ function renderEditor() {
   $('#eStart').textContent = fmt(c.start, true); $('#eEnd').textContent = fmt(c.end, true);
 }
 function editClip(fn) { const c = clipById(selectedClipId); if (!c) return; fn(c); persist(); dirtyTL = true; renderClips(); }
-$('#eLabel').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.label = e.target.value; persist(); const l = $(`.item[data-id="${c.id}"] .lab`); if (l) l.textContent = c.label; } });
+$('#eLabel').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.label = e.target.value; persist(); const l = $(`.item[data-id="${c.id}"] .lab`); if (l) l.innerHTML = esc(c.label) + starTag(nDrawn(game, c)); } });
 $('#eLabel').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#eLabel').addEventListener('blur', () => renderClips());
 $('#eNotes').addEventListener('input', e => { const c = clipById(selectedClipId); if (c) { c.notes = e.target.value; persist(); } });
@@ -2832,10 +2835,10 @@ function renderPicker() {
     : [...gd.frames].sort((a, b) => a.t - b.t).map(f => ({kind: 'frame', game: PK.game, id: f.id, f}));
   const k = it => `${it.kind}|${it.game}|${it.id}`;
   $('#pickList').innerHTML = PK.items.length ? PK.items.map((it, i) => it.kind === 'clip'
-    ? `<label><input type="checkbox" data-n="${i}" ${PK.sel.has(k(it)) ? 'checked' : ''}><span class="dot" style="background:${tagOf(it.c)?.color || '#bbb'}"></span>${esc(it.c.label)}<span class="t">${fmt(it.c.start)}–${fmt(it.c.end)}</span></label>`
+    ? `<label><input type="checkbox" data-n="${i}" ${PK.sel.has(k(it)) ? 'checked' : ''}><span class="dot" style="background:${tagOf(it.c)?.color || '#bbb'}"></span>${esc(it.c.label)}${starTag(nDrawn(gd, it.c))}<span class="t">${fmt(it.c.start)}–${fmt(it.c.end)}</span></label>`
     : `<label><input type="checkbox" data-n="${i}" ${PK.sel.has(k(it)) ? 'checked' : ''}><span class="dot" style="background:var(--yellow)"></span>${fmt(it.f.t, true)} · ${it.f.shapes.length} effect${it.f.shapes.length === 1 ? '' : 's'}${it.f.draft ? '<span class="draftb">Draft</span>' : ''}<span class="t">${esc(gd.clips.find(c => it.f.t >= c.start && it.f.t <= c.end)?.label || '')}</span></label>`).join('')
     : `<div class="emptyList">No ${PK.tab} in this game.</div>`;
-  $('#pickInfo').textContent = `${PK.sel.size} selected`;
+  $('#pickInfo').innerHTML = `${PK.sel.size} selected${PK.tab === 'clips' && PK.items.some(i => nDrawn(gd, i.c)) ? ' · <span class="star" style="margin:0">★</span> clip has telestrated frames, shown inside it automatically' : ''}`;
 }
 $('#pickGames').addEventListener('click', e => { const g = e.target.closest('.g'); if (g) { PK.game = gamesIndex()[+g.dataset.gi].key; renderPicker(); } });
 $$('#pickModal [data-pk]').forEach(b => b.onclick = () => { PK.tab = b.dataset.pk; renderPicker(); });
