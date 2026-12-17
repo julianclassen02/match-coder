@@ -279,6 +279,21 @@ body.present.drawing #presentView{display:none}
 #showCount{position:absolute;right:14px;bottom:10px;color:rgba(255,255,255,.35);font-family:var(--hfont);font-weight:600;font-size:14px;pointer-events:none}
 #showNotes{position:absolute;left:0;right:0;bottom:0;background:rgba(17,17,17,.92);color:#fff;padding:14px 22px;font-size:18px;display:none;white-space:pre-wrap;border-top:3px solid var(--red)}
 #show.notes #showNotes{display:block}
+#lvCv{position:absolute;display:none;touch-action:none;cursor:crosshair}
+#show.live #lvCv{display:block}
+#lvBar{position:absolute;top:50%;right:12px;transform:translateY(-50%);display:none;flex-direction:column;gap:3px;padding:6px;background:rgba(18,18,18,.9);border:1px solid #3a3a3a;border-radius:12px;max-height:calc(100vh - 16px);overflow-y:auto;cursor:default;z-index:3}
+#lvBar.left{right:auto;left:12px}
+#show.live #lvBar{display:flex}
+#lvBar button{width:38px;height:36px;border-radius:8px;background:transparent;color:#ddd;border:1px solid transparent;font:700 11px var(--hfont);letter-spacing:.03em;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#lvBar button svg{width:22px;height:22px}
+#lvBar button:hover{background:#2c2c2c}
+#lvBar button.on{background:var(--red);color:#fff}
+#lvBar button.off{opacity:.45}
+#lvBar .sep{height:1px;background:#3a3a3a;margin:3px 2px}
+#lvBar .sw{width:18px;height:18px;border-radius:50%;border:2px solid #fff}
+#lvMsg{position:absolute;left:14px;bottom:10px;color:rgba(255,255,255,.75);font:600 14px var(--hfont);letter-spacing:.03em;pointer-events:none;display:none;background:rgba(0,0,0,.55);padding:4px 9px;border-radius:6px;z-index:3}
+#show.live #lvMsg{display:block}
+#lvText{position:absolute;display:none;z-index:4;background:rgba(0,0,0,.75);color:#fff;border:2px solid #FFD60A;border-radius:4px;padding:3px 8px;font:700 22px var(--hfont);min-width:140px;outline:none}
 /* Picker and link modals */
 .card.pick{max-width:900px}
 .pickrow{display:flex;gap:12px;height:54vh}
@@ -660,7 +675,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
   <div id="linkList"></div>
   <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="linkGo">Start presenting</button></div>
 </div></div>
-<div id="show"><video id="showVideo" playsinline></video><canvas id="showCv"></canvas><div id="showNotes"></div><div id="showCount"></div></div>
+<div id="show"><video id="showVideo" playsinline></video><canvas id="showCv"></canvas><canvas id="lvCv"></canvas><div id="lvBar"></div><div id="lvMsg"></div><input id="lvText" autocomplete="off" spellcheck="false"><div id="showNotes"></div><div id="showCount"></div></div>
 
 <div id="bkBanner"><span id="bkText"></span><button id="bkGo"></button><button id="bkLater" class="ghost">Later</button></div>
 <div id="toast"></div>
@@ -3116,7 +3131,7 @@ function expandDeck(d) {
   });
   return out;
 }
-function enterShowFullscreen() { try { const r = $('#show').requestFullscreen?.(); r?.catch?.(() => {}); } catch (e) {} }
+function enterShowFullscreen() { try { const r = $('#show').requestFullscreen?.(); r?.then?.(() => { try { navigator.keyboard?.lock?.(['Escape']).catch(() => {}); } catch (e) {} }); r?.catch?.(() => {}); } catch (e) {} }
 async function startShow(from = 0) {
   const d = ensureDeck(); if (!d.slides.length) { toast('Add a slide first'); return; }
   if (!expandDeck(d).length) { toast('Nothing to show yet: fill the empty slots first'); return; }
@@ -3141,8 +3156,8 @@ function beginShow(from) {
   sizeShow(); goSlide(from).catch(e => { console.error(e); toast('Could not load that slide'); SH.dirty = true; }); requestAnimationFrame(showTick);
 }
 function endShow() {
-  if (!SH.on) return; SH.on = false; SH.tok++; showVideo.pause();
-  $('#show').style.display = 'none'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!SH.on) return; if (LV.on) lvExit(true); SH.on = false; SH.tok++; showVideo.pause();
+  try { navigator.keyboard?.unlock?.(); } catch (e) {} $('#show').style.display = 'none'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   renderPresent();
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && SH.on && SH.wasFull && performance.now() - (SH.t0 || 0) > 700) endShow(); SH.wasFull = !!document.fullscreenElement; if (SH.on) sizeShow(); });
@@ -3152,9 +3167,10 @@ function sizeShow() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   SH.rect = fitRect(16, 9, W, H);
   Object.assign(showVideo.style, {left: SH.rect.x + 'px', top: SH.rect.y + 'px', width: SH.rect.w + 'px', height: SH.rect.h + 'px'});
-  SH.dirty = true;
+  SH.dirty = true; if (LV.on) { lvLayout(); lvDraw(); }
 }
 async function goSlide(i, fromEnd) {
+  if (LV.on) lvExit(true);
   i = clamp(i, 0, SH.slides.length - 1);
   const s = SH.slides[i], tok = ++SH.tok;
   SH.lastRem = null; SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.pv = 0; SH.live = false; SH.need = false; SH.clip = null;
@@ -3254,6 +3270,8 @@ function togglePlayShow() {
 }
 function showKey(e) {
   const k = e.key;
+  if (LV.on) { lvKey(e); return; }
+  if (k === 'd' || k === 'D') { if (!e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); lvEnter(); } return; }
   if (k === 'Escape') { e.preventDefault(); endShow(); }
   else if (k === 'ArrowRight' || k === 'PageDown' || k === 'Enter' || k === 'ArrowDown') { e.preventDefault(); showNext(); }
   else if (k === ' ') { e.preventDefault(); togglePlayShow(); }
@@ -3264,8 +3282,177 @@ function showKey(e) {
   else if (k === 'Home') goSlide(0);
   else if (k === 'End') goSlide(SH.slides.length - 1);
 }
-$('#show').addEventListener('click', e => { if (e.button === 0) showNext(); });
-$('#show').addEventListener('contextmenu', e => { e.preventDefault(); showPrev(); });
+$('#show').addEventListener('click', e => { if (LV.on) return; if (e.button === 0) showNext(); });
+$('#show').addEventListener('contextmenu', e => { e.preventDefault(); if (LV.on) { lvUndo(); return; } showPrev(); });
+
+
+/* ---------- live draw (telestrate during a show) ---------- */
+// default "Cam 1": a wide camera on the halfway line, about 14 m back and 8 m up. Fitted to a real match frame
+const HCAM1 = [0.5658435402443532, -0.29987845774201577, -0.09413571725657102, 0, -0.0880713789756193, 0.31591401531571145, 0, -0.5997569154840323, 1];
+const LV = {on: false, ctx: 'clip', tool: 'pass', shapes: [], undo: [], drag: null, color: '#FFD60A', keyOn: true, pick: false, adj: false, base: HCAM1, A: {s: 1, tx: 0, ty: 0}, Hm: HCAM1, Hi: inv3(HCAM1), maskCv: null, img: null, samples: [], rect: null, wasPlaying: false, src: 'Cam 1', side: 'right', msgT: 0};
+const LV_TOOLS = ['pass', 'run', 'dribble', 'line', 'pen', 'ring', 'zone', 'text'];
+const LV_COLORS = ['#FFD60A', '#FF3B30', '#FFFFFF', '#30D5FF'];
+const LV_HINT = {pass: 'Drag from the passer to the target', run: 'Drag along the run', dribble: 'Drag along the carry', line: 'Drag a line', pen: 'Draw freehand', ring: 'Drag out from the player\'s feet', zone: 'Drag corner to corner', text: 'Click where the label goes'};
+const LV_KEYS = {a: 'pass', r: 'run', w: 'dribble', n: 'line', f: 'pen', c: 'ring', z: 'zone', t: 'text'};
+const lvCv = $('#lvCv');
+function lvMsg(t, ms = 2600) { const m = $('#lvMsg'); m.textContent = t; clearTimeout(LV.msgT); if (ms) LV.msgT = setTimeout(() => { if (LV.on) m.textContent = lvIdle(); }, ms); }
+const lvIdle = () => `LIVE DRAW · ${LV_HINT[LV.tool] || ''} · Esc to finish`;
+function lvHm() { // base calibration plus the user's shift/scale of the grid
+  const b = LV.base, A = LV.A, s = A.s, tx = A.tx, ty = A.ty;
+  if (LV.ctx === 'board') return b;
+  const r0 = [b[0], b[1], b[2]], r1 = [b[3], b[4], b[5]], r2 = [b[6], b[7], b[8]];
+  return [...r0.map((v, i) => s * v + tx * r2[i]), ...r1.map((v, i) => s * v + ty * r2[i]), ...r2];
+}
+function lvRefreshHm() { LV.Hm = lvHm(); LV.Hi = inv3(LV.Hm) || LV.Hi; }
+function lvLayout() {
+  const R = SH.rect, dpr = devicePixelRatio || 1; let r;
+  if (LV.ctx === 'clip') { const vr = fitRect(showVideo.videoWidth || 16, showVideo.videoHeight || 9, R.w, R.h); r = {x: R.x + vr.x, y: R.y + vr.y, w: vr.w, h: vr.h}; }
+  else { const br = fitRect(113, 76, R.w, R.h, R.h * .02); r = {x: R.x + br.x, y: R.y + br.y, w: br.w, h: br.h}; }
+  LV.rect = r;
+  Object.assign(lvCv.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+  lvCv.width = Math.max(2, Math.round(r.w * dpr)); lvCv.height = Math.max(2, Math.round(r.h * dpr));
+}
+function lvDraw() {
+  if (!LV.on || !LV.rect) return;
+  const r = LV.rect, dpr = devicePixelRatio || 1, ctx = lvCv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lvCv.width, lvCv.height);
+  if (LV.adj && LV.ctx === 'clip') { // show the pitch grid while lining it up
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    for (const l of PITCH_LINES) { ctx.beginPath(); let pen = false; for (const [X, Y] of l) { const q = proj(LV.Hm, X, Y); if (!(q.w > 0.02)) { pen = false; continue; } const x = q.u * r.w, y = q.v * r.h; if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y); } ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+  paint.layer = null;
+  PAINT_SRC = null; paint(ctx, r.w, r.h, LV.shapes, LV.Hm, LV.ctx === 'clip' && LV.keyOn ? LV.maskCv : null, dpr);
+}
+function lvBuildKey(pickAt) {
+  if (LV.ctx !== 'clip') return;
+  if (!LV.img) {
+    const vw = showVideo.videoWidth, vh = showVideo.videoHeight; if (!vw) return;
+    const aw = Math.min(vw, 960), ah = Math.round(aw * vh / vw), a = document.createElement('canvas'); a.width = aw; a.height = ah;
+    const x = a.getContext('2d', {willReadFrequently: true}); x.drawImage(showVideo, 0, 0, aw, ah); LV.img = x.getImageData(0, 0, aw, ah);
+  }
+  if (pickAt) LV.samples = [sampleAt(LV.img, pickAt.x, pickAt.y)];
+  else if (!LV.samples.length) LV.samples = autoSamples(LV.img);
+  if (!LV.samples.length) { LV.maskCv = null; lvMsg('No grass found. Press E, then click the grass'); return; }
+  LV.maskCv = putCv(LV.maskCv || document.createElement('canvas'), buildMask(LV.img, {...defaultKey(), on: true, samples: LV.samples}, 'mask'));
+}
+function lvBar() {
+  const b = $('#lvBar'), board = LV.ctx === 'board';
+  const tb = id => `<button data-t="${id}" class="${LV.tool === id ? 'on' : ''}" title="${FX_BY[id].name} (${FX_BY[id].key.toUpperCase()})">${svgIcon(id)}</button>`;
+  b.className = LV.side === 'left' ? 'left' : '';
+  b.innerHTML = LV_TOOLS.map(tb).join('') + '<div class="sep"></div>' +
+    `<button data-a="color" title="Colour (Q)"><span class="sw" style="background:${LV.color}"></span></button>` +
+    (board ? '' : `<button data-a="key" class="${LV.keyOn ? 'on' : 'off'}" title="Marks go under the players (K)">KEY</button><button data-a="pick" class="${LV.pick ? 'on' : ''}" title="Click grass to re-sample the key (E)">PICK</button><button data-a="adj" class="${LV.adj ? 'on' : ''}" title="Line up the pitch grid: drag to shift, scroll to scale (M)">GRID</button>`) +
+    '<div class="sep"></div><button data-a="undo" title="Undo (U or right-click)">↶</button><button data-a="clear" title="Clear all marks (Delete)">CLR</button><button data-a="side" title="Move this bar to the other side">⇆</button><button data-a="done" title="Finish live draw (Esc)">✕</button>';
+  b.onclick = e => {
+    const el = e.target.closest('button'); if (!el) return; e.stopPropagation();
+    if (el.dataset.t) lvTool(el.dataset.t);
+    else { const a = el.dataset.a;
+      if (a === 'color') lvColor(); else if (a === 'key') lvToggleKey(); else if (a === 'pick') lvPick(); else if (a === 'adj') lvAdj();
+      else if (a === 'undo') lvUndo(); else if (a === 'clear') lvClear(); else if (a === 'done') lvExit();
+      else if (a === 'side') { LV.side = LV.side === 'left' ? 'right' : 'left'; lvBar(); } }
+  };
+  b.onpointerdown = e => e.stopPropagation();
+}
+function lvTool(id) { lvCommitText(); LV.tool = id; LV.pick = false; LV.adj = false; lvBar(); lvMsg(lvIdle(), 0); lvDraw(); }
+function lvColor() { LV.color = LV_COLORS[(LV_COLORS.indexOf(LV.color) + 1) % LV_COLORS.length]; lvBar(); }
+function lvToggleKey() { LV.keyOn = !LV.keyOn; if (LV.keyOn && !LV.maskCv) lvBuildKey(); lvBar(); lvDraw(); lvMsg(LV.keyOn ? 'Marks go under the players' : 'Marks sit on top of everything'); }
+function lvPick() { LV.pick = !LV.pick; LV.adj = false; lvBar(); lvMsg(LV.pick ? 'Click a patch of grass' : lvIdle(), LV.pick ? 0 : 1); }
+function lvAdj() { LV.adj = !LV.adj; LV.pick = false; lvBar(); lvDraw(); lvMsg(LV.adj ? 'Drag to shift the pitch, scroll to scale. Press M when it lines up' : lvIdle(), LV.adj ? 0 : 1); }
+function lvUndo() { lvCommitText(); if (LV.shapes.length) { LV.shapes.pop(); lvDraw(); } }
+function lvClear() { lvCommitText(); LV.shapes = []; lvDraw(); }
+async function lvEnter() {
+  const s = SH.slides[SH.i]; if (!s || SH.black) return;
+  if (s.type !== 'clip' && s.type !== 'board') { lvMsg2('Live draw works on clips and boards'); return; }
+  if (SH.anim) { SH.phase = SH.anim.to; SH.anim = null; SH.dirty = true; updateCount(); }
+  LV.shapes = []; LV.pick = false; LV.adj = false; LV.A = {s: 1, tx: 0, ty: 0}; LV.maskCv = null; LV.img = null; LV.samples = []; LV.drag = null;
+  if (s.type === 'clip') {
+    if (!SH.live || !SH.clip || !showVideo.videoWidth) { lvMsg2('Wait for the clip to load first'); return; }
+    LV.ctx = 'clip'; LV.wasPlaying = !showVideo.paused && !SH.frozen; showVideo.pause();
+    const c = SH.clip.c, t = showVideo.currentTime, gd = gameData(s.ref.game);
+    const f = (gd?.frames || []).filter(f => f.t >= c.start - .01 && f.t <= c.end && (f.cal?.pts?.length || 0) >= 4).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+    const cc = f && calcCal(f.cal.pts);
+    if (cc?.ok && cc.rms < 15) { LV.base = cc.Hm; LV.src = 'your calibrated frame'; if (f.key?.samples?.length) LV.samples = normKey(f.key).samples; }
+    else { LV.base = HCAM1; LV.src = 'Cam 1'; }
+  } else { LV.ctx = 'board'; LV.base = BHm; LV.src = 'board' }
+  LV.on = true; lvRefreshHm(); $('#show').classList.add('live');
+  lvLayout(); if (LV.ctx === 'clip') lvBuildKey();
+  lvBar(); lvDraw();
+  lvMsg(LV.ctx === 'clip' ? `Pitch: ${LV.src}. Press M if the grid is off. ${lvIdle()}` : lvIdle(), 4200);
+}
+function lvMsg2(t) { // message while not in live draw (the normal toast sits behind the show)
+  const m = $('#lvMsg'); m.textContent = t; m.style.display = 'block'; clearTimeout(LV.msgT); LV.msgT = setTimeout(() => { m.style.display = ''; }, 2200);
+}
+function lvExit(silent) {
+  if (!LV.on) return;
+  lvCommitText(); LV.on = false; LV.shapes = []; LV.drag = null; $('#show').classList.remove('live'); clearTimeout(LV.msgT); $('#lvMsg').style.display = '';
+  const ctx = lvCv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lvCv.width, lvCv.height);
+  if (!silent && LV.ctx === 'clip' && LV.wasPlaying && SH.on) showVideo.play().catch(() => {});
+  SH.dirty = true;
+}
+function lvPt(e) { const r = lvCv.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height}; }
+function lvGround(p) { // screen point -> pitch metres, or null when it is above the horizon
+  const m = unproj(LV.Hi, p.x, p.y);
+  if (!isFinite(m.x) || !isFinite(m.y) || Math.abs(m.x) > 400 || Math.abs(m.y) > 400) return null;
+  const q = proj(LV.Hm, m.x, m.y); return q.w > 0 ? m : null;
+}
+function lvMk(type, pts, g) { return {id: uid(), type, pts, g, color: LV.color, w: 'M', op: 1, keyed: LV.ctx === 'clip' && type !== 'text'}; }
+let lvTextAt = null;
+function lvShowText(p) {
+  const i = $('#lvText'); lvTextAt = p; i.value = ''; const r = LV.rect;
+  Object.assign(i.style, {display: 'block', left: Math.min(r.x + p.x * r.w, innerWidth - 180) + 'px', top: (r.y + p.y * r.h - 18) + 'px'}); i.focus();
+}
+function lvCommitText() {
+  const i = $('#lvText'); if (!lvTextAt) { i.style.display = 'none'; return; }
+  const v = i.value.trim(), p = lvTextAt; lvTextAt = null; i.style.display = 'none'; i.blur();
+  if (v && LV.on) { const s = lvMk('text', [p], false); s.text = v; LV.shapes.push(s); lvDraw(); }
+}
+$('#lvText').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); lvCommitText(); } if (e.key === 'Escape') { e.preventDefault(); lvTextAt = null; $('#lvText').style.display = 'none'; $('#lvText').blur(); } });
+$('#lvText').addEventListener('pointerdown', e => e.stopPropagation());
+$('#lvText').addEventListener('click', e => e.stopPropagation());
+lvCv.addEventListener('pointerdown', e => {
+  if (!LV.on || e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+  if (lvTextAt) { lvCommitText(); return; }
+  const p = lvPt(e);
+  if (LV.pick) { lvBuildKey(p); LV.pick = false; LV.keyOn = true; lvBar(); lvDraw(); lvMsg(LV.maskCv ? 'Grass re-sampled' : 'No grass there'); return; }
+  if (LV.adj) { LV.drag = {mode: 'adj', last: p}; lvCv.setPointerCapture(e.pointerId); return; }
+  if (LV.tool === 'text') { lvShowText(p); return; }
+  const g = LV.ctx === 'board' ? true : true, m = lvGround(p);
+  if (!m) { lvMsg('That is above the pitch'); return; }
+  if (LV.tool === 'pen') { const s = lvMk('pen', [m], g); LV.shapes.push(s); LV.drag = {mode: 'free', s, last: [p.x * LV.rect.w, p.y * LV.rect.h]}; }
+  else { const s = lvMk(LV.tool, [m, {...m}], g); LV.shapes.push(s); LV.drag = {mode: 'create', s}; }
+  lvCv.setPointerCapture(e.pointerId); lvDraw();
+});
+lvCv.addEventListener('pointermove', e => {
+  if (!LV.on || !LV.drag) return; const p = lvPt(e), d = LV.drag;
+  if (d.mode === 'adj') { LV.A.tx += p.x - d.last.x; LV.A.ty += p.y - d.last.y; d.last = p; lvRefreshHm(); lvDraw(); return; }
+  const m = lvGround(p); if (!m) return;
+  if (d.mode === 'free') { const P = [p.x * LV.rect.w, p.y * LV.rect.h]; if (Math.hypot(P[0] - d.last[0], P[1] - d.last[1]) > 3) { d.s.pts.push(m); d.last = P; } }
+  else d.s.pts[1] = m;
+  lvDraw();
+});
+lvCv.addEventListener('pointerup', () => {
+  const d = LV.drag; LV.drag = null; if (!d || d.mode === 'adj') return;
+  const r = LV.rect, px = m => { const q = proj(LV.Hm, m.x, m.y); return [q.u * r.w, q.v * r.h]; };
+  const a = px(d.s.pts[0]), b = px(d.s.pts[d.s.pts.length - 1]);
+  if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 6) { LV.shapes = LV.shapes.filter(s => s !== d.s); lvDraw(); }
+});
+lvCv.addEventListener('wheel', e => {
+  if (!LV.on || !LV.adj) return; e.preventDefault();
+  const p = lvPt(e), k = Math.exp(-e.deltaY * .0015), A = LV.A; A.tx = k * A.tx + p.x * (1 - k); A.ty = k * A.ty + p.y * (1 - k); A.s *= k;
+  lvRefreshHm(); lvDraw();
+}, {passive: false});
+lvCv.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (LV.on) lvUndo(); });
+function lvKey(e) {
+  const k = e.key, lk = k.toLowerCase();
+  if (k === 'Escape' || lk === 'd') { e.preventDefault(); lvExit(); return; }
+  if (lk === 'u' || k === 'Backspace' || ((e.ctrlKey || e.metaKey) && lk === 'z')) { e.preventDefault(); lvUndo(); return; }
+  if (k === 'Delete') { e.preventDefault(); lvClear(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (LV_KEYS[lk]) { lvTool(LV_KEYS[lk]); return; }
+  if (lk === 'q') lvColor(); else if (lk === 'k' && LV.ctx === 'clip') lvToggleKey(); else if (lk === 'e' && LV.ctx === 'clip') lvPick(); else if (lk === 'm' && LV.ctx === 'clip') lvAdj();
+  else if (LV.adj && k.startsWith('Arrow')) { e.preventDefault(); const st = .004; if (k === 'ArrowLeft') LV.A.tx -= st; if (k === 'ArrowRight') LV.A.tx += st; if (k === 'ArrowUp') LV.A.ty -= st; if (k === 'ArrowDown') LV.A.ty += st; lvRefreshHm(); lvDraw(); }
+}
 
 /* ---------- menu, session backup ---------- */
 $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
