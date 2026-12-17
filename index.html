@@ -394,6 +394,8 @@ body.present.drawing #presentView{display:none}
         <div class="prow"><span class="seg" id="bSpread" style="flex:1"><button data-sp="half" style="flex:1;width:auto">Own half</button><button data-sp="full" style="flex:1;width:auto">Whole pitch</button></span></div>
         <div class="pnote">Picking a formation moves that team in this phase. Drag players to fine-tune, select one to change its label. Add players with the Us, Them and Ball tools.</div>
         <div class="psec">Phases</div>
+        <label class="prow" style="gap:8px;cursor:pointer"><input type="checkbox" id="bPreview"> Preview moves with arrows first</label>
+        <div class="pnote">On: the first click shows where each player will move, the next click animates it. Off: one click animates straight away.</div>
         <div class="pnote">Each phase is one step of the move. Add a phase, then drag the players to where they go next. When presenting, each click animates the players into the next phase. Arrows and areas belong to the phase they're drawn in.</div>
         <div class="prow"><button id="bPhAdd">+ Add phase</button><button id="bPhDel">Delete phase</button></div>
       </div>
@@ -2056,7 +2058,7 @@ function applyFormation(shapes, team, name, color) {
   return shapes;
 }
 function newBoard() {
-  const b = {ours: '#E3001B', theirs: '#2B3A55', phases: [{shapes: []}]};
+  const b = {ours: '#E3001B', theirs: '#2B3A55', preview: true, phases: [{shapes: []}]};
   applyFormation(b.phases[0].shapes, 'us', '4-3-3', b.ours); applyFormation(b.phases[0].shapes, 'them', '4-3-3', b.theirs);
   return b;
 }
@@ -2090,11 +2092,22 @@ function boardShapesAt(b, k, t) {
   }
   return out;
 }
+function boardPreviewShapes(b, k, pv) {
+  const out = boardShapesAt(b, k, 0), B = b.phases[k + 1]?.shapes.map(normShape) || [];
+  const now = new Map(out.filter(s => s.type === 'player').map(s => [s.id, s]));
+  for (const n of B) {
+    if (n.type !== 'player') continue; const a = now.get(n.id); if (!a) continue;
+    const dx = n.pts[0].x - a.pts[0].x, dy = n.pts[0].y - a.pts[0].y, d = Math.hypot(dx, dy); if (d < 1.5) continue;
+    const e = Math.max(0, d - 1.8) / d;
+    out.push({id: 'pv' + n.id, type: 'run', pts: [{...a.pts[0]}, {x: a.pts[0].x + dx * e, y: a.pts[0].y + dy * e}], g: true, color: '#FFD60A', w: 'M', op: pv, keyed: false});
+  }
+  return out;
+}
 const BC = document.createElement('canvas');
-function boardCanvas(b, k, t, w, h) {
+function boardCanvas(b, k, t, w, h, pv) {
   BC.width = Math.max(2, w); BC.height = Math.max(2, h);
   const x = BC.getContext('2d'); drawPitchBg(x, BC.width, BC.height);
-  PAINT_SRC = null; paint(x, BC.width, BC.height, boardShapesAt(b, k, t), BHm, null, 1); x.setTransform(1, 0, 0, 1, 0, 0);
+  PAINT_SRC = null; paint(x, BC.width, BC.height, pv ? boardPreviewShapes(b, k, pv) : boardShapesAt(b, k, t), BHm, null, 1); x.setTransform(1, 0, 0, 1, 0, 0);
   return BC;
 }
 
@@ -2150,7 +2163,8 @@ function renderPhaseBar() {
 $('#phaseBar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.ph === 'add' ? addPhase() : gotoPhase(+b.dataset.ph); });
 const fmOpts = none => '<option value="">Formation…</option>' + Object.keys(FORMATIONS).map(f => `<option value="${f}">${f}</option>`).join('') + (none ? '<option value="none">None (remove)</option>' : '');
 $('#bfUs').innerHTML = fmOpts(false); $('#bfThem').innerHTML = fmOpts(true);
-function renderBoardTab() { const b = BOARD.slide.board; document.querySelectorAll('#bSpread button').forEach(x => x.classList.toggle('on', x.dataset.sp === (b.spread || 'half'))); $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
+function renderBoardTab() { const b = BOARD.slide.board; document.querySelectorAll('#bSpread button').forEach(x => x.classList.toggle('on', x.dataset.sp === (b.spread || 'half'))); $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bPreview').checked = !!b.preview; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
+$('#bPreview').addEventListener('change', e => { if (!BOARD) return; BOARD.slide.board.preview = e.target.checked; e.target.blur(); saveDecks(); });
 $('#bSpread').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn || !BOARD) return;
   const b = BOARD.slide.board, to = btn.dataset.sp, from = b.spread || 'half'; if (to === from) return;
@@ -2235,7 +2249,7 @@ function drawSlideSync(ctx, W, H, s, A = {}, st = {}) {
     if (A.comp) { const r = fitRect(A.comp.width, A.comp.height, W, H); ctx.drawImage(A.comp, r.x, r.y, r.w, r.h); }
     else centreMsg(ctx, W, H, A.err || 'Frame', A.sub);
   } else if (t === 'board') {
-    const r = fitRect(113, 76, W, H, H * .02), bc = boardCanvas(s.board, st.phase || 0, st.t || 0, Math.round(r.w), Math.round(r.h));
+    const r = fitRect(113, 76, W, H, H * .02), bc = boardCanvas(s.board, st.phase || 0, st.t || 0, Math.round(r.w), Math.round(r.h), st.pv || 0);
     ctx.drawImage(bc, r.x, r.y);
     if ((s.board.phases.length > 1) && st.chip) { const fs = H * .04; ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`; ctx.fillStyle = 'rgba(17,17,17,.8)'; ctx.fillRect(W - fs * 5.4, H - fs * 1.9, fs * 5, fs * 1.4); ctx.fillStyle = '#FFD60A'; ctx.textBaseline = 'middle'; ctx.fillText(`${s.board.phases.length} PHASES`, W - fs * 4.9, H - fs * 1.18); }
   } else if (t === 'clip' && !st.live) {
@@ -2487,9 +2501,9 @@ function sizeShow() {
 async function goSlide(i, fromEnd) {
   const d = curDeck(); i = clamp(i, 0, d.slides.length - 1);
   const s = d.slides[i], tok = ++SH.tok;
-  SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.live = false; SH.need = false; SH.clip = null;
+  SH.i = i; SH.frozen = null; SH.ov = null; SH.anim = null; SH.pv = 0; SH.live = false; SH.need = false; SH.clip = null;
   showVideo.pause(); showVideo.style.visibility = 'hidden';
-  SH.phase = s.type === 'board' && fromEnd ? s.board.phases.length - 1 : 0;
+  SH.pv = 0; SH.phase = s.type === 'board' && fromEnd ? s.board.phases.length - 1 : 0;
   SH.A = await assetsFor(s); if (tok !== SH.tok) return;
   SH.dirty = true; updateCount();
   if (s.type === 'clip' && SH.A.c) await setupClip(s, tok, false);
@@ -2532,6 +2546,7 @@ function showTick() {
     else if (t >= c.end - .02) { if (s.loop) { showVideo.currentTime = c.start; SH.fi = 0; } else showVideo.pause(); }
   }
   if (SH.anim) { const a = SH.anim, p = Math.min(1, (performance.now() - a.t0) / a.dur); SH.animT = p; if (p >= 1) { SH.phase = a.to; SH.anim = null; updateCount(); } SH.dirty = true; }
+  if (SH.pv && SH.pvAt != null) SH.dirty = true;
   if (SH.ov && performance.now() - SH.ovAt < 450) SH.dirty = true;
   if (SH.dirty) { SH.dirty = false; drawShow(); }
 }
@@ -2546,7 +2561,8 @@ function drawShow() {
     if (SH.ov) { const vr = fitRect(showVideo.videoWidth, showVideo.videoHeight, W, H); sx.globalAlpha = Math.min(1, (performance.now() - SH.ovAt) / 400); sx.drawImage(SH.ov, vr.x, vr.y, vr.w, vr.h); sx.globalAlpha = 1; }
     if (s.title) captionBox(sx, W, H, s.title);
   } else {
-    drawSlideSync(sx, W, H, s, SH.A, {phase: SH.anim ? SH.anim.from : SH.phase, t: SH.anim ? SH.animT : 0});
+    const an = SH.anim, back = an && an.to < an.from;
+    drawSlideSync(sx, W, H, s, SH.A, {phase: an ? Math.min(an.from, an.to) : SH.phase, t: an ? (back ? 1 - SH.animT : SH.animT) : 0, pv: SH.pv ? Math.max(.03, Math.min(1, (performance.now() - SH.pvAt) / 350)) : 0});
     if (SH.need) { sx.fillStyle = 'rgba(0,0,0,.6)'; sx.fillRect(0, 0, W, H); centreMsg(sx, W, H, 'Video not linked', 'Click or press L to find the video file'); }
   }
   ctx.drawImage(SC, Math.round(R.x * dpr), Math.round(R.y * dpr));
@@ -2562,12 +2578,15 @@ function showNext() {
   if (SH.need) { linkShowVideo(); return; }
   if (SH.anim) { SH.phase = SH.anim.to; SH.anim = null; SH.dirty = true; updateCount(); return; }
   if (s.type === 'clip' && SH.frozen) { SH.frozen = null; SH.ov = null; SH.dirty = true; showVideo.play().catch(() => {}); return; }
-  if (s.type === 'board' && SH.phase < s.board.phases.length - 1) { SH.anim = {from: SH.phase, to: SH.phase + 1, t0: performance.now(), dur: 1100}; SH.animT = 0; return; }
+  if (s.type === 'board' && SH.phase < s.board.phases.length - 1) {
+    if (s.board.preview && !SH.pv) { SH.pv = 1; SH.pvAt = performance.now(); SH.dirty = true; return; }
+    SH.pv = 0; SH.anim = {from: SH.phase, to: SH.phase + 1, t0: performance.now(), dur: 1100}; SH.animT = 0; return; }
   if (SH.i < d.slides.length - 1) goSlide(SH.i + 1);
 }
 function showPrev() {
   const s = curDeck().slides[SH.i];
-  if (s.type === 'board' && SH.phase > 0 && !SH.anim) { SH.phase--; SH.dirty = true; updateCount(); return; }
+  if (s.type === 'board' && SH.pv) { SH.pv = 0; SH.dirty = true; return; }
+  if (s.type === 'board' && SH.phase > 0) { SH.anim = {from: SH.phase, to: SH.phase - 1, t0: performance.now(), dur: 900}; SH.animT = 0; return; }
   if (SH.i > 0) goSlide(SH.i - 1, true);
 }
 async function linkShowVideo() { const s = curDeck().slides[SH.i]; if (s?.type === 'clip' && SH.A.c) await setupClip(s, SH.tok, true); }
