@@ -1261,9 +1261,9 @@ const FX = [
   {id: 'us', name: 'Our player', short: 'Us', key: '1', mode: 'click', stay: true, only: 'board', hint: 'Click to add our players. Esc when done.'},
   {id: 'them', name: 'Opponent', short: 'Them', key: '2', mode: 'click', stay: true, only: 'board', hint: 'Click to add opponents. Esc when done.'},
   {id: 'ball', name: 'Ball', key: '3', mode: 'click', only: 'board', hint: 'Click to place the ball.'},
-  {id: 'pass', name: 'Pass', key: 'a', mode: 'drag', ground: true, hint: 'Drag from the passer to the target.'},
-  {id: 'run', name: 'Run', key: 'r', mode: 'drag', ground: true, hint: 'Drag along the run.'},
-  {id: 'dribble', name: 'Dribble', key: 'w', mode: 'drag', ground: true, hint: 'Drag along the carry.'},
+  {id: 'pass', not: 'board', name: 'Pass', key: 'a', mode: 'drag', ground: true, hint: 'Drag from the passer to the target.'},
+  {id: 'run', not: 'board', name: 'Run', key: 'r', mode: 'drag', ground: true, hint: 'Drag along the run.'},
+  {id: 'dribble', not: 'board', name: 'Dribble', key: 'w', mode: 'drag', ground: true, hint: 'Drag along the carry.'},
   {id: 'curve', name: 'Curve', key: 'u', mode: 'drag', ground: true, hint: 'Drag start to end, then pull the middle handle to bend it.'},
   {id: 'line', name: 'Line', key: 'n', mode: 'drag', ground: true, hint: 'Drag to draw a line.'},
   {id: 'pen', name: 'Pen', key: 'f', mode: 'free', ground: true, hint: 'Draw freehand.'},
@@ -1891,7 +1891,7 @@ function updateKeyUI() {
 
 /* ---------- panels ---------- */
 function renderFxGrid() {
-  $('#fxGrid').innerHTML = FX.filter(f => !f.only || f.only === D.ctx).map(f => `<button class="fx" data-fx="${f.id}" title="${f.name} (${f.key.toUpperCase()})">${svgIcon(f.id)}<span>${f.short || f.name}</span></button>`).join('');
+  $('#fxGrid').innerHTML = FX.filter(f => (!f.only || f.only === D.ctx) && f.not !== D.ctx).map(f => `<button class="fx" data-fx="${f.id}" title="${f.name} (${f.key.toUpperCase()})">${svgIcon(f.id)}<span>${f.short || f.name}</span></button>`).join('');
 }
 function showPTab(tab) {
   D.tab = tab; D.calMode = tab === 'pitch';
@@ -3458,7 +3458,7 @@ document.addEventListener('keydown', e => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && D.sel >= 0) { e.preventDefault(); deleteSel(); return; }
     if (D.ctx === 'frame' && k === 'k') { toggleKey(); return; }
     if (D.ctx === 'frame' && k === 'p') { toggleCal(); return; }
-    const f = FX.find(f => f.key === k && (!f.only || f.only === D.ctx));
+    const f = FX.find(f => f.key === k && (!f.only || f.only === D.ctx) && f.not !== D.ctx);
     if (f) { e.preventDefault(); setTool(f.id); }
     return;
   }
