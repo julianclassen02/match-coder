@@ -3116,6 +3116,7 @@ function expandDeck(d) {
   });
   return out;
 }
+function enterShowFullscreen() { try { const r = $('#show').requestFullscreen?.(); r?.catch?.(() => {}); } catch (e) {} }
 async function startShow(from = 0) {
   const d = ensureDeck(); if (!d.slides.length) { toast('Add a slide first'); return; }
   if (!expandDeck(d).length) { toast('Nothing to show yet: fill the empty slots first'); return; }
@@ -3132,17 +3133,19 @@ function openLinkModal(keys, go) {
   openModal('#linkModal');
 }
 function beginShow(from) {
+  if (document.body.classList.contains('focus')) document.body.classList.remove('focus');
+  SH.wasFull = !!document.fullscreenElement; SH.t0 = performance.now();
   SH.slides = expandDeck(curDeck()); { const i = SH.slides.findIndex(x => x.src >= from); from = i < 0 ? 0 : i; }
   SH.on = true; SH.black = false; $('#show').style.display = 'block'; $('#show').classList.remove('notes');
-  try { $('#show').requestFullscreen?.().catch(() => {}); } catch (e) {}
-  sizeShow(); goSlide(from); requestAnimationFrame(showTick);
+  if (document.fullscreenElement !== $('#show')) enterShowFullscreen();
+  sizeShow(); goSlide(from).catch(e => { console.error(e); toast('Could not load that slide'); SH.dirty = true; }); requestAnimationFrame(showTick);
 }
 function endShow() {
   if (!SH.on) return; SH.on = false; SH.tok++; showVideo.pause();
   $('#show').style.display = 'none'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   renderPresent();
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && SH.on && SH.wasFull) endShow(); SH.wasFull = !!document.fullscreenElement; if (SH.on) sizeShow(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && SH.on && SH.wasFull && performance.now() - (SH.t0 || 0) > 700) endShow(); SH.wasFull = !!document.fullscreenElement; if (SH.on) sizeShow(); });
 window.addEventListener('resize', () => { if (SH.on) sizeShow(); });
 function sizeShow() {
   const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight, cv = $('#showCv');
