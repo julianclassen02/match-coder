@@ -11,9 +11,10 @@ Light video analysis tool. Open a match video from your computer, code it with h
 
 Works best in Chrome.
 
-## Pitch calibration and grass key (draw mode)
+## Draw mode
 
-- **P** Pitch: pick a landmark (penalty box corners, centre spot, and so on), click it on the frozen frame. 4+ points spread out gives a fit; yellow lines show the pitch it found. Drag a point to fine-tune, double-click removes it, arrow keys nudge. Calibration is saved per frame.
-- **G** Ground: once calibrated, rings, arrows, runs, lines, zones and spotlights lie flat on the pitch in perspective. They stay glued to the grass if you adjust the calibration.
-- **M** Measure: drag between two spots on the pitch to get the distance in metres.
-- **K** Key: graphics on the grass go under the players. Auto grass finds the grass colour, Add grass sample fixes shaded or light patches, Show cut-out tints what gets removed. Works best on a plain pitch with no green kits.
+Press **D** on a paused frame. The video fills the screen with effects on the left and settings on the right. **Esc** goes back (unsaved work is kept as a draft in Frames), **Save** stores it in Frames, **Save JPG** downloads it.
+
+- **Calibrate (P):** click a point on the pitch diagram, then the same spot in the video. 4 or more points spread out. Set up for the main halfway camera.
+- **Key (K):** keys the grass automatically so keyed effects go under the players. **+ Add colour** for grass still showing over an effect, **− Remove colour** for a kit that disappears.
+- **Effects:** pass, run, dribble, curve, line, ring, spotlight, pointer, link, zone, area, offside line, measure, label. Each has colour, size, opacity, Keyed and 2D settings.

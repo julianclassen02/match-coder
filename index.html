@@ -23,7 +23,8 @@ button.primary{background:var(--red);border-color:var(--red);color:#fff;font-wei
 button.primary:hover{background:var(--red-d)}
 button.on{background:var(--red);border-color:var(--red);color:#fff}
 button:disabled{opacity:.4;cursor:default}
-input,select,textarea{background:#111;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input,select,textarea{background-color:#111;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23bbb' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px 8px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
 kbd{font-family:var(--hfont);font-weight:700;font-size:11px;background:#2a2a2a;border:1px solid #3a3a3a;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#ddd}
 .h{font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
@@ -40,15 +41,21 @@ header .actions{display:flex;gap:8px;margin-left:auto}
 
 main{display:flex;height:calc(100% - 64px)}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
+#sideOpen{display:none;width:30px;flex:none;border:none;border-left:1px solid var(--line);border-radius:0;background:var(--panel);flex-direction:column;align-items:center;gap:10px;padding:14px 0;font-family:var(--hfont);font-weight:700;text-transform:uppercase;color:var(--muted)}
+#sideOpen span{writing-mode:vertical-rl;letter-spacing:.06em}
+#sideOpen:hover{color:var(--text);background:#1f1f1f}
+body.side-collapsed aside{display:none}
+body.side-collapsed #sideOpen{display:flex}
+.tabs button.sidetog{flex:none;width:46px;font-size:18px;padding:8px 0}
+.draftb{font-family:var(--hfont);font-weight:700;font-size:11px;background:var(--yellow);color:#111;padding:0 5px;border-radius:3px;margin-left:6px;vertical-align:1px}
 aside{width:360px;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
 
 /* Stage */
-#stage{position:relative;flex:1;background:#000;min-height:200px;overflow:hidden}
+#stage{position:relative;flex:1;min-width:0;background:#000;min-height:200px;overflow:hidden}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #draw{position:absolute;pointer-events:none;touch-action:none}
 body.drawing #draw{pointer-events:auto;cursor:crosshair}
 body.drawing.tool-select #draw{cursor:default}
-body.drawing #stage{outline:3px solid var(--yellow);outline-offset:-3px}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 #empty .big{font-family:var(--hfont);font-size:28px;font-weight:700;text-transform:uppercase}
 #empty .muted{color:var(--muted);max-width:440px}
@@ -57,27 +64,72 @@ body.drawing #stage{outline:3px solid var(--yellow);outline-offset:-3px}
 body.has-game #empty{display:none}
 #stage.dragover{outline:3px dashed var(--red);outline-offset:-6px}
 
-/* Draw toolbar */
-#drawBar{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;background:#1b1b1b;border-bottom:2px solid var(--yellow);padding:6px 10px}
-body.drawing #drawBar{display:flex}
-#drawBar .sep{width:1px;height:24px;background:#3a3a3a;margin:0 2px}
-#drawBar button{padding:4px 7px;font-family:var(--hfont);font-weight:600;font-size:13px;text-transform:uppercase}
-#drawBar{gap:4px}
-#dGround.dim{opacity:.45}
-.sw{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid #555}
+/* Draw mode: Piero-style layout */
+.stagerow{flex:1;display:flex;min-height:0}
+#drawTop,#fxPanel,#propPanel{display:none}
+body.drawing header,body.drawing aside,body.drawing .controls,body.drawing #timelineWrap,body.drawing #codeBar,body.drawing #sideOpen{display:none!important}
+body.drawing main{height:100%}
+body.drawing #drawTop,body.drawing #fxPanel,body.drawing #propPanel{display:flex}
+#drawTop{height:52px;flex:none;align-items:center;gap:8px;padding:0 12px;background:var(--dark);border-bottom:2px solid var(--yellow)}
+#drawTop .dmode{font-family:var(--hfont);font-weight:700;font-size:20px;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+#drawTop .dmode::before{content:"";width:5px;height:24px;background:var(--yellow)}
+#dTime{font-family:var(--hfont);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+#dClip{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+#drawTop .sp{flex:1}
+#drawTop .sep{width:1px;height:24px;background:#3a3a3a;margin:0 2px}
+#drawTop button{font-family:var(--hfont);font-weight:600;font-size:14px;text-transform:uppercase;padding:6px 11px}
+#fxPanel{width:212px;flex:none;flex-direction:column;gap:10px;padding:10px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+.topbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bigbtn{padding:12px 4px;font-family:var(--hfont);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.02em;position:relative}
+#bCal.done::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#5fd17a}
+.plabel{font-family:var(--hfont);font-weight:700;text-transform:uppercase;color:var(--muted);font-size:13px;letter-spacing:.04em;margin-top:2px}
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.fx{aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 1px;color:#e8e8e8}
+.fx svg{width:28px;height:28px}
+.fx span{font-family:var(--hfont);font-size:11.5px;font-weight:600;text-transform:uppercase;color:#bbb;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx.on{background:var(--red);border-color:var(--red);color:#fff}.fx.on span{color:#fff}
+#propPanel{width:300px;flex:none;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+.pbody{display:none;padding:12px;overflow:auto;flex:1;flex-direction:column;gap:11px}
+.pbody.on{display:flex}
+.ptitle{font-family:var(--hfont);font-weight:700;font-size:20px;text-transform:uppercase}
+.ptitle .muted,.muted{color:var(--muted);font-weight:500}
+.ptitle .muted{font-size:15px}
+.phint{color:var(--muted);font-size:13px;line-height:1.4}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .lbl{width:66px;flex:none}
+.prow input[type=range]{flex:1;accent-color:var(--red)}
+.prow .val{width:38px;text-align:right;color:var(--muted);font-size:12px}
+.prow button{flex:1}
+.seg{display:flex;gap:4px}.seg button{width:38px;flex:none}
+.swrow{display:flex;gap:6px;align-items:center}
+.sw{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid #555;flex:none}
 .sw.on{outline:2px solid #fff;outline-offset:2px;border-color:#000}
-#drawBadge{position:absolute;bottom:10px;left:12px;display:none;font-family:var(--hfont);font-weight:700;background:var(--yellow);color:#111;padding:3px 8px;border-radius:4px;text-transform:uppercase;font-size:13px}
-body.drawing #drawBadge{display:block}
-.subbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:#141414;border-bottom:1px solid #333;padding:5px 10px;font-size:13px}
-.subbar b{font-family:var(--hfont);text-transform:uppercase;color:var(--yellow);letter-spacing:.04em;font-size:15px}
-.subbar button,.subbar select{padding:3px 8px;font-size:12px}
-.subbar select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;max-width:300px}
-.subbar label{display:flex;align-items:center;gap:5px;color:var(--muted)}
-.subbar input[type=range]{width:110px;accent-color:var(--red)}
-.subbar .hint{color:var(--muted);font-size:12px}
-body.drawing.tool-cal #calBar{display:flex}
-body.drawing.key-open #keyBar{display:flex}
+#pColor{width:30px;height:26px;padding:1px;border-radius:6px}
+.pchk{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pchk input{accent-color:var(--red);width:16px;height:16px}
+.pchk:has(input:disabled){opacity:.45;cursor:default}
+.pnote{color:var(--muted);font-size:12px;line-height:1.45}
+.pnote:empty{display:none}
+.psec{font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:14px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:26px;align-items:center;font-size:12px}
+.chip{width:30px;height:26px;border-radius:5px;border:1px solid #555;position:relative}
+.chip button{position:absolute;top:-7px;right:-7px;width:16px;height:16px;padding:0;border-radius:50%;font-size:11px;line-height:1;background:#111;border-color:#555}
+#pitchSvg{width:100%;display:block;border-radius:6px}
+#pitchSvg .turf{fill:#2F6B3A}
+#pitchSvg .pl polyline{fill:none;stroke:rgba(255,255,255,.75);stroke-width:.45}
+#pitchSvg .lm{cursor:pointer}
+#pitchSvg .lm .hit{fill:transparent}
+#pitchSvg .lm .dot{fill:#111;stroke:#fff;stroke-width:.5}
+#pitchSvg .lm:hover .dot{fill:#555}
+#pitchSvg .lm.placed .dot{fill:var(--red)}
+#pitchSvg .lm.sel .dot{fill:var(--yellow);stroke:#fff;stroke-width:.7;r:2.3}
+#calStep b{color:var(--yellow);font-weight:600}
+#calStatus{font-size:13px}
 #calStatus.good{color:#5fd17a}#calStatus.ok{color:var(--yellow)}#calStatus.bad{color:#ff7b7b}
+#drawBadge{position:absolute;bottom:10px;left:12px;display:none;font-family:var(--hfont);font-weight:600;background:rgba(17,17,17,.85);color:#fff;padding:4px 9px;border-radius:4px;font-size:14px;border-left:3px solid var(--yellow);pointer-events:none;max-width:calc(100% - 24px)}
+body.drawing #drawBadge{display:block}
+body.picking #draw{cursor:copy!important}
+body.drawing #stage{outline:none}
 #textInput{position:absolute;display:none;z-index:6;font-family:var(--hfont);font-weight:700;font-size:18px;text-transform:uppercase;min-width:160px;background:#111;border:2px solid var(--yellow)}
 
 /* Controls */
@@ -86,7 +138,7 @@ body.drawing.key-open #keyBar{display:flex}
 .controls .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 #time{font-family:var(--hfont);font-size:18px;font-weight:600;min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
 #btnPlay{width:44px;font-size:16px}
-.controls select{padding:5px 6px}
+.controls select{padding:5px 28px 5px 10px;min-width:64px}
 .lbl{color:var(--muted);font-size:12px}
 
 #timelineWrap{height:64px;background:var(--panel);border-top:1px solid var(--line);padding:0 12px 6px}
@@ -170,14 +222,14 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
   <input id="gameTitle" placeholder="No game loaded" title="Game title (used in file names)" disabled>
   <div class="actions">
     <button class="primary" id="btnOpen">Open game</button>
-    <button id="btnTags">Tags</button>
-    <button id="btnCsv" class="nogame">Export CSV</button>
+    <button id="btnTags">Edit hotkeys</button>
     <button id="btnMenu" title="More">•••</button>
   </div>
   <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
   <input type="file" id="sessionInput" accept=".json,application/json" hidden>
 </header>
 <div id="menu">
+  <button id="mCsv">Export clips (CSV)</button>
   <button id="mExport">Back up session (JSON)</button>
   <button id="mImport">Restore session from JSON</button>
   <button id="mFramesCsv">Export frames list (CSV)</button>
@@ -186,58 +238,70 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
 
 <main>
   <section class="left">
-    <div id="drawBar">
-        <button class="tool" data-tool="select" title="Select and move (V)">Select</button>
-        <button class="tool" data-tool="arrow" title="Pass arrow (A)">Pass</button>
-        <button class="tool" data-tool="run" title="Run arrow, dashed (R)">Run</button>
-        <button class="tool" data-tool="line" title="Line (N)">Line</button>
-        <button class="tool" data-tool="ring" title="Ring a player (C)">Ring</button>
-        <button class="tool" data-tool="spot" title="Spotlight (S)">Spot</button>
-        <button class="tool" data-tool="zone" title="Zone / space (Z)">Zone</button>
-        <button class="tool" data-tool="text" title="Label (T)">Label</button>
-        <button class="tool" data-tool="measure" title="Measure a distance on the pitch (M)">Measure</button>
-        <span class="sep"></span>
-        <button class="tool" data-tool="cal" title="Calibrate the pitch (P)">Pitch</button>
-        <button id="dGround" title="Draw on the pitch plane (G)">Ground</button>
-        <button id="dKey" title="Grass key: graphics go under players (K)">Key</button>
-        <span class="sep"></span>
-        <span id="swatches" style="display:flex;gap:6px"></span>
-        <span class="sep"></span>
-        <button class="wt" data-w="S" title="Thin">S</button><button class="wt" data-w="M" title="Medium">M</button><button class="wt" data-w="L" title="Thick">L</button>
-        <span class="sep"></span>
-        <button id="dUndo" title="Undo (Cmd/Ctrl+Z)">↶</button><button id="dRedo" title="Redo (Cmd/Ctrl+Shift+Z)">↷</button><button id="dClear" title="Clear all drawings">Clear</button>
-        <span class="sep"></span>
-        <button id="dCopy" title="Copy image to the clipboard (Cmd/Ctrl+C)">Copy</button>
-        <button id="dSave" class="primary" title="Save JPG (Cmd/Ctrl+S)">Save JPG</button>
-        <button id="dDone" title="Back to video (Esc / D)">Done</button>
-      </div>
-    <div id="calBar" class="subbar" title="Pick a landmark, click it on the frame, repeat. Use 4+ points spread out. Drag a point to fine-tune, double-click to remove it, arrow keys nudge the last one.">
-      <b>Pitch</b>
-      <select id="calLM" title="Which landmark you are about to click"></select>
-      <span id="calStatus"></span>
-      <button id="calRemove" title="Remove the last point (Backspace)">Remove last</button>
-      <button id="calClear">Clear points</button>
+    <div id="drawTop">
+      <span class="dmode">DRAW</span><span id="dTime"></span><span id="dClip"></span>
+      <span class="sp"></span>
+      <button id="dUndo" title="Undo (Cmd/Ctrl+Z)">↶</button><button id="dRedo" title="Redo (Cmd/Ctrl+Shift+Z)">↷</button><button id="dClear" title="Remove every effect on this frame">Clear all</button>
+      <span class="sep"></span>
+      <button id="dCopy" title="Copy image to the clipboard (Cmd/Ctrl+C)">Copy</button>
+      <button id="dJpg" title="Download JPG (Cmd/Ctrl+Shift+S)">Save JPG</button>
+      <button id="dSave" class="primary" title="Save to Frames (Cmd/Ctrl+S)">Save</button>
+      <button id="dClose" title="Back to the video (Esc)">Close <kbd>Esc</kbd></button>
     </div>
-    <div id="keyBar" class="subbar" title="The key only affects Ground drawings. If shaded or light patches of grass are cut out, add a grass sample there. Show cut-out tints everything the key removes.">
-      <b>Key</b>
-      <button id="kOn" title="Graphics on the grass only, players stay on top">Key on</button>
-      <button id="kAuto" title="Find the grass colour automatically">Auto grass</button>
-      <button id="kPick" title="Click a patch of grass (light or shaded) to add it">Add grass sample</button>
-      <label>Tolerance <input type="range" id="kTol" min="0" max="100"></label>
-      <label>Softness <input type="range" id="kSoft" min="0" max="100"></label>
-      <button id="kView" title="Tint everything the key cuts out">Show cut-out</button>
-      <span class="hint" id="kHint"></span>
+    <div class="stagerow">
+    <div id="fxPanel">
+      <div class="topbtns"><button id="bKey" class="bigbtn" title="Grass key: keyed effects go under the players (K)">Key</button><button id="bCal" class="bigbtn" title="Calibrate the pitch (P)">Calibrate</button></div>
+      <div class="plabel">Effects</div>
+      <div class="fxgrid" id="fxGrid"></div>
     </div>
     <div id="stage">
       <video id="video" playsinline preload="auto"></video>
       <canvas id="draw"></canvas>
       <input id="textInput" placeholder="Type label, Enter">
-      <div id="drawBadge">Draw mode · frame frozen</div>
+      <div id="drawBadge"></div>
       <div id="empty">
         <div class="big">Open a match video</div>
         <div class="muted">Click <b>Open game</b> or drop an MP4 here. The video plays from your computer and is never uploaded. Your coding is saved in this browser.</div>
         <div class="recent" id="recent"></div>
       </div>
+    </div>
+    <div id="propPanel">
+      <div class="tabs ptabs"><button data-ptab="fx" class="on">Effect</button><button data-ptab="key">Key</button><button data-ptab="pitch">Pitch</button></div>
+      <div class="pbody on" id="pFx">
+        <div class="ptitle" id="pTitle"></div>
+        <div class="phint" id="pHint"></div>
+        <div class="prow"><span class="lbl">Colour</span><span class="swrow"><span class="swrow" id="pSw"></span><input type="color" id="pColor" title="Any colour"></span></div>
+        <div class="prow"><span class="lbl">Size</span><span class="seg" id="pSize"><button data-w="S">S</button><button data-w="M">M</button><button data-w="L">L</button></span></div>
+        <div class="prow"><span class="lbl">Opacity</span><input type="range" id="pOp" min="20" max="100"><span class="val" id="pOpV"></span></div>
+        <label class="pchk"><input type="checkbox" id="pKeyed"> Keyed <span class="muted">· goes under players</span></label>
+        <label class="pchk"><input type="checkbox" id="pFlat"> 2D <span class="muted">· flat on screen, not on the pitch</span></label>
+        <div class="prow" id="pTextRow"><span class="lbl">Text</span><input type="text" id="pText" style="flex:1;min-width:0"></div>
+        <div class="pnote" id="pNote"></div>
+        <div class="prow"><button id="pDel">Delete effect</button></div>
+      </div>
+      <div class="pbody" id="pKey">
+        <button id="kOn" class="bigbtn">Key off</button>
+        <div class="prow"><button id="kAuto" title="Find the grass colour again">Auto key</button><button id="kView" title="Tint everything the key keeps in front">Show key</button></div>
+        <div class="psec">Key colours <span class="muted">· grass</span></div>
+        <div class="chips" id="kAddChips"></div>
+        <button id="kPickAdd" title="Then click grass that still covers the effect">+ Add colour</button>
+        <div class="psec">Removed colours <span class="muted">· kept in front</span></div>
+        <div class="chips" id="kRemChips"></div>
+        <button id="kPickRem" title="Then click a kit or object that the effect wrongly covers">− Remove colour</button>
+        <div class="prow"><span class="lbl">Tolerance</span><input type="range" id="kTol" min="0" max="100"></div>
+        <div class="prow"><span class="lbl">Softness</span><input type="range" id="kSoft" min="0" max="100"></div>
+        <div class="pnote">Only effects with Keyed ticked go under the players. Grass showing over an effect: + Add colour and click it. A green kit disappearing: − Remove colour and click it.</div>
+      </div>
+      <div class="pbody" id="pPitch">
+        <div class="ptitle">Camera 1 <span class="muted">· main halfway camera</span></div>
+        <svg id="pitchSvg" viewBox="-4 -4 113 76"></svg>
+        <div class="phint" id="calStep"></div>
+        <div id="calStatus"></div>
+        <div class="prow"><button id="calRemove" title="Remove the selected or last point (Backspace)">Remove point</button><button id="calClear">Clear all</button></div>
+        <button id="calCopy" title="Start from the calibration of the nearest calibrated frame">Copy from last frame</button>
+        <div class="pnote">Click a point on the pitch, then the same spot in the video. Use 4 or more points spread across the picture. Drag points in the video to fine-tune, arrow keys nudge, double-click removes.</div>
+      </div>
+    </div>
     </div>
     <div class="controls nogame">
       <div class="grp">
@@ -273,6 +337,7 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
     <div class="tabs">
       <button id="tabClips" class="on">Clips <span id="nClips"></span></button>
       <button id="tabFrames">Frames <span id="nFrames"></span></button>
+      <button id="sideClose" class="sidetog" title="Hide panel">»</button>
     </div>
     <div class="pane on" id="paneClips">
       <div class="listbar nogame">
@@ -293,13 +358,14 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
       <div class="list" id="frameList"></div>
     </div>
   </aside>
+  <button id="sideOpen" title="Show clips and frames"><b>«</b><span>Clips · Frames</span></button>
 </main>
 
 <div class="modal" id="tagsModal"><div class="card">
-  <h2>Coding tags</h2>
+  <h2>Hotkeys</h2>
   <p class="muted">One key press tags the moment and makes a clip from <b>before</b> to <b>after</b> that point. Tags are shared across all games.</p>
   <table id="tagTable"><thead><tr><th></th><th>Name</th><th>Key</th><th>Before (s)</th><th>After (s)</th><th></th></tr></thead><tbody></tbody></table>
-  <div class="foot"><button id="tAdd">Add tag</button><button id="tReset">Reset to defaults</button><span class="err" id="tErr"></span><span style="flex:1"></span><button id="tCancel">Cancel</button><button class="primary" id="tSave">Save tags</button></div>
+  <div class="foot"><button id="tAdd">Add tag</button><button id="tReset">Reset to defaults</button><span class="err" id="tErr"></span><span style="flex:1"></span><button id="tCancel">Cancel</button><button class="primary" id="tSave">Save hotkeys</button></div>
 </div></div>
 
 <div class="modal" id="helpModal"><div class="card keys">
@@ -324,12 +390,16 @@ body.has-game .nogame{opacity:1;pointer-events:auto}
   </div><div>
   <h3>Drawing</h3>
   <table>
-    <tr><td><kbd>D</kbd></td><td>Freeze frame and draw / back to video</td></tr>
-    <tr><td><kbd>V</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>N</kbd> <kbd>C</kbd> <kbd>S</kbd> <kbd>Z</kbd> <kbd>T</kbd></td><td>Select, pass, run, line, ring, spotlight, zone, label</td></tr>
-    <tr><td><kbd>P</kbd> <kbd>G</kbd> <kbd>K</kbd> <kbd>M</kbd></td><td>Calibrate the pitch, ground drawing on/off, grass key panel, measure</td></tr>
+    <tr><td><kbd>D</kbd></td><td>Freeze the frame and open draw mode</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Back to the video (unsaved work becomes a draft)</td></tr>
+    <tr><td><kbd>K</kbd> <kbd>P</kbd></td><td>Key on/off, calibrate the pitch</td></tr>
+    <tr><td><kbd>V</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>W</kbd> <kbd>U</kbd></td><td>Select, pass, run, dribble, curve</td></tr>
+    <tr><td><kbd>N</kbd> <kbd>C</kbd> <kbd>S</kbd> <kbd>H</kbd> <kbd>J</kbd></td><td>Line, ring, spotlight, pointer, link</td></tr>
+    <tr><td><kbd>Z</kbd> <kbd>X</kbd> <kbd>O</kbd> <kbd>M</kbd> <kbd>T</kbd></td><td>Zone, area, offside, measure, label</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Finish a link or area</td></tr>
     <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo (add <kbd>Shift</kbd> to redo)</td></tr>
-    <tr><td><kbd>Delete</kbd></td><td>Delete selected drawing</td></tr>
-    <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>S</kbd></td><td>Save JPG</td></tr>
+    <tr><td><kbd>Delete</kbd></td><td>Delete the selected effect</td></tr>
+    <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>S</kbd></td><td>Save to Frames (add <kbd>Shift</kbd> for JPG)</td></tr>
     <tr><td><kbd>Cmd/Ctrl</kbd> + <kbd>C</kbd></td><td>Copy image to the clipboard</td></tr>
   </table>
   </div></div>
@@ -618,6 +688,10 @@ function showTab(which) {
 }
 $('#tabClips').onclick = () => showTab('clips');
 $('#tabFrames').onclick = () => showTab('frames');
+function setSide(collapsed) { document.body.classList.toggle('side-collapsed', collapsed); store.set('mc.sideCollapsed', collapsed); requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); }); }
+$('#sideClose').onclick = () => setSide(true);
+$('#sideOpen').onclick = () => setSide(false);
+if (store.get('mc.sideCollapsed', false)) document.body.classList.add('side-collapsed');
 
 /* ---------- frames list ---------- */
 function renderFrames() {
@@ -627,8 +701,8 @@ function renderFrames() {
     const inClip = game.clips.find(c => f.t >= c.start && f.t <= c.end);
     return `<div class="item" data-id="${f.id}">
       <span class="dot" style="background:var(--yellow)"></span>
-      <div class="main"><div class="lab">${fmt(f.t, true)}${inClip ? ' · ' + esc(inClip.label) : ''}</div><div class="meta">${f.shapes.length} drawing${f.shapes.length === 1 ? '' : 's'}${f.cal?.pts?.length >= 4 ? ' · pitch calibrated' : ''}</div></div>
-      <button data-act="jpg" title="Download JPG">JPG</button><button data-act="del" title="Delete">✕</button></div>`;
+      <div class="main"><div class="lab">${fmt(f.t, true)}${inClip ? ' · ' + esc(inClip.label) : ''}${f.draft ? '<span class="draftb">Draft</span>' : ''}</div><div class="meta">${f.shapes.length} effect${f.shapes.length === 1 ? '' : 's'}${f.cal?.pts?.length >= 4 ? ' · pitch calibrated' : ''}</div></div>
+      <button data-act="jpg" title="Download JPG">JPG</button><button data-act="del" title="Delete this frame">Delete frame</button></div>`;
   }).join('') : `<div class="emptyList">No drawn frames yet.<br>Pause on a moment and press <kbd>D</kbd> to draw on it.</div>`;
   $('#nFrames').textContent = game.frames.length ? `(${game.frames.length})` : '';
 }
@@ -702,11 +776,9 @@ tl.addEventListener('pointermove', e => { if (tlDrag) tlSeek(e); });
 tl.addEventListener('pointerup', () => { tlDrag = false; });
 
 /* ---------- drawing ---------- */
-const D = {on: false, tool: 'arrow', color: '#FFD60A', weight: 'M', shapes: [], undo: [], redo: [], sel: -1, drag: null, frameId: null, t: 0,
-  cal: {pts: []}, cc: {n: 0, ok: false, Hm: null, Hi: null, rms: null}, ground: false, key: defaultKey(), pick: false, calSel: null, calLast: null};
 let content = {x: 0, y: 0, w: 0, h: 0};
 
-/* ---------- pitch calibration (homography) ---------- */
+/* ---------- pitch model (camera 1) ---------- */
 // Pitch frame: X runs left to right across the image (0-105 m), Y runs from the far touchline (0) to the near one (68).
 const PL = 105, PW = 68;
 const LM = [], LM_BY_ID = {};
@@ -793,45 +865,421 @@ function calcCal(pts) {
   if (!isFinite(out.rms)) { out.line = true; return out; }
   out.ok = true; out.Hm = Hm; out.Hi = Hi; return out;
 }
-const hasCal = () => D.cc && D.cc.ok;
+
+
+/* ---------- effects ---------- */
+const FX = [
+  {id: 'select', name: 'Select', key: 'v', hint: 'Click an effect to select it. Drag it to move, drag a handle to reshape.'},
+  {id: 'pass', name: 'Pass', key: 'a', mode: 'drag', ground: true, hint: 'Drag from the passer to the target.'},
+  {id: 'run', name: 'Run', key: 'r', mode: 'drag', ground: true, hint: 'Drag along the run.'},
+  {id: 'dribble', name: 'Dribble', key: 'w', mode: 'drag', ground: true, hint: 'Drag along the carry.'},
+  {id: 'curve', name: 'Curve', key: 'u', mode: 'drag', ground: true, hint: 'Drag start to end, then pull the middle handle to bend it.'},
+  {id: 'line', name: 'Line', key: 'n', mode: 'drag', ground: true, hint: 'Drag to draw a line.'},
+  {id: 'ring', name: 'Ring', key: 'c', mode: 'drag', ground: true, hint: 'Drag out from the player\'s feet.'},
+  {id: 'spot', name: 'Spotlight', short: 'Spot', key: 's', mode: 'drag', ground: true, hint: 'Drag out from the player\'s feet. Darkens everything else.'},
+  {id: 'pointer', name: 'Pointer', key: 'h', mode: 'click', ground: true, hint: 'Click the player\'s feet (above the head when 2D).'},
+  {id: 'link', name: 'Link', key: 'j', mode: 'multi', ground: true, hint: 'Click each player in turn. Double-click or Enter to finish.'},
+  {id: 'zone', name: 'Zone', key: 'z', mode: 'drag', ground: true, hint: 'Drag corner to corner.'},
+  {id: 'area', name: 'Area', key: 'x', mode: 'multi', ground: true, hint: 'Click the corners. Double-click or Enter to finish.'},
+  {id: 'offside', name: 'Offside', key: 'o', mode: 'click', groundOnly: true, hint: 'Click the last defender\'s feet. Drag to adjust.'},
+  {id: 'measure', name: 'Measure', key: 'm', mode: 'drag', groundOnly: true, hint: 'Drag between two spots on the pitch.'},
+  {id: 'text', name: 'Label', key: 't', mode: 'click', hint: 'Click where the label goes, type, then Enter.'},
+];
+const FX_BY = Object.fromEntries(FX.map(f => [f.id, f]));
+const ICON = {
+  select: '<path d="M9 4v21l5.5-5.5 4 8.5 3.2-1.5-4-8.4h7.8z" fill="currentColor" stroke="none"/>',
+  pass: '<path d="M5 26L20 13"/><path d="M27 7l-3.5 11.5-8-8z" fill="currentColor" stroke="none"/>',
+  run: '<path d="M5 26L20 13" stroke-dasharray="3.6 3"/><path d="M27 7l-3.5 11.5-8-8z" fill="currentColor" stroke="none"/>',
+  dribble: '<path d="M3 21l3-5 3 5 3-5 3 5 3-5 2.5 3.5"/><path d="M29 16l-8.5 7 .2-10z" fill="currentColor" stroke="none"/>',
+  curve: '<path d="M5 26C5 13 14 7 21 9"/><path d="M28 12l-11 2 4-10z" fill="currentColor" stroke="none"/>',
+  line: '<path d="M5 26L27 6"/>',
+  ring: '<ellipse cx="16" cy="21" rx="11" ry="5"/><path d="M16 6v12" stroke-width="3"/>',
+  spot: '<path d="M11 4L6 20M21 4l5 16" stroke-width="1.6"/><ellipse cx="16" cy="22" rx="11" ry="4.5"/>',
+  pointer: '<path d="M8 5h16l-8 10z" fill="currentColor" stroke="none"/><path d="M16 19v9" stroke-width="3"/>',
+  link: '<path d="M6 23l10-9 10 6"/><circle cx="6" cy="23" r="3" fill="currentColor"/><circle cx="16" cy="14" r="3" fill="currentColor"/><circle cx="26" cy="20" r="3" fill="currentColor"/>',
+  zone: '<path d="M9 9h14l5 14H4z" fill="currentColor" fill-opacity=".25" stroke-dasharray="3 2.4"/>',
+  area: '<path d="M6 12l10-6 10 7-4 12-13-2z" fill="currentColor" fill-opacity=".25"/>',
+  offside: '<path d="M9 7h14l5 18H4z" stroke-width="1.3" opacity=".5"/><path d="M17 4v24"/>',
+  measure: '<path d="M5 22L27 10"/><path d="M3.5 18.5l3 7M25.5 6.5l3 7" stroke-width="2"/>',
+  text: '<rect x="4" y="9" width="24" height="14" rx="2"/><path d="M11 13h10M16 13v7"/>',
+};
+const svgIcon = id => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>`;
+
+function defaultKey() { return {on: false, samples: [], excl: [], tol: .5, soft: .4}; }
+const D = {on: false, tool: 'pass', shapes: [], undo: [], redo: [], sel: -1, drag: null, frameId: null, t: 0, base: '',
+  def: {color: '#FFD60A', w: 'M', op: 1, keyed: true, flat: false},
+  cal: {pts: []}, cc: {n: 0, ok: false}, calMode: false, calSel: null, calLast: null,
+  key: defaultKey(), pick: null, tab: 'fx', multi: null, hover: null};
+const K = {img: null, ana: null, maskCv: null, viewCv: null, view: false, layer: null, raf: 0};
+const hasCal = () => !!(D.cc && D.cc.ok);
+const curHm = () => hasCal() ? D.cc.Hm : null;
 const gp = (m, W, H) => { const q = proj(D.cc.Hm, m.x, m.y); return {x: q.u * W, y: q.v * H}; };
 const toPitch = p => unproj(D.cc.Hi, p.x, p.y);
-function recalcCal() { D.cc = calcCal(D.cal.pts); if (!D.cc.ok) D.ground = false; }
-function nextUnplaced(id) {
-  const placed = new Set(D.cal.pts.map(p => p.id)), i = LM.findIndex(l => l.id === id), g = LM[i]?.group;
-  const order = [...LM.slice(i + 1), ...LM.slice(0, i + 1)];
-  return (order.find(l => l.group === g && !placed.has(l.id)) || order.find(l => !placed.has(l.id)) || {}).id;
+const lw = (s, H) => Math.max(1.5, WEIGHTS[s.w || 'M'] * H);
+const GW = {S: .35, M: .6, L: .9};
+
+// old saved frames used p1/p2; convert to pts
+function normShape(s) {
+  if (s.pts) return s;
+  const n = {id: s.id || uid(), color: s.color, w: s.w || 'M', op: 1, g: !!s.g, keyed: !!s.g, type: s.type};
+  if (s.type === 'arrow') n.type = s.dashed ? 'run' : 'pass';
+  if (s.type === 'text') { n.pts = [s.p1]; n.text = s.text; n.keyed = false; }
+  else if ((s.type === 'ring' || s.type === 'spot') && !s.g) { const c = {x: (s.p1.x + s.p2.x) / 2, y: (s.p1.y + s.p2.y) / 2}; n.pts = [c, {x: c.x + Math.abs(s.p2.x - s.p1.x) / 2, y: c.y + Math.abs(s.p2.y - s.p1.y) / 2}]; }
+  else n.pts = [s.p1, s.p2];
+  return n;
 }
-function updateCalUI() {
-  const sel = $('#calLM'), placed = new Set(D.cal.pts.map(p => p.id));
-  if (!D.calSel) D.calSel = (LM.find(l => !placed.has(l.id)) || LM[0]).id;
-  let html = '', g = null;
-  for (const l of LM) {
-    if (l.group !== g) { if (g) html += '</optgroup>'; html += `<optgroup label="${l.group}">`; g = l.group; }
-    html += `<option value="${l.id}">${placed.has(l.id) ? '✓ ' : ''}${l.name}</option>`;
+const normKey = k => ({...defaultKey(), ...k, excl: k.excl || [], samples: k.samples || []});
+
+/* ---------- geometry ---------- */
+const V = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1]], add: (a, b) => [a[0] + b[0], a[1] + b[1]], mul: (a, k) => [a[0] * k, a[1] * k],
+  len: a => Math.hypot(a[0], a[1]), norm: a => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; }, perp: a => [-a[1], a[0]],
+};
+function polyLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += V.len(V.sub(p[i], p[i - 1])); return L; }
+function cutPoly(p, d0, d1) {
+  const out = []; let acc = 0;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], l = V.len(V.sub(b, a)); if (!l) continue;
+    if (acc + l >= d0 && acc <= d1) {
+      const t0 = Math.max(0, (d0 - acc) / l), t1 = Math.min(1, (d1 - acc) / l);
+      if (!out.length) out.push(V.add(a, V.mul(V.sub(b, a), t0)));
+      out.push(V.add(a, V.mul(V.sub(b, a), t1)));
+    }
+    acc += l; if (acc > d1) break;
   }
-  sel.innerHTML = html + '</optgroup>'; sel.value = D.calSel;
-  const st = $('#calStatus'), cc = D.cc, n = D.cal.pts.length;
-  if (cc.ok) { st.className = cc.rms < 6 ? 'good' : cc.rms < 15 ? 'ok' : 'bad'; st.textContent = `${n} points · fit error ${cc.rms.toFixed(1)} px${n < 6 ? ' (more points = better check)' : ''}${cc.rms >= 15 ? ' · re-check points' : ''}`; }
-  else if (cc.line) { st.className = 'bad'; st.textContent = `${n} points, but they sit in a line. Add one off it`; }
-  else { st.className = ''; st.textContent = `${n} of 4+ points · pick a landmark, click it on the frame`; }
+  return out;
 }
+const pointAt = (p, d) => { const c = cutPoly(p, 0, Math.max(0, d)); return c.length ? c[c.length - 1] : p[0]; };
+function dashSplit(p, dash, gap) { const L = polyLen(p), out = []; for (let t = 0; t < L; t += dash + gap) out.push(cutPoly(p, t, Math.min(L, t + dash))); return out.filter(q => q.length > 1); }
+function ribbon(p, hw) {
+  const L = [], R = [];
+  for (let i = 0; i < p.length; i++) {
+    let n, k = hw;
+    if (i > 0 && i < p.length - 1) {
+      const n1 = V.perp(V.norm(V.sub(p[i], p[i - 1]))), n2 = V.perp(V.norm(V.sub(p[i + 1], p[i])));
+      n = V.norm(V.add(n1, n2)); k = hw / Math.max(.4, n[0] * n1[0] + n[1] * n1[1]);
+    } else n = V.perp(V.norm(V.sub(p[Math.min(p.length - 1, i + 1)], p[Math.max(0, i - 1)])));
+    L.push(V.add(p[i], V.mul(n, k))); R.push(V.sub(p[i], V.mul(n, k)));
+  }
+  return L.concat(R.reverse());
+}
+function quadPts(a, c, b, n = 40) { return Array.from({length: n + 1}, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }); }
+function zigzag(a, b, ww) {
+  const d = V.sub(b, a), L = V.len(d); if (L < 1e-6) return [a, b];
+  const u = V.norm(d), n = V.perp(u), amp = ww * 1.6, half = ww * 3, end = L - ww * 6.5, pts = [a];
+  let k = 0;
+  for (let t = half / 2; t < end; t += half, k++) pts.push(V.add(V.add(a, V.mul(u, t)), V.mul(n, k % 2 ? -amp : amp)));
+  if (end > 0) pts.push(V.add(a, V.mul(u, Math.min(L, end + half / 2))));
+  pts.push(b); return pts;
+}
+const circ = (c, r, n = 48) => Array.from({length: n}, (_, i) => [c[0] + r * Math.cos(i / n * 2 * Math.PI), c[1] + r * Math.sin(i / n * 2 * Math.PI)]);
+const ellPts = (c, rx, ry, n = 48) => Array.from({length: n}, (_, i) => [c[0] + rx * Math.cos(i / n * 2 * Math.PI), c[1] + ry * Math.sin(i / n * 2 * Math.PI)]);
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
+function inPoly(P, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > P[1]) !== (b[1] > P[1]) && P[0] < (b[0] - a[0]) * (P[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function segDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+  const t = l2 ? clamp(((px - x1) * dx + (py - y1) * dy) / l2, 0, 1) : 0;
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+// a "plane" is where a shape lives: metres on the pitch (ground) or screen pixels (2D)
+function plane(s, W, H, Hm) {
+  if (s.g) return {g: true, P: m => [m.x, m.y], J: ([x, y]) => { const q = proj(Hm, x, y); return q.w > 1e-3 ? [q.u * W, q.v * H] : [NaN, NaN]; }, ww: GW[s.w || 'M']};
+  return {g: false, P: m => [m.x * W, m.y * H], J: a => a, ww: lw(s, H)};
+}
+function linePath(s, pl) {
+  const P = s.pts.map(pl.P);
+  if (s.type === 'curve') return quadPts(P[0], P[2] || P[1], P[1]);
+  if (s.type === 'dribble') return zigzag(P[0], P[1], pl.ww);
+  if (s.type === 'offside') return [[P[0][0], 0], [P[0][0], PW]];
+  return P;
+}
+function addPath(ctx, pl, poly) {
+  const q = poly.map(pl.J);
+  if (q.some(p => !isFinite(p[0]) || !isFinite(p[1]) || Math.abs(p[0]) > 1e5 || Math.abs(p[1]) > 1e5)) return;
+  q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+}
+function fillPolys(ctx, pl, polys) { ctx.beginPath(); for (let p of polys) { if (p.length < 3) continue; if (polyArea(p) < 0) p = p.slice().reverse(); addPath(ctx, pl, p); } ctx.fill('nonzero'); }
+function ringFill(ctx, pl, c, r, hw) { ctx.beginPath(); addPath(ctx, pl, circ(c, r + hw, 72)); addPath(ctx, pl, circ(c, Math.max(.02, r - hw), 72)); ctx.fill('evenodd'); }
+function pointerTri(s, W, H, Hm) {
+  const sz = {S: .75, M: 1, L: 1.35}[s.w || 'M'];
+  let tip, size;
+  if (s.g) {
+    const m = s.pts[0], a = proj(Hm, m.x, m.y), b = proj(Hm, m.x - .5, m.y), c = proj(Hm, m.x + .5, m.y);
+    const ppm = Math.hypot((c.u - b.u) * W, (c.v - b.v) * H);
+    tip = [a.u * W, a.v * H - ppm * 2.35]; size = ppm * .85 * sz;
+  } else { tip = [s.pts[0].x * W, s.pts[0].y * H]; size = H * .032 * sz; }
+  return [tip, [tip[0] - size * .62, tip[1] - size], [tip[0] + size * .62, tip[1] - size]];
+}
+
+/* ---------- painting ---------- */
+const LINEY = new Set(['pass', 'run', 'dribble', 'curve', 'line', 'offside', 'measure']);
+function drawBody(ctx, s, W, H, Hm) {
+  const t = s.type; if (t === 'text') return;
+  const pl = plane(s, W, H, Hm), ww = pl.ww;
+  ctx.save(); ctx.globalAlpha = s.op ?? 1; ctx.fillStyle = s.color; ctx.strokeStyle = s.color; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (!s.g) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = Math.max(2, ww * 1.2); }
+  if (LINEY.has(t)) {
+    const path = linePath(s, pl), L = polyLen(path);
+    if (L > ww * .3) {
+      const w2 = t === 'measure' ? ww * .45 : t === 'offside' ? ww * .6 : ww, polys = [];
+      let body = path;
+      if (['pass', 'run', 'dribble', 'curve'].includes(t)) {
+        const hl = Math.min(L * .45, w2 * 4.2), tip = path[path.length - 1], base = pointAt(path, L - hl);
+        body = cutPoly(path, 0, L - hl * .8);
+        const u = V.norm(V.sub(tip, base)), n = V.perp(u), hh = w2 * 1.6;
+        polys.push([tip, V.add(base, V.mul(n, hh)), V.sub(base, V.mul(n, hh))]);
+      }
+      (t === 'run' ? dashSplit(body, w2 * 2.6, w2 * 2) : [body]).forEach(p => { if (p.length > 1) polys.push(ribbon(p, w2 / 2)); });
+      if (t === 'measure') { polys.push(circ(path[0], w2 * 1.5, 20), circ(path[path.length - 1], w2 * 1.5, 20)); }
+      fillPolys(ctx, pl, polys);
+    }
+  } else if (t === 'link') {
+    const P = s.pts.map(pl.P);
+    if (P.length > 1) fillPolys(ctx, pl, [ribbon(P, ww * .3)]);
+    for (const c of P) {
+      if (s.g) ringFill(ctx, pl, c, .85, .16);
+      else { ctx.lineWidth = ww * .7; ctx.beginPath(); ctx.ellipse(c[0], c[1], H * .022, H * .009, 0, 0, Math.PI * 2); ctx.stroke(); }
+    }
+  } else if (t === 'ring' || t === 'spot') {
+    const c = pl.P(s.pts[0]), e = pl.P(s.pts[1]);
+    if (s.g) {
+      const r = V.len(V.sub(e, c));
+      if (r > .2) {
+        if (t === 'ring') { ctx.globalAlpha = (s.op ?? 1) * .18; ctx.beginPath(); addPath(ctx, pl, circ(c, r, 72)); ctx.fill(); ctx.globalAlpha = s.op ?? 1; }
+        ringFill(ctx, pl, c, r, ww * .4);
+      }
+    } else {
+      ctx.lineWidth = ww; ctx.beginPath(); ctx.ellipse(c[0], c[1], Math.max(3, Math.abs(e[0] - c[0])), Math.max(3, Math.abs(e[1] - c[1])), 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (t === 'zone' || t === 'area') {
+    const P = s.pts.map(pl.P);
+    const poly = t === 'zone' ? [[P[0][0], P[0][1]], [P[1][0], P[0][1]], [P[1][0], P[1][1]], [P[0][0], P[1][1]]] : P;
+    if (poly.length > 1) {
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = (s.op ?? 1) * .26; ctx.beginPath(); addPath(ctx, pl, poly); ctx.fill();
+      ctx.globalAlpha = s.op ?? 1; ctx.lineWidth = lw(s, H) * (t === 'zone' ? .7 : .6);
+      if (t === 'zone') ctx.setLineDash([ctx.lineWidth * 2.4, ctx.lineWidth * 1.8]);
+      ctx.beginPath(); addPath(ctx, pl, poly); ctx.stroke(); ctx.setLineDash([]);
+    }
+  } else if (t === 'pointer') {
+    const tri = pointerTri(s, W, H, Hm);
+    ctx.beginPath(); tri.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawSpotDim(ctx, s, W, H, Hm) {
+  const o = outlinePx(s, W, H, Hm);
+  ctx.save(); ctx.fillStyle = `rgba(0,0,0,${.55 * (s.op ?? 1)})`;
+  ctx.beginPath(); ctx.rect(0, 0, W, H); if (o.pts.every(p => isFinite(p[0]))) { o.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+  ctx.fill('evenodd'); ctx.restore();
+}
+function textBox(ctx, W, H, s) {
+  const fs = H * TEXT_SIZE[s.w || 'M'];
+  ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`;
+  const txt = s.keepCase ? (s.text || '') : (s.text || '').toUpperCase();
+  const padX = fs * .38, padY = fs * .16;
+  const w = ctx.measureText(txt).width + padX * 2, h = fs * 1.05 + padY * 2;
+  return {x: s.pts[0].x * W, y: s.pts[0].y * H, w, h, fs, txt, padX, padY};
+}
+function drawTextBox(ctx, W, H, s) {
+  const b = textBox(ctx, W, H, s);
+  ctx.save(); ctx.globalAlpha = s.op ?? 1; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = b.fs * .25; ctx.fillStyle = s.color;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(b.x, b.y, b.w, b.h, b.fs * .18) : ctx.rect(b.x, b.y, b.w, b.h); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = isLight(s.color) ? '#1A1A1A' : '#FFFFFF';
+  ctx.textBaseline = 'middle'; ctx.fillText(b.txt, b.x + b.padX, b.y + b.h / 2 + b.fs * .04);
+  ctx.restore();
+}
+function measureLabel(s, W, H, Hm) {
+  const a = proj(Hm, s.pts[0].x, s.pts[0].y), b = proj(Hm, s.pts[1].x, s.pts[1].y);
+  return {type: 'text', keepCase: true, color: s.color, w: 'S', op: 1, text: `${Math.hypot(s.pts[1].x - s.pts[0].x, s.pts[1].y - s.pts[0].y).toFixed(1)} m`, mid: [(a.u + b.u) / 2 * W, (a.v + b.v) / 2 * H]};
+}
+function drawLabels(ctx, s, W, H, Hm) {
+  if (s.type === 'text') return drawTextBox(ctx, W, H, s);
+  if (s.type === 'measure' && Hm) {
+    const L = measureLabel(s, W, H, Hm); L.pts = [{x: 0, y: 0}];
+    const b = textBox(ctx, W, H, L); L.pts = [{x: (L.mid[0] - b.w / 2) / W, y: (L.mid[1] - b.h * 1.6) / H}];
+    drawTextBox(ctx, W, H, L);
+  }
+}
+// draws every effect: spot dimming, keyed effects (masked by the grass key), unkeyed effects, then labels
+function paint(ctx, W, H, shapes, Hm, maskCv, dpr) {
+  const cw = ctx.canvas.width, ch = ctx.canvas.height, vis = shapes.filter(s => !s.g || Hm);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  vis.filter(s => s.type === 'spot').forEach(s => drawSpotDim(ctx, s, W, H, Hm));
+  const keyed = vis.filter(s => s.keyed && s.type !== 'text');
+  if (keyed.length && maskCv) {
+    if (!paint.layer) paint.layer = document.createElement('canvas');
+    const L = paint.layer; if (L.width !== cw || L.height !== ch) { L.width = cw; L.height = ch; }
+    const lx = L.getContext('2d');
+    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, cw, ch);
+    lx.setTransform(dpr, 0, 0, dpr, 0, 0); keyed.forEach(s => drawBody(lx, s, W, H, Hm));
+    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(maskCv, 0, 0, cw, ch); lx.globalCompositeOperation = 'source-over';
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  } else keyed.forEach(s => drawBody(ctx, s, W, H, Hm));
+  vis.filter(s => !s.keyed && s.type !== 'text').forEach(s => drawBody(ctx, s, W, H, Hm));
+  vis.forEach(s => drawLabels(ctx, s, W, H, Hm));
+}
+
+/* ---------- overlay, selection, hit tests ---------- */
+function layoutCanvas() {
+  const r = stage.getBoundingClientRect();
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const s = Math.min(r.width / vw, r.height / vh);
+  const w = vw * s, h = vh * s;
+  content = {x: (r.width - w) / 2, y: (r.height - h) / 2, w, h};
+  const dpr = devicePixelRatio || 1;
+  Object.assign(dc.style, {left: content.x + 'px', top: content.y + 'px', width: w + 'px', height: h + 'px'});
+  dc.width = Math.max(1, Math.round(w * dpr)); dc.height = Math.max(1, Math.round(h * dpr));
+  drawOverlay();
+}
+new ResizeObserver(() => { layoutCanvas(); sizeTimeline(); }).observe(stage);
+
+function drawOverlay() {
+  const dpr = devicePixelRatio || 1, W = content.w, H = content.h;
+  dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dc.width, dc.height);
+  if (!D.on) return;
+  const Hm = curHm();
+  paint(dctx, W, H, D.shapes, Hm, D.key.on ? K.maskCv : null, dpr);
+  dctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (K.view && K.viewCv) dctx.drawImage(K.viewCv, 0, 0, dc.width, dc.height);
+  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (D.calMode) drawCalGuide(dctx, W, H);
+  else {
+    if (D.sel >= 0 && D.shapes[D.sel]) drawSelection(dctx, W, H, D.shapes[D.sel], Hm);
+    if (D.multi != null && D.hover && D.shapes[D.multi]) {
+      const hs = handlesOf(D.shapes[D.multi], W, H, Hm), last = hs[hs.length - 1];
+      if (last) { dctx.save(); dctx.strokeStyle = '#fff'; dctx.setLineDash([5, 4]); dctx.lineWidth = 1.5; dctx.beginPath(); dctx.moveTo(last.x, last.y); dctx.lineTo(D.hover.x * W, D.hover.y * H); dctx.stroke(); dctx.restore(); }
+    }
+  }
+}
+function handlesOf(s, W, H, Hm) {
+  if (!s || s.type === 'text' || (s.g && !Hm)) return [];
+  return s.pts.map((m, i) => ({i, ...(s.g ? gp(m, W, H) : {x: m.x * W, y: m.y * H})}));
+}
+function drawSelection(ctx, W, H, s, Hm) {
+  ctx.save();
+  if (s.type === 'text') {
+    const b = textBox(ctx, W, H, s); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+  } else {
+    const hs = handlesOf(s, W, H, Hm);
+    if (s.type === 'curve' && hs.length === 3) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hs[0].x, hs[0].y); ctx.lineTo(hs[2].x, hs[2].y); ctx.lineTo(hs[1].x, hs[1].y); ctx.stroke(); ctx.setLineDash([]); }
+    for (const h of hs) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#E3001B'; ctx.lineWidth = 2; ctx.fillRect(h.x - 5, h.y - 5, 10, 10); ctx.strokeRect(h.x - 5, h.y - 5, 10, 10); }
+  }
+  ctx.restore();
+}
+function outlinePx(s, W, H, Hm) {
+  const pl = plane(s, W, H, Hm), J = pl.J;
+  if (s.type === 'ring' || s.type === 'spot') {
+    const c = pl.P(s.pts[0]), e = pl.P(s.pts[1]);
+    if (s.g) return {closed: true, pts: circ(c, V.len(V.sub(e, c)), 64).map(J)};
+    return {closed: true, pts: ellPts(c, Math.max(3, Math.abs(e[0] - c[0])), Math.max(3, Math.abs(e[1] - c[1])), 64)};
+  }
+  if (s.type === 'zone') { const a = pl.P(s.pts[0]), b = pl.P(s.pts[1]); return {closed: true, pts: [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(J)}; }
+  if (s.type === 'area') return {closed: s.pts.length > 2, pts: s.pts.map(pl.P).map(J)};
+  if (s.type === 'pointer') return {closed: true, pts: pointerTri(s, W, H, Hm)};
+  return {closed: false, pts: linePath(s, pl).map(J)};
+}
+function shapeHit(s, p, W, H, Hm) {
+  if (s.g && !Hm) return false;
+  const P = [p.x * W, p.y * H];
+  if (s.type === 'text') { const b = textBox(dctx, W, H, s); return P[0] >= b.x && P[0] <= b.x + b.w && P[1] >= b.y && P[1] <= b.y + b.h; }
+  if (s.type === 'measure') { const L = measureLabel(s, W, H, Hm); if (Math.hypot(P[0] - L.mid[0], P[1] - L.mid[1] + H * .03) < H * .03) return true; }
+  const o = outlinePx(s, W, H, Hm), q = o.pts, tol = Math.max(9, lw(s, H));
+  if (q.some(a => !isFinite(a[0]))) return false;
+  if (o.closed && inPoly(P, q)) return true;
+  for (let i = 1; i < q.length + (o.closed ? 1 : 0); i++) { const a = q[i - 1], b = q[i % q.length]; if (segDist(P[0], P[1], a[0], a[1], b[0], b[1]) < tol) return true; }
+  return q.length === 1 && Math.hypot(P[0] - q[0][0], P[1] - q[0][1]) < tol;
+}
+function hitShape(p) { for (let i = D.shapes.length - 1; i >= 0; i--) if (shapeHit(D.shapes[i], p, content.w, content.h, curHm())) return i; return -1; }
+function hitHandle(s, p) {
+  const hs = handlesOf(s, content.w, content.h, curHm());
+  for (let k = hs.length - 1; k >= 0; k--) if (Math.hypot(hs[k].x - p.x * content.w, hs[k].y - p.y * content.h) < 14) return hs[k].i;
+  return null;
+}
+
+/* ---------- shapes, undo ---------- */
+function mkShape(type, pts, g) {
+  const s = {id: uid(), type, pts, g, color: D.def.color, w: D.def.w, op: D.def.op, keyed: type !== 'text' && type !== 'pointer' && D.def.keyed};
+  return s;
+}
+function snapshot() { D.undo.push(JSON.stringify(D.shapes)); if (D.undo.length > 150) D.undo.shift(); D.redo = []; }
+function undo() { if (D.multi != null) finishMulti(); if (!D.undo.length) return; D.redo.push(JSON.stringify(D.shapes)); D.shapes = JSON.parse(D.undo.pop()); D.sel = -1; renderProps(); drawOverlay(); }
+function redo() { if (!D.redo.length) return; D.undo.push(JSON.stringify(D.shapes)); D.shapes = JSON.parse(D.redo.pop()); D.sel = -1; renderProps(); drawOverlay(); }
+function deleteSel() { if (D.sel < 0) return; snapshot(); D.shapes.splice(D.sel, 1); D.sel = -1; D.multi = null; renderProps(); drawOverlay(); }
+function finishMulti() {
+  const i = D.multi; D.multi = null; D.hover = null; if (i == null || !D.shapes[i]) return;
+  const s = D.shapes[i], W = content.w, H = content.h, Hm = curHm();
+  const px = m => s.g ? gp(m, W, H) : {x: m.x * W, y: m.y * H};
+  s.pts = s.pts.filter((m, k) => !k || Math.hypot(px(m).x - px(s.pts[k - 1]).x, px(m).y - px(s.pts[k - 1]).y) > 4);
+  if (s.pts.length < (s.type === 'area' ? 3 : 2)) { D.shapes.splice(i, 1); D.undo.pop(); D.sel = -1; }
+  renderProps(); drawOverlay();
+}
+// 2D <-> pitch conversion of a shape
+function convertShape(s, toGround) {
+  const Hm = D.cc.Hm, Hi = D.cc.Hi;
+  const up = m => { const q = proj(Hm, m.x, m.y); return {x: q.u, y: q.v}; }, down = m => unproj(Hi, m.x, m.y);
+  if (s.type === 'ring' || s.type === 'spot') {
+    if (toGround) {
+      const c = down(s.pts[0]), e = down({x: s.pts[0].x + Math.abs(s.pts[1].x - s.pts[0].x), y: s.pts[0].y}), r = Math.hypot(e.x - c.x, e.y - c.y);
+      s.pts = [c, {x: c.x + r, y: c.y}];
+    } else {
+      const r = Math.hypot(s.pts[1].x - s.pts[0].x, s.pts[1].y - s.pts[0].y), q = circ([s.pts[0].x, s.pts[0].y], r, 36).map(([x, y]) => up({x, y}));
+      const xs = q.map(p => p.x), ys = q.map(p => p.y), c = {x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2};
+      s.pts = [c, {x: Math.max(...xs), y: Math.max(...ys)}];
+    }
+  } else s.pts = s.pts.map(toGround ? down : up);
+  s.g = toGround;
+}
+
+/* ---------- pitch calibration ---------- */
+function recalcCal() { D.cc = calcCal(D.cal.pts); }
 function afterCalChange() {
   const was = D.cc.ok; recalcCal();
-  if (!was && D.cc.ok) { D.ground = true; toast('Pitch calibrated. Drawings now sit on the grass (G to switch)'); }
-  updateCalUI(); updateDrawBar(); drawOverlay();
+  if (!was && D.cc.ok) toast('Pitch calibrated. New effects sit on the pitch');
+  updateCalUI(); renderProps(); drawOverlay();
 }
+const calHit = p => D.cal.pts.find(q => Math.hypot((q.x - p.x) * content.w, (q.y - p.y) * content.h) < 12);
 function placePoint(p) {
-  const id = D.calSel || $('#calLM').value; if (!id) return;
+  const id = D.calSel; if (!id) return;
   const ex = D.cal.pts.find(q => q.id === id);
   if (ex) { ex.x = p.x; ex.y = p.y; } else D.cal.pts.push({id, x: p.x, y: p.y});
-  D.calLast = id; D.calSel = nextUnplaced(id) || id;
+  D.calLast = id; D.calSel = null;
   afterCalChange();
 }
-function removeLastPoint() {
-  if (!D.cal.pts.length) return;
-  const i = D.cal.pts.findIndex(q => q.id === D.calLast); D.cal.pts.splice(i >= 0 ? i : D.cal.pts.length - 1, 1);
+function removeCalPoint() {
+  const id = D.calSel && D.cal.pts.some(q => q.id === D.calSel) ? D.calSel : D.calLast || D.cal.pts[D.cal.pts.length - 1]?.id;
+  if (!id) return;
+  D.cal.pts = D.cal.pts.filter(q => q.id !== id); D.calSel = null;
   D.calLast = D.cal.pts.length ? D.cal.pts[D.cal.pts.length - 1].id : null; afterCalChange();
+}
+function copyLastCal() {
+  const prev = (game?.frames || []).filter(f => f.id !== D.frameId && (f.cal?.pts?.length || 0) >= 4).sort((a, b) => Math.abs(a.t - D.t) - Math.abs(b.t - D.t))[0];
+  if (!prev) { toast('No other frame is calibrated yet'); return; }
+  D.cal.pts = clone(prev.cal.pts); D.calSel = null; D.calLast = null; afterCalChange();
+  toast(`Copied from ${fmt(prev.t, true)}. Drag points to match this frame`);
+}
+function buildPitchSvg() {
+  const lines = PITCH_LINES.map(l => `<polyline points="${l.map(p => p.join(',')).join(' ')}"/>`).join('');
+  $('#pitchSvg').innerHTML = `<rect x="-3" y="-3" width="111" height="74" rx="1.5" class="turf"/><g class="pl">${lines}</g>` +
+    LM.map(l => `<g class="lm" data-id="${l.id}"><title>${l.name}</title><circle cx="${l.X}" cy="${l.Y}" r="3.2" class="hit"/><circle cx="${l.X}" cy="${l.Y}" r="1.7" class="dot"/></g>`).join('');
+}
+$('#pitchSvg').addEventListener('click', e => {
+  const g = e.target.closest('.lm'); if (!g) return;
+  D.calSel = D.calSel === g.dataset.id ? null : g.dataset.id; updateCalUI(); drawOverlay();
+});
+function updateCalUI() {
+  const placed = new Map(D.cal.pts.map((p, i) => [p.id, i + 1]));
+  $$('#pitchSvg .lm').forEach(g => { g.classList.toggle('placed', placed.has(g.dataset.id)); g.classList.toggle('sel', g.dataset.id === D.calSel); });
+  const sel = LM_BY_ID[D.calSel];
+  $('#calStep').innerHTML = sel ? `Now click <b>${sel.name}</b> in the video` : 'Click a point on the pitch above';
+  const st = $('#calStatus'), cc = D.cc, n = D.cal.pts.length;
+  if (cc.ok) { st.className = cc.rms < 6 ? 'good' : cc.rms < 15 ? 'ok' : 'bad'; st.textContent = `Calibrated · ${n} points · fit error ${cc.rms.toFixed(1)} px${cc.rms >= 15 ? ' · re-check points' : n < 6 ? ' · more points = better check' : ''}`; }
+  else if (cc.line) { st.className = 'bad'; st.textContent = `${n} points, but they sit in a line. Add one off it`; }
+  else { st.className = ''; st.textContent = `${n} of 4 points`; }
+  $('#bCal').classList.toggle('on', D.calMode); $('#bCal').classList.toggle('done', hasCal());
+  updateBadge();
 }
 function drawCalGuide(ctx, W, H) {
   const cc = D.cc;
@@ -850,86 +1298,22 @@ function drawCalGuide(ctx, W, H) {
   ctx.shadowBlur = 0; ctx.font = '700 12px "Barlow Condensed", sans-serif'; ctx.textBaseline = 'middle';
   D.cal.pts.forEach((p, i) => {
     const x = p.x * W, y = p.y * H, lm = LM_BY_ID[p.id]; if (!lm) return;
-    ctx.fillStyle = '#FFD60A'; ctx.strokeStyle = p.id === D.calLast ? '#fff' : '#E3001B'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    const t = `${i + 1} ${lm.name.replace(' · ', ' ')}`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(t, x + 9, y - 9); ctx.fillStyle = '#fff'; ctx.fillText(t, x + 9, y - 9);
+    const hot = p.id === D.calSel || p.id === D.calLast;
+    ctx.fillStyle = '#E3001B'; ctx.strokeStyle = hot ? '#FFD60A' : '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const t = `${i + 1} ${lm.name.replace(' · ', ' ')}`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(t, x + 10, y - 10); ctx.fillStyle = '#fff'; ctx.fillText(t, x + 10, y - 10);
   });
   ctx.restore();
 }
 
-/* ---------- ground-plane drawing ---------- */
-const GW = {S: .35, M: .6, L: .9}; // arrow width on the pitch, metres
-function circPts(cx, cy, r, n = 72) { return Array.from({length: n}, (_, i) => [cx + r * Math.cos(i / n * 2 * Math.PI), cy + r * Math.sin(i / n * 2 * Math.PI)]); }
-function addPoly(ctx, Hm, W, H, pts) {
-  const q = pts.map(([X, Y]) => proj(Hm, X, Y));
-  if (q.some(p => !(p.w > 1e-3) || Math.abs(p.u) > 30 || Math.abs(p.v) > 30)) return false;
-  q.forEach((p, i) => i ? ctx.lineTo(p.u * W, p.v * H) : ctx.moveTo(p.u * W, p.v * H));
-  ctx.closePath(); return true;
-}
-function arrowPolys(s) {
-  const a = s.p1, b = s.p2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-  if (len < .05) return [];
-  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux, ww = GW[s.w || 'M'], hw = ww / 2;
-  const head = s.type === 'arrow' ? Math.min(len * .5, ww * 4.2) : 0, end = len - head * .85;
-  const P = (t, off) => [a.x + ux * t + nx * off, a.y + uy * t + ny * off];
-  const segs = [];
-  if (s.dashed) { const dash = ww * 2.6, gap = ww * 2; for (let t = 0; t < end; t += dash + gap) { const t1 = Math.min(end, t + dash); if (t1 - t > ww * .5) segs.push([P(t, hw), P(t1, hw), P(t1, -hw), P(t, -hw)]); } }
-  else segs.push([P(0, hw), P(end, hw), P(end, -hw), P(0, -hw)]);
-  if (head) { const c = len - head, hh = ww * 1.5; segs.push([[b.x, b.y], P(c, hh), P(c, -hh)]); }
-  return segs;
-}
-function drawGround(ctx, W, H, s, Hm) {
-  const t = s.type, w = lw(s, H);
-  ctx.save(); ctx.fillStyle = s.color; ctx.strokeStyle = s.color; ctx.lineJoin = 'round';
-  if (t === 'arrow' || t === 'line') { ctx.beginPath(); arrowPolys(s).forEach(p => addPoly(ctx, Hm, W, H, p)); ctx.fill(); }
-  else if (t === 'measure') {
-    ctx.beginPath(); arrowPolys({...s, type: 'line', w: 'S', dashed: false}).forEach(p => addPoly(ctx, Hm, W, H, p));
-    for (const e of [s.p1, s.p2]) addPoly(ctx, Hm, W, H, circPts(e.x, e.y, .42, 24));
-    ctx.fill();
-  } else if (t === 'ring' || t === 'spot') {
-    const c = s.p1, r = Math.hypot(s.p2.x - c.x, s.p2.y - c.y), hw = GW[s.w || 'M'] * .4;
-    if (r > .3) {
-      if (t === 'spot') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.rect(0, 0, W, H); addPoly(ctx, Hm, W, H, circPts(c.x, c.y, r)); ctx.fill('evenodd'); }
-      else { ctx.globalAlpha = .18; ctx.beginPath(); addPoly(ctx, Hm, W, H, circPts(c.x, c.y, r)); ctx.fill(); ctx.globalAlpha = 1; }
-      ctx.fillStyle = s.color; ctx.beginPath();
-      addPoly(ctx, Hm, W, H, circPts(c.x, c.y, r + hw)); addPoly(ctx, Hm, W, H, circPts(c.x, c.y, Math.max(.05, r - hw)));
-      ctx.fill('evenodd');
-    }
-  } else if (t === 'zone') {
-    const q = [[s.p1.x, s.p1.y], [s.p2.x, s.p1.y], [s.p2.x, s.p2.y], [s.p1.x, s.p2.y]];
-    ctx.globalAlpha = .24; ctx.beginPath(); addPoly(ctx, Hm, W, H, q); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.lineWidth = w * .7; ctx.setLineDash([w * 2, w * 1.6]); ctx.beginPath(); addPoly(ctx, Hm, W, H, q); ctx.stroke();
-  }
-  ctx.restore();
-}
-function drawTop(ctx, W, H, s, Hm) {
-  if (!s.g) return drawShape(ctx, W, H, s);
-  if (s.type !== 'measure' || !Hm) return;
-  const q = proj(Hm, (s.p1.x + s.p2.x) / 2, (s.p1.y + s.p2.y) / 2); if (!(q.w > 1e-3)) return;
-  const ps = {type: 'text', text: `${Math.hypot(s.p2.x - s.p1.x, s.p2.y - s.p1.y).toFixed(1)} m`, color: s.color, w: 'S', keepCase: true, p1: {x: q.u, y: q.v}};
-  const b = textBox(ctx, W, H, ps);
-  ps.p1 = {x: q.u - b.w / 2 / W, y: q.v - b.h * 1.5 / H}; ps.p2 = {...ps.p1};
-  drawShape(ctx, W, H, ps);
-}
-function hitGround(s, p, px, py, W, H) {
-  if (!hasCal()) return false;
-  const a = gp(s.p1, W, H), b = gp(s.p2, W, H);
-  if (s.type === 'arrow' || s.type === 'line' || s.type === 'measure') return segDist(px, py, a.x, a.y, b.x, b.y) < Math.max(10, lw(s, H));
-  const m = toPitch(p), d = Math.hypot(m.x - s.p1.x, m.y - s.p1.y);
-  if (s.type === 'ring' || s.type === 'spot') { const r = Math.hypot(s.p2.x - s.p1.x, s.p2.y - s.p1.y); return s.type === 'spot' ? d <= r * 1.1 : (Math.abs(d - r) < 1 || d < r * .45); }
-  if (s.type === 'zone') return m.x >= Math.min(s.p1.x, s.p2.x) - .8 && m.x <= Math.max(s.p1.x, s.p2.x) + .8 && m.y >= Math.min(s.p1.y, s.p2.y) - .8 && m.y <= Math.max(s.p1.y, s.p2.y) + .8;
-  return false;
-}
-
 /* ---------- grass key ---------- */
-const K = {img: null, ana: null, maskCv: null, viewCv: null, view: false, layer: null, raf: 0};
-function defaultKey() { return {on: false, samples: [], tol: .5, soft: .4}; }
 function rgb2hsv(r, g, b) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   let h = 0;
   if (d > 0) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
   return [h, mx ? d / mx : 0, mx / 255];
 }
+function hsv2rgb(h, s, v) { const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); }; return [f(5), f(3), f(1)]; }
 function ensureAna() {
   if (K.img) return;
   const vw = video.videoWidth, vh = video.videoHeight, aw = Math.min(vw, 960), ah = Math.round(aw * vh / vw);
@@ -939,7 +1323,7 @@ function ensureAna() {
   K.img = x.getImageData(0, 0, aw, ah);
 }
 function autoSamples(src) {
-  const {data, width, height} = src, bins = new Float32Array(72);
+  const {data} = src, bins = new Float32Array(72);
   for (let i = 0; i < data.length; i += 8) {
     const [h, s, v] = rgb2hsv(data[i], data[i + 1], data[i + 2]);
     if (s > .2 && v > .1 && h >= 50 && h < 185) bins[(h / 5) | 0] += s * v;
@@ -955,29 +1339,35 @@ function autoSamples(src) {
   if (px.length < 50) return [];
   px.sort((a, b) => a[2] - b[2]);
   const mean = arr => arr.reduce((m, p) => [m[0] + p[0] / arr.length, m[1] + p[1] / arr.length, m[2] + p[2] / arr.length], [0, 0, 0]);
-  const half = px.length >> 1, lo = mean(px.slice(0, half)), hi = mean(px.slice(half));
-  return [{h: lo[0], s: lo[1], v: lo[2]}, {h: hi[0], s: hi[1], v: hi[2]}];
+  const half = px.length >> 1;
+  return [mean(px.slice(0, half)), mean(px.slice(half))].map(([h, s, v]) => ({h, s, v, rgb: hsv2rgb(h, s, v)}));
 }
 function sampleAt(src, nx, ny) {
   const {data, width, height} = src, cx = Math.round(nx * (width - 1)), cy = Math.round(ny * (height - 1));
   let r = 0, g = 0, b = 0, n = 0;
   for (let y = Math.max(0, cy - 3); y <= Math.min(height - 1, cy + 3); y++) for (let x = Math.max(0, cx - 3); x <= Math.min(width - 1, cx + 3); x++) { const i = (y * width + x) * 4; r += data[i]; g += data[i + 1]; b += data[i + 2]; n++; }
-  const [h, s, v] = rgb2hsv(r / n, g / n, b / n); return {h, s, v};
+  r /= n; g /= n; b /= n;
+  const [h, s, v] = rgb2hsv(r, g, b); return {h, s, v, rgb: [Math.round(r), Math.round(g), Math.round(b)]};
 }
-// mode 'mask': white, alpha = how grassy (keeps the graphic). mode 'view': magenta tint on everything the key cuts out.
+// mode 'mask': alpha = how grassy (keeps keyed effects). mode 'view': magenta tint over everything the key protects.
 function buildMask(src, key, mode) {
-  const {data, width, height} = src, out = new ImageData(width, height), o = out.data, sm = key.samples;
+  const {data, width, height} = src, out = new ImageData(width, height), o = out.data, sm = key.samples, ex = key.excl || [];
   if (!sm.length) { if (mode === 'mask') o.fill(255); return out; }
   let hLo = 360, hHi = -1, sMin = 1, vMin = 1;
   for (const s of sm) { hLo = Math.min(hLo, s.h); hHi = Math.max(hHi, s.h); sMin = Math.min(sMin, s.s); vMin = Math.min(vMin, s.v); }
   const tolDeg = 8 + key.tol * 48, fe = Math.max(2, tolDeg * (.15 + key.soft * 1.1));
   const sThr = Math.max(.06, sMin * (.75 - .5 * key.tol)), sF = sThr * (.2 + key.soft * .8);
   const vThr = Math.max(.05, vMin * (.55 - .4 * key.tol));
+  const exH = 6 + key.tol * 10;
   for (let i = 0, n = width * height * 4; i < n; i += 4) {
     const [h, s, v] = rgb2hsv(data[i], data[i + 1], data[i + 2]);
     const dh = h < hLo ? hLo - h : h > hHi ? h - hHi : 0;
-    const mh = Math.min(1, Math.max(0, (tolDeg + fe / 2 - dh) / fe)), ms = Math.min(1, Math.max(0, (s - (sThr - sF / 2)) / sF)), mv = Math.min(1, Math.max(0, (v - vThr) / .08));
-    const m = mh * ms * mv;
+    let m = Math.min(1, Math.max(0, (tolDeg + fe / 2 - dh) / fe)) * Math.min(1, Math.max(0, (s - (sThr - sF / 2)) / sF)) * Math.min(1, Math.max(0, (v - vThr) / .08));
+    for (let j = 0; j < ex.length && m > 0; j++) {
+      const e = ex[j], hd = Math.min(Math.abs(h - e.h), 360 - Math.abs(h - e.h));
+      const d = Math.hypot(hd / exH, (s - e.s) / .16, (v - e.v) / .16);
+      m *= Math.min(1, Math.max(0, (d - .8) / .5));
+    }
     if (mode === 'mask') { o[i] = o[i + 1] = o[i + 2] = 255; o[i + 3] = m * 255; }
     else { o[i] = 255; o[i + 1] = 0; o[i + 2] = 170; o[i + 3] = (1 - m) * 170; }
   }
@@ -986,310 +1376,264 @@ function buildMask(src, key, mode) {
 function putCv(cv, img) { cv.width = img.width; cv.height = img.height; cv.getContext('2d').putImageData(img, 0, 0); return cv; }
 function rebuildKey() {
   K.raf = 0;
-  if (D.on && D.key.on && !D.key.samples.length) { ensureAna(); D.key.samples = autoSamples(K.img); if (!D.key.samples.length) { D.key.on = false; toast('No grass found. Use Add grass sample'); } else keySave(); }
-  if (!D.on || !D.key.samples.length || (!D.key.on && !K.view)) { K.maskCv = K.viewCv = null; updateKeyUI(); drawOverlay(); return; }
+  if (!D.on) return;
+  if (!D.key.samples.length || (!D.key.on && !K.view)) { K.maskCv = K.viewCv = null; drawOverlay(); return; }
   ensureAna();
   K.maskCv = D.key.on ? putCv(K.maskCv || document.createElement('canvas'), buildMask(K.img, D.key, 'mask')) : null;
   K.viewCv = K.view ? putCv(K.viewCv || document.createElement('canvas'), buildMask(K.img, D.key, 'view')) : null;
-  updateKeyUI(); drawOverlay();
-}
-function scheduleKey() { if (!K.raf) K.raf = requestAnimationFrame(rebuildKey); }
-function keySave() { if (game) { game.keyDef = clone(D.key); persist(); } }
-function keyChanged() { keySave(); scheduleKey(); updateKeyUI(); }
-function updateKeyUI() {
-  $('#kOn').classList.toggle('on', D.key.on); $('#kOn').textContent = D.key.on ? 'Key on' : 'Key off';
-  $('#kView').classList.toggle('on', K.view); $('#kPick').classList.toggle('on', D.pick);
-  $('#kTol').value = Math.round(D.key.tol * 100); $('#kSoft').value = Math.round(D.key.soft * 100);
-  const n = D.key.samples.length;
-  $('#kHint').textContent = D.pick ? 'Click a patch of grass on the frame' : `${n} grass sample${n === 1 ? '' : 's'}`;
-}
-function toggleKeyPanel() { document.body.classList.toggle('key-open'); updateDrawBar(); }
-function toggleGround() { if (!hasCal()) { toast('Calibrate the pitch first (P)'); return; } D.ground = !D.ground; updateDrawBar(); toast(D.ground ? 'Ground: drawings sit on the pitch' : 'Ground off: flat drawings'); }
-$('#dGround').onclick = toggleGround; $('#dKey').onclick = toggleKeyPanel;
-$('#calLM').onchange = e => { D.calSel = e.target.value; };
-$('#calRemove').onclick = removeLastPoint;
-$('#calClear').onclick = () => { D.cal.pts = []; D.calLast = null; D.calSel = null; afterCalChange(); };
-$('#kOn').onclick = () => { D.key.on = !D.key.on; keyChanged(); };
-$('#kAuto').onclick = () => { ensureAna(); const s = autoSamples(K.img); if (!s.length) { toast('No grass found. Use Add grass sample'); return; } D.key.samples = s; keyChanged(); };
-$('#kPick').onclick = () => { D.pick = !D.pick; updateKeyUI(); };
-$('#kView').onclick = () => { K.view = !K.view; scheduleKey(); updateKeyUI(); };
-for (const [id, k] of [['#kTol', 'tol'], ['#kSoft', 'soft']]) { $(id).addEventListener('input', e => { D.key[k] = e.target.value / 100; keyChanged(); }); $(id).addEventListener('change', e => e.target.blur()); }
-
-function layoutCanvas() {
-  const r = stage.getBoundingClientRect();
-  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
-  const s = Math.min(r.width / vw, r.height / vh);
-  const w = vw * s, h = vh * s;
-  content = {x: (r.width - w) / 2, y: (r.height - h) / 2, w, h};
-  const dpr = devicePixelRatio || 1;
-  Object.assign(dc.style, {left: content.x + 'px', top: content.y + 'px', width: w + 'px', height: h + 'px'});
-  dc.width = Math.max(1, Math.round(w * dpr)); dc.height = Math.max(1, Math.round(h * dpr));
   drawOverlay();
 }
-new ResizeObserver(() => { layoutCanvas(); sizeTimeline(); }).observe(stage);
-
-function drawOverlay() {
-  const dpr = devicePixelRatio || 1;
-  dctx.setTransform(1, 0, 0, 1, 0, 0);
-  dctx.clearRect(0, 0, dc.width, dc.height);
-  if (!D.on) return;
-  const cw = dc.width, ch = dc.height;
-  if (hasCal() && D.shapes.some(s => s.g)) {
-    if (!K.layer) K.layer = document.createElement('canvas');
-    if (K.layer.width !== cw || K.layer.height !== ch) { K.layer.width = cw; K.layer.height = ch; }
-    const lx = K.layer.getContext('2d');
-    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, cw, ch);
-    lx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    D.shapes.forEach(s => s.g && drawGround(lx, content.w, content.h, s, D.cc.Hm));
-    if (D.key.on && K.maskCv) { lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(K.maskCv, 0, 0, cw, ch); lx.globalCompositeOperation = 'source-over'; }
-    dctx.drawImage(K.layer, 0, 0);
-  }
-  if (K.view && K.viewCv) dctx.drawImage(K.viewCv, 0, 0, cw, ch);
-  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (D.tool === 'cal') drawCalGuide(dctx, content.w, content.h);
-  renderShapes(dctx, content.w, content.h, D.shapes, D.sel, hasCal() ? D.cc.Hm : null);
+function scheduleKey() { if (!K.raf) K.raf = requestAnimationFrame(rebuildKey); }
+function keyChanged() { if (game) { game.keyDef = clone(D.key); persist(); } scheduleKey(); updateKeyUI(); }
+function autoKey() {
+  ensureAna(); const s = autoSamples(K.img);
+  if (!s.length) { toast('No grass found. Use + Add colour and click the grass'); return false; }
+  D.key.samples = s; return true;
 }
-const lw = (s, H) => Math.max(1.5, WEIGHTS[s.w || 'M'] * H);
-function ell(ctx, x1, y1, x2, y2) {
-  ctx.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.max(1, Math.abs(x2 - x1) / 2), Math.max(1, Math.abs(y2 - y1) / 2), 0, 0, Math.PI * 2);
+function toggleKey() {
+  if (!D.key.on) { if (!D.key.samples.length && !autoKey()) { showPTab('key'); return; } D.key.on = true; showPTab('key'); toast('Key on. Keyed effects go under the players'); }
+  else { D.key.on = false; D.pick = null; }
+  keyChanged();
 }
-function textBox(ctx, W, H, s) {
-  const fs = H * TEXT_SIZE[s.w || 'M'];
-  ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`;
-  const txt = s.keepCase ? (s.text || '') : (s.text || '').toUpperCase();
-  const padX = fs * .38, padY = fs * .16;
-  const w = ctx.measureText(txt).width + padX * 2, h = fs * 1.05 + padY * 2;
-  return {x: s.p1.x * W, y: s.p1.y * H, w, h, fs, txt, padX, padY};
-}
-function drawShape(ctx, W, H, s) {
-  const x1 = s.p1.x * W, y1 = s.p1.y * H, x2 = s.p2.x * W, y2 = s.p2.y * H, w = lw(s, H);
-  ctx.save();
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = w;
-  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = w * 1.3;
-  if (s.type === 'arrow' || s.type === 'line') {
-    const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
-    const head = s.type === 'arrow' ? Math.min(len * .45, Math.max(w * 4.5, H * .03)) : 0;
-    const ex = x2 - Math.cos(ang) * head * .75, ey = y2 - Math.sin(ang) * head * .75;
-    if (s.dashed) ctx.setLineDash([w * 2.2, w * 2.1]);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(head ? ex : x2, head ? ey : y2); ctx.stroke();
-    ctx.setLineDash([]);
-    if (head) {
-      ctx.beginPath(); ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - Math.cos(ang - .42) * head, y2 - Math.sin(ang - .42) * head);
-      ctx.lineTo(x2 - Math.cos(ang + .42) * head, y2 - Math.sin(ang + .42) * head);
-      ctx.closePath(); ctx.fill();
-    }
-  } else if (s.type === 'ring') {
-    ctx.beginPath(); ell(ctx, x1, y1, x2, y2); ctx.stroke();
-  } else if (s.type === 'spot') {
-    ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ell(ctx, x1, y1, x2, y2); ctx.fill('evenodd');
-    ctx.shadowBlur = w * 1.3; ctx.beginPath(); ell(ctx, x1, y1, x2, y2); ctx.stroke();
-  } else if (s.type === 'zone') {
-    const rx = Math.min(x1, x2), ry = Math.min(y1, y2), rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
-    ctx.shadowBlur = 0; ctx.fillStyle = hexA(s.color, .22); ctx.fillRect(rx, ry, rw, rh);
-    ctx.lineWidth = w * .7; ctx.setLineDash([w * 2, w * 1.6]); ctx.strokeRect(rx, ry, rw, rh);
-  } else if (s.type === 'text') {
-    const b = textBox(ctx, W, H, s);
-    ctx.shadowBlur = w; ctx.fillStyle = s.color;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(b.x, b.y, b.w, b.h, b.fs * .18) : ctx.rect(b.x, b.y, b.w, b.h); ctx.fill();
-    ctx.shadowBlur = 0; ctx.fillStyle = isLight(s.color) ? '#1A1A1A' : '#FFFFFF';
-    ctx.textBaseline = 'middle'; ctx.fillText(b.txt, b.x + b.padX, b.y + b.h / 2 + b.fs * .04);
-  }
-  ctx.restore();
-}
-function drawSelection(ctx, W, H, s) {
-  if (s.g) {
-    if (!hasCal()) return;
-    ctx.save();
-    for (const m of [s.p1, s.p2]) { const q = gp(m, W, H); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#E3001B'; ctx.lineWidth = 2; ctx.fillRect(q.x - 5, q.y - 5, 10, 10); ctx.strokeRect(q.x - 5, q.y - 5, 10, 10); }
-    ctx.restore(); return;
-  }
-  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
-  let bx, by, bw, bh;
-  if (s.type === 'text') { const b = textBox(ctx, W, H, s); bx = b.x; by = b.y; bw = b.w; bh = b.h; }
-  else { bx = Math.min(s.p1.x, s.p2.x) * W; by = Math.min(s.p1.y, s.p2.y) * H; bw = Math.abs(s.p2.x - s.p1.x) * W; bh = Math.abs(s.p2.y - s.p1.y) * H; }
-  ctx.strokeRect(bx - 4, by - 4, bw + 8, bh + 8); ctx.setLineDash([]);
-  if (s.type !== 'text') for (const p of [s.p1, s.p2]) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#E3001B'; ctx.lineWidth = 2; ctx.fillRect(p.x * W - 5, p.y * H - 5, 10, 10); ctx.strokeRect(p.x * W - 5, p.y * H - 5, 10, 10); }
-  ctx.restore();
-}
-function renderShapes(ctx, W, H, shapes, sel, Hm) {
-  shapes.forEach(s => drawTop(ctx, W, H, s, Hm));
-  if (sel >= 0 && shapes[sel]) drawSelection(ctx, W, H, shapes[sel]);
+function setPick(m) { D.pick = D.pick === m ? null : m; updateKeyUI(); }
+function updateKeyUI() {
+  const k = D.key;
+  $('#bKey').classList.toggle('on', k.on);
+  $('#kOn').classList.toggle('on', k.on); $('#kOn').textContent = k.on ? 'Key on' : 'Key off';
+  $('#kView').classList.toggle('on', K.view);
+  $('#kPickAdd').classList.toggle('on', D.pick === 'add'); $('#kPickRem').classList.toggle('on', D.pick === 'remove');
+  const chip = (s, i, l) => `<span class="chip" style="background:rgb(${(s.rgb || hsv2rgb(s.h, s.s, s.v)).join(',')})" title="Remove"><button data-l="${l}" data-i="${i}">×</button></span>`;
+  $('#kAddChips').innerHTML = k.samples.map((s, i) => chip(s, i, 'samples')).join('') || '<span class="muted">None yet</span>';
+  $('#kRemChips').innerHTML = (k.excl || []).map((s, i) => chip(s, i, 'excl')).join('') || '<span class="muted">None</span>';
+  $('#kTol').value = Math.round(k.tol * 100); $('#kSoft').value = Math.round(k.soft * 100);
+  document.body.classList.toggle('picking', !!D.pick);
+  updateBadge();
 }
 
-// hit testing in display pixels
-function segDist(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
-  const t = l2 ? clamp(((px - x1) * dx + (py - y1) * dy) / l2, 0, 1) : 0;
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+/* ---------- panels ---------- */
+function renderFxGrid() {
+  $('#fxGrid').innerHTML = FX.map(f => `<button class="fx" data-fx="${f.id}" title="${f.name} (${f.key.toUpperCase()})">${svgIcon(f.id)}<span>${f.short || f.name}</span></button>`).join('');
 }
-function hitShape(p) {
-  const W = content.w, H = content.h, px = p.x * W, py = p.y * H;
-  for (let i = D.shapes.length - 1; i >= 0; i--) {
-    const s = D.shapes[i];
-    if (s.g) { if (hitGround(s, p, px, py, W, H)) return i; continue; }
-    const x1 = s.p1.x * W, y1 = s.p1.y * H, x2 = s.p2.x * W, y2 = s.p2.y * H, tol = Math.max(9, lw(s, H));
-    if (s.type === 'arrow' || s.type === 'line') { if (segDist(px, py, x1, y1, x2, y2) < tol) return i; }
-    else if (s.type === 'ring' || s.type === 'spot') {
-      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = Math.max(1, Math.abs(x2 - x1) / 2), ry = Math.max(1, Math.abs(y2 - y1) / 2);
-      const n = Math.sqrt(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2);
-      if (s.type === 'spot' ? n <= 1.15 : Math.abs(n - 1) * Math.min(rx, ry) < tol || n < .5) return i;
-    } else if (s.type === 'zone') {
-      if (px >= Math.min(x1, x2) - tol && px <= Math.max(x1, x2) + tol && py >= Math.min(y1, y2) - tol && py <= Math.max(y1, y2) + tol) return i;
-    } else if (s.type === 'text') {
-      const b = textBox(dctx, W, H, s); if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return i;
-    }
+function showPTab(tab) {
+  D.tab = tab; D.calMode = tab === 'pitch';
+  if (tab !== 'key') D.pick = null;
+  if (D.calMode && D.multi != null) finishMulti();
+  $$('#propPanel .ptabs button').forEach(b => b.classList.toggle('on', b.dataset.ptab === tab));
+  $('#pFx').classList.toggle('on', tab === 'fx'); $('#pKey').classList.toggle('on', tab === 'key'); $('#pPitch').classList.toggle('on', tab === 'pitch');
+  updateKeyUI(); updateCalUI(); renderProps(); drawOverlay();
+}
+function toggleCal() { showPTab(D.calMode ? 'fx' : 'pitch'); }
+function setTool(t) {
+  commitText(); if (D.multi != null) finishMulti();
+  D.tool = t; if (t !== 'select') D.sel = -1;
+  document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + t;
+  if (D.tab !== 'fx') showPTab('fx'); else { renderProps(); drawOverlay(); }
+}
+function renderProps() {
+  const s = D.sel >= 0 ? D.shapes[D.sel] : null, type = s ? s.type : D.tool, fx = FX_BY[type] || FX_BY.select, src = s || D.def;
+  $$('#fxGrid .fx').forEach(b => b.classList.toggle('on', b.dataset.fx === D.tool && !D.calMode));
+  $('#pTitle').innerHTML = `${esc(fx.name)}${s ? ' <span class="muted">· selected</span>' : ''}`;
+  $('#pHint').textContent = s ? 'Changes apply to the selected effect.' : fx.hint || '';
+  $$('#pSw .sw').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === (src.color || '').toLowerCase()));
+  $('#pColor').value = src.color || '#FFD60A';
+  $$('#pSize button').forEach(b => b.classList.toggle('on', b.dataset.w === (src.w || 'M')));
+  $('#pOp').value = Math.round((src.op ?? 1) * 100); $('#pOpV').textContent = $('#pOp').value + '%';
+  const noKey = type === 'text' || type === 'pointer' && !s;
+  $('#pKeyed').checked = s ? !!s.keyed : D.def.keyed; $('#pKeyed').disabled = type === 'text';
+  $('#pFlat').checked = s ? !s.g : (D.def.flat || !hasCal());
+  $('#pFlat').disabled = !hasCal() || !!fx.groundOnly || type === 'text';
+  $('#pTextRow').style.display = s?.type === 'text' ? '' : 'none'; if (s?.type === 'text' && document.activeElement !== $('#pText')) $('#pText').value = s.text || '';
+  $('#pDel').style.display = s ? '' : 'none';
+  const hidden = hasCal() ? 0 : D.shapes.filter(x => x.g).length;
+  $('#pNote').textContent = !hasCal() ? `Not calibrated, so effects are drawn flat (2D). Press Calibrate to put them on the pitch.${hidden ? ` ${hidden} pitch effect${hidden === 1 ? ' is' : 's are'} hidden until then.` : ''}` : '';
+  void noKey; updateBadge();
+}
+function updateBadge() {
+  let t;
+  if (D.calMode) t = LM_BY_ID[D.calSel] ? `Calibrate · click ${LM_BY_ID[D.calSel].name}` : 'Calibrate · pick a point on the pitch diagram';
+  else if (D.pick) t = D.pick === 'add' ? 'Key · click grass that should be keyed' : 'Key · click a colour to keep in front';
+  else { const f = FX_BY[D.tool]; t = `${f.name} · ${f.hint}`; }
+  $('#drawBadge').textContent = t;
+}
+function setProp(k, v, noSnap) {
+  const s = D.sel >= 0 ? D.shapes[D.sel] : null;
+  if (k === 'flat') {
+    D.def.flat = v;
+    if (s && s.type !== 'text' && hasCal() && !FX_BY[s.type].groundOnly && (!s.g) !== v) { snapshot(); convertShape(s, !v); }
+  } else {
+    if (k !== 'text') D.def[k] = v;
+    if (s && !(k === 'keyed' && s.type === 'text')) { if (!noSnap) snapshot(); s[k] = v; }
   }
-  return -1;
+  renderProps(); drawOverlay();
 }
-function hitHandle(s, p) {
-  if (!s || s.type === 'text') return null;
-  const W = content.w, H = content.h;
-  if (s.g) { if (!hasCal()) return null; for (const h of ['p2', 'p1']) { const q = gp(s[h], W, H); if (Math.hypot(q.x - p.x * W, q.y - p.y * H) < 10) return h; } return null; }
-  for (const h of ['p2', 'p1']) if (Math.hypot((s[h].x - p.x) * W, (s[h].y - p.y) * H) < 10) return h;
-  return null;
-}
+$('#pSw').innerHTML = COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
+$('#pSw').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) setProp('color', b.dataset.c); });
+$('#pColor').addEventListener('change', e => setProp('color', e.target.value.toUpperCase()));
+$('#pSize').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setProp('w', b.dataset.w); });
+$('#pOp').addEventListener('pointerdown', () => { if (D.sel >= 0) snapshot(); });
+$('#pOp').addEventListener('input', e => setProp('op', e.target.value / 100, true));
+$('#pKeyed').addEventListener('change', e => setProp('keyed', e.target.checked));
+$('#pFlat').addEventListener('change', e => setProp('flat', e.target.checked));
+$('#pText').addEventListener('change', e => { const v = e.target.value.trim(); if (v) setProp('text', v); });
+$('#pText').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
+$('#pDel').onclick = deleteSel;
+$('#fxGrid').addEventListener('click', e => { const b = e.target.closest('.fx'); if (b) setTool(b.dataset.fx); });
+$$('#propPanel .ptabs button').forEach(b => b.onclick = () => showPTab(b.dataset.ptab));
+$('#bKey').onclick = toggleKey; $('#bCal').onclick = toggleCal;
+$('#kOn').onclick = toggleKey;
+$('#kAuto').onclick = () => { if (autoKey()) { D.key.on = true; keyChanged(); } };
+$('#kPickAdd').onclick = () => setPick('add'); $('#kPickRem').onclick = () => setPick('remove');
+$('#kView').onclick = () => { K.view = !K.view; scheduleKey(); updateKeyUI(); };
+$('#pKey').addEventListener('click', e => { const b = e.target.closest('.chip button'); if (!b) return; D.key[b.dataset.l].splice(+b.dataset.i, 1); if (!D.key.samples.length) D.key.on = false; keyChanged(); });
+for (const [id, k] of [['#kTol', 'tol'], ['#kSoft', 'soft']]) { $(id).addEventListener('input', e => { D.key[k] = e.target.value / 100; keyChanged(); }); $(id).addEventListener('change', e => e.target.blur()); }
+$('#calRemove').onclick = removeCalPoint;
+$('#calClear').onclick = () => { D.cal.pts = []; D.calLast = null; D.calSel = null; afterCalChange(); };
+$('#calCopy').onclick = copyLastCal;
+$('#dUndo').onclick = undo; $('#dRedo').onclick = redo;
+$('#dClear').onclick = () => { if (!D.shapes.length) return; snapshot(); D.shapes = []; D.sel = -1; D.multi = null; renderProps(); drawOverlay(); };
+$('#dClose').onclick = () => exitDraw(true);
+$('#dSave').onclick = () => saveFrame();
+$('#dJpg').onclick = () => saveCurrent();
+$('#dCopy').onclick = () => copyCurrent();
+$('#bDraw').onclick = () => D.on ? exitDraw(true) : enterDraw();
 
-function snapshot() { D.undo.push(JSON.stringify(D.shapes)); if (D.undo.length > 150) D.undo.shift(); D.redo = []; }
-function undo() { if (!D.undo.length) return; D.redo.push(JSON.stringify(D.shapes)); D.shapes = JSON.parse(D.undo.pop()); D.sel = -1; drawOverlay(); }
-function redo() { if (!D.redo.length) return; D.undo.push(JSON.stringify(D.shapes)); D.shapes = JSON.parse(D.redo.pop()); D.sel = -1; drawOverlay(); }
-
+/* ---------- enter / leave draw mode, frames ---------- */
+const sig = () => JSON.stringify([D.shapes, D.cal.pts, D.key]);
+const frameAt = t => game.frames.find(f => Math.abs(f.t - t) < 0.5 / (game.fps || 25) + 1e-3);
 function enterDraw() {
   if (!game || !video.videoWidth) return;
   video.pause(); active = null;
   D.on = true; D.t = video.currentTime;
-  const f = game.frames.find(f => Math.abs(f.t - D.t) < 0.5 / (game.fps || 25) + 1e-3);
-  D.frameId = f ? f.id : null; D.shapes = f ? clone(f.shapes) : [];
-  D.undo = []; D.redo = []; D.sel = -1; D.drag = null;
-  D.cal = {pts: clone(f?.cal?.pts || [])}; D.key = clone(f?.key || game.keyDef || defaultKey());
-  D.pick = false; D.calSel = null; D.calLast = null; K.img = null; K.view = false; K.maskCv = K.viewCv = null;
-  recalcCal(); D.ground = D.cc.ok;
+  const f = frameAt(D.t);
+  D.frameId = f ? f.id : null; D.shapes = (f ? clone(f.shapes) : []).map(normShape);
+  D.cal = {pts: clone(f?.cal?.pts || [])}; D.key = normKey(clone(f?.key || game.keyDef || defaultKey()));
+  D.undo = []; D.redo = []; D.sel = -1; D.drag = null; D.multi = null; D.hover = null; D.pick = null; D.calSel = null; D.calLast = null;
+  K.img = null; K.view = false; K.maskCv = K.viewCv = null;
+  recalcCal(); D.base = sig();
+  const inClip = game.clips.find(c => D.t >= c.start && D.t <= c.end);
+  $('#dTime').textContent = fmt(D.t, true); $('#dClip').textContent = inClip ? inClip.label : '';
   document.body.classList.add('drawing');
-  layoutCanvas(); updateDrawBar(); updateCalUI(); updateKeyUI(); renderClips(); rebuildKey();
+  showPTab('fx'); setTool(D.tool); renderClips(); rebuildKey();
+  requestAnimationFrame(layoutCanvas);
 }
 function exitDraw(save) {
   if (!D.on) return;
-  commitText();
-  if (save) storeFrame();
-  D.on = false; D.sel = -1; D.pick = false; K.view = false; K.maskCv = K.viewCv = null; K.img = null;
-  document.body.classList.remove('drawing');
-  drawOverlay(); renderFrames();
+  commitText(); if (D.multi != null) finishMulti();
+  if (save && sig() !== D.base) { const had = D.frameId; const f = storeFrame(true); if (f) toast('Draft saved to Frames'); else if (had) toast('Frame removed'); }
+  D.on = false; D.sel = -1; D.pick = null; D.calMode = false; K.view = false; K.maskCv = K.viewCv = null; K.img = null;
+  document.body.classList.remove('drawing', 'picking');
+  drawOverlay(); renderFrames(); requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); });
 }
-function storeFrame() {
+function storeFrame(draft) {
   if (!game) return null;
   if (!D.shapes.length && D.cal.pts.length < 4) {
-    if (D.frameId) { game.frames = game.frames.filter(f => f.id !== D.frameId); D.frameId = null; persist(); dirtyTL = true; }
+    if (D.frameId) { game.frames = game.frames.filter(f => f.id !== D.frameId); D.frameId = null; persist(); dirtyTL = true; renderFrames(); }
     return null;
   }
   let f = game.frames.find(f => f.id === D.frameId);
   if (!f) { f = {id: uid(), t: D.t, shapes: []}; game.frames.push(f); D.frameId = f.id; }
-  f.shapes = clone(D.shapes); f.cal = {pts: clone(D.cal.pts)}; f.key = clone(D.key); f.updated = Date.now();
+  f.shapes = clone(D.shapes); f.cal = {pts: clone(D.cal.pts)}; f.key = clone(D.key); f.draft = !!draft; f.updated = Date.now();
   persist(); dirtyTL = true; renderFrames();
   return f;
 }
-function setTool(t) {
-  commitText();
-  D.tool = t; if (t !== 'select') D.sel = -1;
-  document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + t;
-  updateDrawBar(); drawOverlay();
+function saveFrame() {
+  commitText(); if (D.multi != null) finishMulti();
+  const f = storeFrame(false);
+  if (f) { D.base = sig(); toast('Saved to Frames'); } else toast('Nothing to save yet');
 }
-function setColor(c) {
-  D.color = c;
-  if (D.sel >= 0) { snapshot(); D.shapes[D.sel].color = c; drawOverlay(); }
-  updateDrawBar();
-}
-function setWeight(w) {
-  D.weight = w;
-  if (D.sel >= 0) { snapshot(); D.shapes[D.sel].w = w; drawOverlay(); }
-  updateDrawBar();
-}
-function updateDrawBar() {
-  $$('#drawBar .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === D.tool));
-  $$('#drawBar .wt').forEach(b => b.classList.toggle('on', b.dataset.w === D.weight));
-  $$('#swatches .sw').forEach(b => b.classList.toggle('on', b.dataset.c === D.color));
-  $('#dGround').classList.toggle('on', D.ground && hasCal()); $('#dGround').classList.toggle('dim', !hasCal());
-  $('#dKey').classList.toggle('on', document.body.classList.contains('key-open'));
-}
-$('#swatches').innerHTML = COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
-$('#drawBar').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tool) setTool(b.dataset.tool);
-  else if (b.dataset.c) setColor(b.dataset.c);
-  else if (b.dataset.w) setWeight(b.dataset.w);
-});
-$('#dUndo').onclick = undo; $('#dRedo').onclick = redo;
-$('#dClear').onclick = () => { if (!D.shapes.length) return; snapshot(); D.shapes = []; D.sel = -1; drawOverlay(); };
-$('#dDone').onclick = () => exitDraw(true);
-$('#dSave').onclick = () => saveCurrent();
-$('#dCopy').onclick = () => copyCurrent();
-$('#bDraw').onclick = () => D.on ? exitDraw(true) : enterDraw();
 
+/* ---------- pointer input ---------- */
 function pt(e) { const r = dc.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height}; }
-const GROUND_TOOLS = new Set(['arrow', 'run', 'line', 'ring', 'spot', 'zone', 'measure']);
-const calHit = p => D.cal.pts.find(q => Math.hypot((q.x - p.x) * content.w, (q.y - p.y) * content.h) < 12);
+const planePt = (g, p) => g ? toPitch(p) : p;
+function curveCtrl(s) {
+  const sx = s.g ? 1 : content.w, sy = s.g ? 1 : content.h;
+  const a = [s.pts[0].x * sx, s.pts[0].y * sy], b = [s.pts[1].x * sx, s.pts[1].y * sy], d = V.sub(b, a), n = V.perp(d);
+  const c = V.add(V.mul(V.add(a, b), .5), V.mul(n, s.g ? -.22 : -.22));
+  return {x: c[0] / sx, y: c[1] / sy};
+}
+function startHandle(e, h) {
+  snapshot(); D.drag = {mode: 'handle', h, last: planePt(D.shapes[D.sel].g, pt(e)), before: D.undo[D.undo.length - 1]};
+  dc.setPointerCapture(e.pointerId); renderProps(); drawOverlay();
+}
 dc.addEventListener('pointerdown', e => {
   if (!D.on || e.button !== 0) return;
   e.preventDefault();
   if (textEdit) { commitText(); return; }
   const p = pt(e);
-  if (D.pick) { D.pick = false; ensureAna(); D.key.samples.push(sampleAt(K.img, p.x, p.y)); if (D.key.samples.length > 8) D.key.samples.shift(); keyChanged(); return; }
-  if (D.tool === 'cal') {
+  if (D.pick) {
+    ensureAna(); const smp = sampleAt(K.img, p.x, p.y);
+    if (D.pick === 'add') { D.key.samples.push(smp); if (D.key.samples.length > 10) D.key.samples.shift(); D.key.on = true; }
+    else { D.key.excl.push(smp); if (D.key.excl.length > 10) D.key.excl.shift(); }
+    keyChanged(); return;
+  }
+  if (D.calMode) {
     const hit = calHit(p);
-    if (hit) { D.calLast = hit.id; D.drag = {mode: 'calpt', id: hit.id}; drawOverlay(); }
-    else { placePoint(p); D.drag = {mode: 'calpt', id: D.calLast}; }
-    dc.setPointerCapture(e.pointerId); return;
+    if (hit && (!D.calSel || D.calSel === hit.id)) { D.calSel = null; D.calLast = hit.id; D.drag = {mode: 'calpt', id: hit.id}; dc.setPointerCapture(e.pointerId); updateCalUI(); drawOverlay(); return; }
+    if (!D.calSel) { toast('Pick the point on the pitch diagram first'); return; }
+    placePoint(p); D.drag = {mode: 'calpt', id: D.calLast}; dc.setPointerCapture(e.pointerId); return;
   }
   if (D.tool === 'select') {
-    if (D.sel >= 0) { const h = hitHandle(D.shapes[D.sel], p); if (h) { snapshot(); D.drag = {mode: 'handle', h, before: D.undo[D.undo.length - 1]}; dc.setPointerCapture(e.pointerId); return; } }
+    if (D.sel >= 0) { const h = hitHandle(D.shapes[D.sel], p); if (h != null) return startHandle(e, h); }
     D.sel = hitShape(p);
-    if (D.sel >= 0) { snapshot(); D.drag = {mode: 'move', last: D.shapes[D.sel].g ? toPitch(p) : p, before: D.undo[D.undo.length - 1]}; dc.setPointerCapture(e.pointerId); }
-    drawOverlay(); return;
+    if (D.sel >= 0) {
+      const h = hitHandle(D.shapes[D.sel], p); if (h != null) return startHandle(e, h);
+      snapshot(); D.drag = {mode: 'move', last: planePt(D.shapes[D.sel].g, p), before: D.undo[D.undo.length - 1]}; dc.setPointerCapture(e.pointerId);
+    }
+    renderProps(); drawOverlay(); return;
   }
-  if (D.tool === 'text') { const i = hitShape(p); if (i >= 0 && D.shapes[i].type === 'text') showTextInput(D.shapes[i].p1, i); else showTextInput(p, -1); return; }
-  const g = D.tool === 'measure' || (D.ground && hasCal() && GROUND_TOOLS.has(D.tool));
-  if (g && !hasCal()) { toast('Calibrate the pitch first (P)'); return; }
+  if (D.tool === 'text') { const i = hitShape(p); if (i >= 0 && D.shapes[i].type === 'text') showTextInput(D.shapes[i].pts[0], i); else showTextInput(p, -1); return; }
+  const fx = FX_BY[D.tool];
+  if (fx.groundOnly && !hasCal()) { toast(`${fx.name} needs the pitch calibrated first (P)`); return; }
+  const g = !!(fx.groundOnly || (fx.ground && hasCal() && !D.def.flat));
+  const m = planePt(g, p);
+  if (fx.mode === 'multi') {
+    if (D.multi == null) { snapshot(); D.shapes.push(mkShape(D.tool, [m], g)); D.multi = D.shapes.length - 1; D.sel = D.multi; renderProps(); }
+    else D.shapes[D.multi].pts.push(m);
+    D.hover = p; drawOverlay(); return;
+  }
   snapshot();
-  const q = g ? toPitch(p) : p;
-  const sh = {type: D.tool === 'run' ? 'arrow' : D.tool, dashed: D.tool === 'run', p1: q, p2: {...q}, color: D.color, w: D.weight};
-  if (g) sh.g = true;
-  D.shapes.push(sh);
-  D.sel = D.shapes.length - 1; D.drag = {mode: 'create'};
-  dc.setPointerCapture(e.pointerId); drawOverlay();
+  const pts = fx.mode === 'click' ? [m] : D.tool === 'curve' ? [m, {...m}, {...m}] : [m, {...m}];
+  D.shapes.push(mkShape(D.tool, pts, g)); D.sel = D.shapes.length - 1;
+  D.drag = {mode: fx.mode === 'click' ? 'place' : 'create'};
+  dc.setPointerCapture(e.pointerId); renderProps(); drawOverlay();
 });
 dc.addEventListener('pointermove', e => {
-  if (!D.on || !D.drag) return;
+  if (!D.on) return;
   const p = pt(e);
+  if (!D.drag) { if (D.multi != null) { D.hover = p; drawOverlay(); } return; }
   if (D.drag.mode === 'calpt') { const q = D.cal.pts.find(q => q.id === D.drag.id); if (q) { q.x = clamp(p.x, 0, 1); q.y = clamp(p.y, 0, 1); recalcCal(); drawOverlay(); } return; }
   const s = D.shapes[D.sel]; if (!s) return;
-  const m = s.g ? toPitch(p) : p;
-  if (D.drag.mode === 'create') s.p2 = m;
-  else if (D.drag.mode === 'handle') s[D.drag.h] = m;
-  else if (D.drag.mode === 'move') {
+  const m = planePt(s.g, p);
+  if (D.drag.mode === 'create') { s.pts[1] = m; if (s.type === 'curve') s.pts[2] = curveCtrl(s); }
+  else if (D.drag.mode === 'place') s.pts[0] = m;
+  else if (D.drag.mode === 'handle') {
+    const h = D.drag.h;
+    if ((s.type === 'ring' || s.type === 'spot') && h === 0) { const dx = m.x - s.pts[0].x, dy = m.y - s.pts[0].y; s.pts = s.pts.map(q => ({x: q.x + dx, y: q.y + dy})); }
+    else s.pts[h] = m;
+  } else if (D.drag.mode === 'move') {
     const dx = m.x - D.drag.last.x, dy = m.y - D.drag.last.y; D.drag.last = m;
-    s.p1 = {x: s.p1.x + dx, y: s.p1.y + dy}; s.p2 = {x: s.p2.x + dx, y: s.p2.y + dy};
+    s.pts = s.pts.map(q => ({x: q.x + dx, y: q.y + dy}));
   }
   drawOverlay();
 });
 dc.addEventListener('pointerup', () => {
   if (!D.drag) return;
-  if (D.drag.mode === 'calpt') { D.drag = null; afterCalChange(); return; }
+  const mode = D.drag.mode;
+  if (mode === 'calpt') { D.drag = null; afterCalChange(); return; }
   const s = D.shapes[D.sel];
-  if (D.drag.mode === 'create') {
-    let len = 0;
-    if (s) { if (s.g) { const a = gp(s.p1, content.w, content.h), b = gp(s.p2, content.w, content.h); len = Math.hypot(a.x - b.x, a.y - b.y); } else len = Math.hypot((s.p2.x - s.p1.x) * content.w, (s.p2.y - s.p1.y) * content.h); }
-    if (s && len < 6) { D.shapes.pop(); D.undo.pop(); }
-    D.sel = -1;
-  } else if (D.drag.before === JSON.stringify(D.shapes)) { D.undo.pop(); }
-  D.drag = null; drawOverlay();
+  if (mode === 'create' && s) {
+    const hs = handlesOf(s, content.w, content.h, curHm());
+    if (hs.length < 2 || Math.hypot(hs[0].x - hs[1].x, hs[0].y - hs[1].y) < 6) { D.shapes.splice(D.sel, 1); D.undo.pop(); D.sel = -1; }
+  } else if ((mode === 'handle' || mode === 'move') && D.drag.before === JSON.stringify(D.shapes)) D.undo.pop();
+  D.drag = null; renderProps(); drawOverlay();
 });
 dc.addEventListener('dblclick', e => {
   if (!D.on) return;
   const p = pt(e);
-  if (D.tool === 'cal') { const h = calHit(p); if (h) { D.cal.pts = D.cal.pts.filter(q => q !== h); D.calLast = null; afterCalChange(); } return; }
+  if (D.multi != null) { finishMulti(); return; }
+  if (D.calMode) { const h = calHit(p); if (h) { D.cal.pts = D.cal.pts.filter(q => q !== h); D.calLast = null; afterCalChange(); } return; }
   const i = hitShape(p);
-  if (i >= 0 && D.shapes[i].type === 'text') showTextInput(D.shapes[i].p1, i);
+  if (i >= 0 && D.shapes[i].type === 'text') showTextInput(D.shapes[i].pts[0], i);
 });
 
 let textEdit = null;
@@ -1300,15 +1644,15 @@ function showTextInput(p, idx) {
   inp.style.left = (content.x + p.x * content.w) + 'px';
   inp.style.top = (content.y + p.y * content.h) + 'px';
   inp.style.display = 'block';
-  setTimeout(() => inp.focus(), 0);
+  inp.focus(); setTimeout(() => inp.focus(), 0);
 }
 function commitText() {
   if (!textEdit) return;
   const inp = $('#textInput'), v = inp.value.trim(), {p, idx} = textEdit;
   textEdit = null; inp.style.display = 'none'; inp.blur();
   if (idx >= 0) { if (v && v !== D.shapes[idx].text) { snapshot(); D.shapes[idx].text = v; } else if (!v) { snapshot(); D.shapes.splice(idx, 1); D.sel = -1; } }
-  else if (v) { snapshot(); D.shapes.push({type: 'text', p1: p, p2: {...p}, text: v, color: D.color, w: D.weight}); }
-  drawOverlay();
+  else if (v) { snapshot(); const s = mkShape('text', [p], false); s.text = v; D.shapes.push(s); D.sel = D.shapes.length - 1; }
+  renderProps(); drawOverlay();
 }
 $('#textInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); commitText(); }
@@ -1321,21 +1665,15 @@ $('#textInput').addEventListener('blur', () => setTimeout(commitText, 0));
 const currentFrame = () => ({shapes: D.shapes, cal: D.cal, key: D.key});
 async function composeFrame(fr) {
   try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
-  const W = video.videoWidth, H = video.videoHeight, shapes = fr.shapes || [];
+  const W = video.videoWidth, H = video.videoHeight, shapes = (fr.shapes || []).map(normShape);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(video, 0, 0, W, H);
   const cc = calcCal(fr.cal?.pts);
-  if (cc.ok && shapes.some(s => s.g)) {
-    const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
-    const lx = layer.getContext('2d');
-    shapes.forEach(s => s.g && drawGround(lx, W, H, s, cc.Hm));
-    if (fr.key?.on && fr.key.samples?.length) {
-      const mc = putCv(document.createElement('canvas'), buildMask(x.getImageData(0, 0, W, H), fr.key, 'mask'));
-      lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mc, 0, 0); lx.globalCompositeOperation = 'source-over';
-    }
-    x.drawImage(layer, 0, 0);
-  }
-  renderShapes(x, W, H, shapes, -1, cc.ok ? cc.Hm : null);
+  let mask = null;
+  if (fr.key?.on && fr.key.samples?.length && shapes.some(s => s.keyed)) mask = putCv(document.createElement('canvas'), buildMask(x.getImageData(0, 0, W, H), normKey(fr.key), 'mask'));
+  const saved = paint.layer; paint.layer = null;
+  paint(x, W, H, shapes, cc.ok ? cc.Hm : null, mask, 1);
+  paint.layer = saved; x.setTransform(1, 0, 0, 1, 0, 0);
   return c;
 }
 async function exportJpg(fr, t) {
@@ -1344,7 +1682,7 @@ async function exportJpg(fr, t) {
   download(blob, `${fileBase()}_${fmtFile(t)}.jpg`);
   toast('JPG saved to Downloads');
 }
-async function saveCurrent() { commitText(); storeFrame(); await exportJpg(currentFrame(), D.t); }
+async function saveCurrent() { commitText(); if (D.multi != null) finishMulti(); const f = storeFrame(false); if (f) D.base = sig(); await exportJpg(currentFrame(), D.t); }
 async function copyCurrent() {
   commitText();
   try {
@@ -1356,13 +1694,14 @@ async function copyCurrent() {
 }
 function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 function exportCsv() {
-  if (!game) return;
+  if (!game) { toast('Open a game first'); return; }
   const rows = [['Game', 'Tag', 'Label', 'Start', 'End', 'Start (s)', 'End (s)', 'Duration (s)', 'Notes']];
   [...game.clips].sort((a, b) => a.start - b.start).forEach(c => rows.push([game.title, tagOf(c)?.name || 'Manual', c.label, fmt(c.start), fmt(c.end), c.start.toFixed(1), c.end.toFixed(1), (c.end - c.start).toFixed(1), c.notes || '']));
   download(new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n')], {type: 'text/csv'}), `${fileBase()}_clips.csv`);
   toast('Clip list exported');
 }
-$('#btnCsv').onclick = exportCsv;
+$('#mCsv').onclick = () => { $('#menu').classList.remove('open'); exportCsv(); };
+buildPitchSvg(); renderFxGrid();
 
 /* ---------- menu, session backup ---------- */
 $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
@@ -1443,24 +1782,32 @@ document.addEventListener('keydown', e => {
   if (D.on) {
     if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); redo(); return; }
-    if (mod && k === 's') { e.preventDefault(); saveCurrent(); return; }
+    if (mod && k === 's') { e.preventDefault(); e.shiftKey ? saveCurrent() : saveFrame(); return; }
     if (mod && k === 'c') { e.preventDefault(); copyCurrent(); return; }
-    if (mod) return;
-    if (e.key === 'Escape') { if (D.sel >= 0) { D.sel = -1; drawOverlay(); } else exitDraw(true); return; }
+    if (mod || e.altKey) return;
+    if (e.key === 'Enter' && D.multi != null) { e.preventDefault(); finishMulti(); return; }
+    if (e.key === 'Escape') {
+      if (D.multi != null) finishMulti();
+      else if (D.pick) { D.pick = null; updateKeyUI(); }
+      else exitDraw(true);
+      return;
+    }
     if (k === 'd') { exitDraw(true); return; }
-    if (D.tool === 'cal') {
-      if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); removeLastPoint(); return; }
-      if (e.key.startsWith('Arrow') && D.calLast) {
-        e.preventDefault(); const q = D.cal.pts.find(q => q.id === D.calLast), st = e.shiftKey ? 3 : .5;
-        if (q) { q.x = clamp(q.x + ({ArrowLeft: -st, ArrowRight: st}[e.key] || 0) / (video.videoWidth || 1920), 0, 1); q.y = clamp(q.y + ({ArrowUp: -st, ArrowDown: st}[e.key] || 0) / (video.videoHeight || 1080), 0, 1); afterCalChange(); }
+    if (D.calMode) {
+      if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); removeCalPoint(); return; }
+      const id = D.calLast; const q = D.cal.pts.find(q => q.id === id);
+      if (e.key.startsWith('Arrow') && q) {
+        e.preventDefault(); const st = e.shiftKey ? 3 : .5;
+        q.x = clamp(q.x + ({ArrowLeft: -st, ArrowRight: st}[e.key] || 0) / (video.videoWidth || 1920), 0, 1);
+        q.y = clamp(q.y + ({ArrowUp: -st, ArrowDown: st}[e.key] || 0) / (video.videoHeight || 1080), 0, 1); afterCalChange();
         return;
       }
     }
-    if (k === 'g') { toggleGround(); return; }
-    if (k === 'k') { toggleKeyPanel(); return; }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && D.sel >= 0) { e.preventDefault(); snapshot(); D.shapes.splice(D.sel, 1); D.sel = -1; drawOverlay(); return; }
-    const tool = {v: 'select', a: 'arrow', r: 'run', n: 'line', c: 'ring', s: 'spot', z: 'zone', t: 'text', p: 'cal', m: 'measure'}[k];
-    if (tool) { e.preventDefault(); setTool(tool); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && D.sel >= 0) { e.preventDefault(); deleteSel(); return; }
+    if (k === 'k') { toggleKey(); return; }
+    if (k === 'p') { toggleCal(); return; }
+    const f = FX.find(f => f.key === k);
+    if (f) { e.preventDefault(); setTool(f.id); }
     return;
   }
 
@@ -1491,7 +1838,7 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 
 /* ---------- init ---------- */
 function renderAll() { renderCodeBar(); renderClips(); renderFrames(); dirtyTL = true; }
-renderRecent(); renderAll(); updateDrawBar(); sizeTimeline();
+renderRecent(); renderAll(); sizeTimeline();
 </script>
 </body>
 </html>
