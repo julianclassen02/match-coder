@@ -390,6 +390,8 @@ body.present.drawing #presentView{display:none}
         <div class="prow"><select id="bfUs" style="flex:1"></select><input type="color" id="bcUs" title="Our colour"></div>
         <div class="psec">Opposition</div>
         <div class="prow"><select id="bfThem" style="flex:1"></select><input type="color" id="bcThem" title="Their colour"></div>
+        <div class="psec">Lineup spread</div>
+        <div class="prow"><span class="seg" id="bSpread" style="flex:1"><button data-sp="half" style="flex:1;width:auto">Own half</button><button data-sp="full" style="flex:1;width:auto">Whole pitch</button></span></div>
         <div class="pnote">Picking a formation moves that team in this phase. Drag players to fine-tune, select one to change its label. Add players with the Us, Them and Ball tools.</div>
         <div class="psec">Phases</div>
         <div class="pnote">Each phase is one step of the move. Add a phase, then drag the players to where they go next. When presenting, each click animates the players into the next phase. Arrows and areas belong to the phase they're drawn in.</div>
@@ -2039,12 +2041,14 @@ const FORMATIONS = {
   '3-5-2': [['GK', 4, 34], ['LCB', 17, 18], ['CB', 15, 34], ['RCB', 17, 50], ['LWB', 34, 7], ['LCM', 35, 24], ['DM', 29, 34], ['RCM', 35, 44], ['RWB', 34, 61], ['LS', 50, 27], ['RS', 50, 41]],
   '3-4-3': [['GK', 4, 34], ['LCB', 17, 18], ['CB', 15, 34], ['RCB', 17, 50], ['LWB', 34, 8], ['LCM', 32, 27], ['RCM', 32, 41], ['RWB', 34, 60], ['LW', 50, 12], ['ST', 53, 34], ['RW', 50, 56]],
 };
+const SPREAD_K = 1.3;
 function applyFormation(shapes, team, name, color) {
   const mine = shapes.filter(s => s.type === 'player' && s.team === team);
   if (name === 'none') { mine.forEach(p => shapes.splice(shapes.indexOf(p), 1)); return shapes; }
   const F = FORMATIONS[name];
   F.forEach(([lab, x, y], i) => {
-    const pos = team === 'us' ? {x, y} : {x: 105 - x * .8, y: 68 - y}, p = mine[i];
+    const k = BOARD && BOARD.slide.board.spread === 'full' ? SPREAD_K : 1,
+      pos = team === 'us' ? {x: x * k, y} : {x: 105 - x * .8 * k, y: 68 - y}, p = mine[i];
     if (p) { p.pts = [pos]; if (team === 'us') p.label = lab; }
     else shapes.push({id: uid(), type: 'player', team, label: team === 'us' ? lab : '', pts: [pos], g: true, color, w: 'M', op: 1, keyed: false});
   });
@@ -2146,7 +2150,19 @@ function renderPhaseBar() {
 $('#phaseBar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.ph === 'add' ? addPhase() : gotoPhase(+b.dataset.ph); });
 const fmOpts = none => '<option value="">Formation…</option>' + Object.keys(FORMATIONS).map(f => `<option value="${f}">${f}</option>`).join('') + (none ? '<option value="none">None (remove)</option>' : '');
 $('#bfUs').innerHTML = fmOpts(false); $('#bfThem').innerHTML = fmOpts(true);
-function renderBoardTab() { const b = BOARD.slide.board; $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
+function renderBoardTab() { const b = BOARD.slide.board; document.querySelectorAll('#bSpread button').forEach(x => x.classList.toggle('on', x.dataset.sp === (b.spread || 'half'))); $('#bfUs').value = ''; $('#bfThem').value = ''; $('#bcUs').value = b.ours; $('#bcThem').value = b.theirs; }
+$('#bSpread').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn || !BOARD) return;
+  const b = BOARD.slide.board, to = btn.dataset.sp, from = b.spread || 'half'; if (to === from) return;
+  snapshot(); boardStore();
+  const f = to === 'full' ? SPREAD_K : 1 / SPREAD_K;
+  b.phases.forEach(ph => ph.shapes.forEach(s => {
+    if (s.type !== 'player' || (s.team !== 'us' && s.team !== 'them')) return;
+    s.pts = s.pts.map(q => s.team === 'us' ? {...q, x: Math.max(0, Math.min(105, q.x * f))} : {...q, x: Math.max(0, Math.min(105, 105 - (105 - q.x) * f))});
+  }));
+  b.spread = to; D.shapes = clone(b.phases[BOARD.phase].shapes).map(normShape);
+  D.sel = -1; saveDecks(); renderBoardTab(); renderProps(); drawOverlay();
+});
 for (const [id, team] of [['#bfUs', 'us'], ['#bfThem', 'them']]) $(id).addEventListener('change', e => {
   if (!e.target.value || !BOARD) return; snapshot();
   applyFormation(D.shapes, team, e.target.value, BOARD.slide.board[team === 'us' ? 'ours' : 'theirs']);
