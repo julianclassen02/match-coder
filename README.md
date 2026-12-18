@@ -15,7 +15,7 @@ Works best in Chrome.
 
 The top bar switches between two apps that share the same saved games and presentations:
 
-- **Live**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match**, **Half-time deck** and **Completed matches**.
+- **Live-code**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match**, **Half-time deck** and **Completed matches**.
 - **Post-match**: detailed coding of a full video. Sub-tabs: **Code**, **Stats** and **Present**. **Open game** and **Edit hotkeys** live here only.
 
 ## Draw mode
@@ -42,17 +42,17 @@ Switch to **Present** in the header to build a presentation instead of using Can
   - If the pitch lines do not sit on the real pitch, press **M** (GRID): drag sideways or scroll to turn the pitch around its centre spot to match a swinging camera, M again to finish. If the grass key misses, press **G** (GRAB) and click a patch of grass. **K** toggles marks under or over the players.
   - If the clip has a calibrated frame inside it, that calibration is used instead of Cam 1.
 
-## Live (half-time workflow)
+## Live-code (half-time workflow)
 
-Optimised for speed. Open **Live**. At the top left of **Match** fill in our team (taken from Choose club), the opponent, the date (today by default) and Home/Away; it saves as you type. The big centre button runs the match (**Kick off → Half-time → Start 2nd half → End game**) with the clock below it. The opponent is required before kick-off. Code team-level events against a match clock while you watch the real game. No video is shown.
+Optimised for speed. Open **Live-code**. **Match** has one compact top row: our team (from Choose club) vs the opponent, the big match button, the clock, the date (today by default), Home/Away and **Edit hotkeys**; it saves as you type. The button runs the match (**Kick off → Half-time → Start 2nd half → End game**). The opponent is required before kick-off. Code team-level events against a match clock while you watch the real game. No video is shown.
 
 - **Clock:** ending a half or the game asks for a second tap. A small **Resume** link under the clock brings it back if you ended one by mistake. The laptop stays awake while a half runs, and every press is saved as you go.
 - **Us and them are separate.** Number keys `1 2 3…` are your team; `Q W E R…` are the opponent. Eight team-level events by default (Goal, Shot, Big chance, Corner, Free kick, Final third entry, Won ball, Lost ball). **Edit hotkeys** changes names, colours, before/after seconds and the kind of event. Ten is the maximum, and there is no player-level detail on purpose.
 - **Completed matches:** every live match that has kicked off, with date, team, opponent, home/away, goals for and against (counted from the Goal button), result and status. Click a heading to sort, click a row to reopen the match, and use ✕ at the end of the row to delete it (it asks first; clips already added to a video stay in that game). A new match can only be started once the current one has reached full time: the centre button then reads **Start next match**.
 - **Fixing mistakes:** `Backspace` (or the Undo button above the list) removes the last press; `←` / `→` move it 3 seconds; the last six presses also have their own nudge and remove buttons.
 - **So far:** a live table of every event for us and them, with a last-10-minutes column. **Export events** downloads a CSV.
-- **Add 1st-half video…** (bottom bar): pick the recording, scrub in the built-in player to the referee's first whistle and press **This is kick-off**. Every event snaps onto the footage as a clip tagged "… for" / "… against". The 2nd half has its own **Add 2nd-half video…** button and its own kick-off. Syncing a half again replaces its clips.
-- **Half-time pack:** builds a presentation (title, match stats, "Our best moments", "Danger against us", "Where we gave it away", "Second half: three things") and opens it in Live's **Present**.
+- **Add 1st-half video…** (bottom bar): pick the recording, scrub in the built-in player to the referee's first whistle and press **Confirm kick-off**. Every event snaps onto the footage as a clip tagged "… for" / "… against". The 2nd half has its own **Add 2nd-half video…** button and its own kick-off. Syncing a half again replaces its clips.
+- **Half-time pack:** builds itself as soon as you confirm the first-half kick-off: a presentation (title, match stats, "Our best moments", "Danger against us", "Where we gave it away", "Second half: three things") and opens it in Live's **Present**.
 - **Half-time deck** (Live's Present) is the simple version: add clips or playlists, quick title and bullet slides, then ▶ Present, where the coach can draw on the clips with Live draw (press `D`). Templates, tactics boards, PDF and video export stay in Post-match's Present; the same presentations open there.
 - The kick-off press is the zero point, so press it at the whistle. If you were a few seconds late, clips shift by that much; the before-times usually cover it.
 
