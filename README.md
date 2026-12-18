@@ -15,7 +15,7 @@ Works best in Chrome.
 
 The top bar switches between two apps that share the same saved games and presentations:
 
-- **Live**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match** and **Present**.
+- **Live**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match**, **Present** and **Completed matches**.
 - **Code**: detailed post-match coding of a video. Sub-tabs: **Code**, **Stats** and **Present**. **Open game** and **Edit hotkeys** live here only.
 
 ## Draw mode
@@ -44,10 +44,11 @@ Switch to **Present** in the header to build a presentation instead of using Can
 
 ## Live (half-time workflow)
 
-Optimised for speed. Open **Live**, add the opponent, and code team-level events against a match clock while you watch the real game. No video is shown.
+Optimised for speed. Open **Live**. At the top of **Match** fill in our team (taken from Choose club), the opponent, the date (today by default) and Home/Away, then press **Save**. Kicking off saves any unsaved details too. Code team-level events against a match clock while you watch the real game. No video is shown.
 
 - **Clock:** Kick off 1st half, Half-time, Kick off 2nd half, Full-time. Ending a half asks for a second tap. **Resume** brings the clock back if you ended a half by mistake. The laptop stays awake while a half runs, and every press is saved (see "Saved" in the top bar).
 - **Us and them are separate.** Number keys `1 2 3…` are your team; `Q W E R…` are the opponent. Eight team-level events by default (Goal, Shot, Big chance, Corner, Free kick, Final third entry, Won ball, Lost ball). **Edit hotkeys** changes names, colours, before/after seconds and the kind of event. Ten is the maximum, and there is no player-level detail on purpose.
+- **Completed matches:** every live match that has kicked off, with date, team, opponent, home/away, goals for and against (counted from the Goal button), result and status. Click a heading to sort, click a row to reopen the match, and use ✕ at the end of the row to delete it (it asks first; clips already added to a video stay in that game). **New match** starts a fresh one.
 - **Fixing mistakes:** `Backspace` removes the last press; `←` / `→` move it 3 seconds; the last six presses also have their own nudge and remove buttons.
 - **So far:** a live table of every event for us and them, with a last-10-minutes column. **Export events** downloads a CSV.
 - **Add 1st-half video…** (bottom bar): pick the recording, scrub in the built-in player to the referee's first whistle and press **This is kick-off**. Every event snaps onto the footage as a clip tagged "… for" / "… against". The 2nd half has its own **Add 2nd-half video…** button and its own kick-off. Syncing a half again replaces its clips.
