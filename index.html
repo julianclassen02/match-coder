@@ -4327,7 +4327,7 @@ function lmRender() {
   $('#lmPack').disabled = !V[1] && !V[2];
   $('#lmLeave').style.display = p === 4 ? 'none' : '';
   const rs = $('#lmResume'); rs.style.display = p === 2 || p === 4 ? '' : 'none'; rs.textContent = `Resume ${p === 2 ? '1st' : '2nd'} half`;
-  $('#lmHint').textContent = p === 0 ? 'Start the clock at the first whistle. Number keys are us, Q W E R… are them.' : p === 1 || p === 3 ? 'Backspace removes the last press. ← → nudge it 3 seconds if you were late.' : p === 2 ? (V[1] ? 'Half-time. Start the 2nd half when the teams are out.' : 'Half-time. Sync the first-half video when the file is ready.') : 'Full time. Start the next match when you are ready.';
+  $('#lmHint').textContent = p === 0 ? '' : p === 1 || p === 3 ? 'Backspace removes the last press. ← → nudge it 3 seconds if you were late.' : p === 2 ? (V[1] ? 'Half-time. Start the 2nd half when the teams are out.' : 'Half-time. Sync the first-half video when the file is ready.') : 'Full time. Start the next match when you are ready.';
 }
 $('#lmBody').addEventListener('click', e => { const b = e.target.closest('.lmBtn'); if (b) lmPress(b.dataset.tag, b.dataset.team); });
 $('#lmLog').addEventListener('click', e => { const ev = e.target.closest('.ev'), b = e.target.closest('button'); if (!ev || !b) return; const s = lmS(); if (b.dataset.del) { s.events = s.events.filter(x => x.id !== ev.dataset.id); lmSave(); lmRender(); } else lmNudge(+b.dataset.n, ev.dataset.id); });
