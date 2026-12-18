@@ -399,17 +399,21 @@ body.live main,body.live #presentView,body.live #statsView{display:none}
 .lmBtn.flash{animation:lmflash .35s}
 @keyframes lmflash{0%{background:var(--c);color:#111}100%{}}
 #lmMid{display:flex;flex-direction:column;gap:12px;min-width:0}
-#lmMid h3{margin:0 0 6px;font-family:var(--hfont);font-size:15px;text-transform:uppercase;color:var(--muted)}
+#lmMid h3{margin:0 0 8px;font-family:var(--hfont);font-size:20px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+#lmMid h3::before{content:"";width:4px;height:18px;background:#6b7a99}
+#lmTools{display:flex;gap:8px;margin-bottom:10px}
+#lmTools .mini{font-size:14px;font-weight:600;padding:6px 12px;font-family:inherit}
 #lmLog{display:flex;flex-direction:column;gap:3px;min-height:60px}
-#lmLog .ev{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px;background:#161616;border-left:4px solid var(--c,#888);font-size:14px}
-#lmLog .ev .tm{font-variant-numeric:tabular-nums;color:var(--muted);width:44px}
+#lmLog .ev{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#161616;border-left:4px solid var(--c,#888);font-size:16px}
+#lmLog .ev .tm{font-variant-numeric:tabular-nums;color:var(--muted);width:52px}
 #lmLog .ev .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#lmLog .ev button{padding:1px 7px;font-size:12px}
+#lmLog .ev button{padding:2px 8px;font-size:14px}
 #lmLog .ev.last{outline:1px solid #555}
 #lmSum th.n,#lmSum td.n{width:auto;text-align:center}
-#lmSum td.t10{color:var(--muted);font-size:13px}
+#lmSum td.t10{color:var(--muted)}
+#lmSum{font-size:16px}#lmSum th{font-size:13px}
 #lmBottom{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-#lmBottom .hint{color:var(--muted);font-size:13px;flex:1;min-width:200px}
+#lmBottom .hint{color:var(--muted);font-size:14px;flex:1;min-width:200px}
 #lmTagTable input[type=text]{width:100%}#lmTagTable input.num{width:58px}#lmTagTable input[type=color]{width:38px;height:30px;padding:2px}
 #syncBar{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:19;background:#fff;color:#111;border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;display:none;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #syncBar.on{display:flex}
@@ -463,7 +467,7 @@ body.lmatches #liveList{display:flex}
 body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;pointer-events:none}body.lmidle #lmL,body.lmidle #lmKT,body.lmidle #lmMeta{display:none}
 #lmR{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}#lmMeta{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmMeta b{color:#fff;font-weight:600}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:2px 6px;font-size:12px}.linkbtn:hover{color:#fff}
-#lmMid h3 .mini{margin-left:8px;font-size:11px;padding:2px 8px;text-transform:none;font-weight:600}
+
 </style>
 
 </head>
@@ -508,8 +512,8 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
   <div id="lmIdle"><button class="primary" id="lmNewBtn">New match</button></div>
   <div id="lmBody">
     <div class="lmCol us" id="lmUs"></div>
-    <div id="lmMid"><div><h3>Last pressed <button class="mini" id="lmUndo" title="Same as Backspace: removes the most recent press">Undo ⌫</button><span style="text-transform:none;font-weight:400;margin-left:8px">← → nudge ±3s</span></h3><div id="lmLog"></div></div>
-      <div><h3>So far</h3><table class="stt" id="lmSum"></table></div></div>
+    <div id="lmMid"><div><h3>Last pressed</h3><div id="lmTools"><button class="mini" id="lmUndo" title="Same as Backspace: removes the most recent press">Undo ⌫</button><button class="mini" id="lmNudgeL" title="Move the last press 3 seconds earlier">−3s ←</button><button class="mini" id="lmNudgeR" title="Move the last press 3 seconds later">+3s →</button></div><div id="lmLog"></div></div>
+      <div><h3>Summary</h3><table class="stt" id="lmSum"></table></div></div>
     <div class="lmCol them" id="lmThem"></div>
   </div>
   <div id="lmBottom"><button class="vslot" id="lmV1">Add 1st-half video…</button><button class="vslot" id="lmV2">Add 2nd-half video…</button><button class="primary" id="lmPack">Half-time pack</button><button id="lmCsv" title="Download every event as a CSV">Export events</button><span class="hint" id="lmHint"></span><button id="lmLeave">Leave session</button></div>
@@ -4331,7 +4335,7 @@ function lmRender() {
 }
 $('#lmBody').addEventListener('click', e => { const b = e.target.closest('.lmBtn'); if (b) lmPress(b.dataset.tag, b.dataset.team); });
 $('#lmLog').addEventListener('click', e => { const ev = e.target.closest('.ev'), b = e.target.closest('button'); if (!ev || !b) return; const s = lmS(); if (b.dataset.del) { s.events = s.events.filter(x => x.id !== ev.dataset.id); lmSave(); lmRender(); } else lmNudge(+b.dataset.n, ev.dataset.id); });
-$('#lmGo').onclick = lmGo; $('#lmUndo').onclick = lmUndo;
+$('#lmGo').onclick = lmGo; $('#lmUndo').onclick = lmUndo; $('#lmNudgeL').onclick = () => lmNudge(-3); $('#lmNudgeR').onclick = () => lmNudge(3);
 function lmFillForm(s) {
   $('#lmFixTxt').innerHTML = `${esc(lmUs(s))}<span class="vs">vs</span>${esc(s.opp || 'Opponent')}`;
   const d = new Date((s.date || lmToday()) + 'T12:00:00');
