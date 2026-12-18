@@ -47,13 +47,14 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 .suLogo{display:flex;align-items:center;gap:14px;margin-top:12px}
 #suPrev{width:84px;height:84px;flex:none;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
 #suImg{max-width:76px;max-height:76px;object-fit:contain}#suNoImg{color:var(--muted);font-size:12px}
-.suBtns{display:flex;flex-direction:column;gap:8px}
-.suCol{margin-left:auto;align-items:flex-start}
+.suBtns{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#setupModal .suCol{margin-left:auto;flex-direction:row;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 #setupModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}#setupModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}
 .suRow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;font-size:14px}
-.suRow+.suRow{border-top:1px solid var(--line2)}
+.opt{font-style:normal;color:var(--muted);font-size:12px;margin-left:4px}
+.suOptRow{display:flex;align-items:center;gap:10px}
 .suBk{display:flex;align-items:center;gap:10px;min-width:0}#suBk{color:var(--muted);font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#setupModal .foot{align-items:center;margin-top:4px;border-top:1px solid var(--line);padding-top:14px}
+#setupModal .foot{align-items:center;margin-top:4px;padding-top:6px}
 #brandModal .card{max-width:520px}
 #brandModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
 #brandModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
@@ -515,6 +516,12 @@ table.mtab td.lk .lnk:hover{color:var(--red)}
 table.mtab td.fl{color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 table.mtab td.dk{width:auto;white-space:nowrap}table.mtab td.dk button{margin-left:6px}
 table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;text-align:left}
+#lockScreen{display:none;position:fixed;inset:0;z-index:99999;background:var(--bg);align-items:center;justify-content:center}
+html.locked #lockScreen{display:flex}
+.lkCard{width:340px;display:flex;flex-direction:column;gap:12px;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.lkCard h2{margin:0 0 4px;font-family:var(--hfont);font-size:22px;text-transform:uppercase}
+.lkCard label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
+.lkCard input{height:36px;width:100%}#lkErr{color:var(--danger,#e5484d);font-size:13px;min-height:16px}
 </style>
 
 </head>
@@ -769,9 +776,14 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
   <div class="foot"><button id="tAdd">Add tag</button><button id="tReset">Reset to defaults</button><span class="err" id="tErr"></span><span style="flex:1"></span><button id="tCancel">Cancel</button><button class="primary" id="tSave">Save hotkeys</button></div>
 </div></div>
 
+<div id="lockScreen"><div class="lkCard"><h2>Match Coder</h2>
+  <label>Username<input type="text" id="lkUser" autocomplete="username"></label>
+  <label>Password<input type="password" id="lkPw" autocomplete="current-password"></label>
+  <div id="lkErr"></div><button class="primary" id="lkGo">Open</button></div></div>
 <div class="modal" id="brandModal"><div class="card">
   <h2>User settings</h2>
   <div class="brRow" style="align-items:flex-start"><label style="flex:1">Username<input type="text" id="brUser" placeholder="Enter your name" autocomplete="off"></label><label style="flex:1">Job role<input type="text" id="brRole" placeholder="Enter job role" autocomplete="off"></label></div>
+  <div class="brRow" style="align-items:flex-end"><label style="flex:1"><span>Password<i class="opt">(optional)</i></span><input type="password" id="brPw" placeholder="Enter new password" autocomplete="new-password"></label><button id="brPwSet">Set</button><button id="brPwOff">Remove password</button></div>
   <p class="muted">Select your team name, logo and display colour.</p>
   <label>Team name<input type="text" id="brName" placeholder="Enter team name" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
@@ -781,18 +793,18 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
 </div></div>
 <div class="modal" id="setupModal"><div class="card">
   <h2>Welcome to Match Coder</h2>
-  <section class="suSec"><h3>You</h3>
+  <section class="suSec"><h3>Register</h3>
     <div class="suGrid"><label>Username<input type="text" id="suUser" placeholder="Enter your name" autocomplete="off"></label>
-    <label>Job role<input type="text" id="suRole" placeholder="Enter job role" autocomplete="off"></label></div></section>
+    <label><span>Password<i class="opt">(optional)</i></span><input type="password" id="suPw" placeholder="Leave empty for no password" autocomplete="new-password"></label></div></section>
   <section class="suSec"><h3>Team</h3>
     <label>Team name<input type="text" id="suTeam" placeholder="Enter team name" autocomplete="off"></label>
     <div class="suLogo"><div id="suPrev"><img id="suImg" alt="" hidden><span id="suNoImg">No logo</span></div>
-      <div class="suBtns"><button id="suUp">Upload logo…</button><button id="suRm">Remove logo</button></div>
-      <label class="suCol">Choose colour<input type="color" id="suC1" value="#E3001B"></label></div></section>
+      <div class="suBtns"><div class="suOptRow"><button id="suUp">Upload logo…</button><i class="opt">(optional)</i></div><button id="suRm">Remove logo</button></div>
+      <div class="suCol"><span>Choose colour</span><input type="color" id="suC1" value="#E3001B"></div></div></section>
   <section class="suSec"><h3>Preferences</h3>
     <div class="suRow"><span>Appearance</span><div class="tog" id="suTheme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
-    <div class="suRow" id="suBkRow"><span>Auto-backup</span><div class="suBk"><span id="suBk"></span><button id="suBkBtn">Choose folder…</button></div></div></section>
-  <div class="foot"><button class="linkbtn" id="suSkip">Skip for now</button><span style="flex:1"></span><button class="primary" id="suNext">Done</button></div>
+    <div class="suRow" id="suBkRow"><span>Auto-backup <i class="opt">(optional)</i></span><div class="suBk"><span id="suBk"></span><button id="suBkBtn">Choose folder…</button></div></div></section>
+  <div class="foot"><span style="flex:1"></span><button class="primary" id="suNext">Done</button></div>
 </div></div>
 <div class="modal" id="helpModal"><div class="card keys">
   <h2>Keyboard shortcuts</h2>
@@ -4093,10 +4105,16 @@ function brandUi() {
   $('#brC1').disabled = !brand.logo;
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
   $('#suImg').hidden = !brand.logo; $('#suNoImg').hidden = !!brand.logo; if (brand.logo) $('#suImg').src = brand.logo;
-  $('#suC1').value = brand.c1 || '#E3001B'; $('#suC1').disabled = !brand.logo; $('#suUser').value = user.name || ''; $('#suRole').value = user.role || ''; $('#suTeam').value = club;
+  $('#suC1').value = brand.c1 || '#E3001B'; $('#suC1').disabled = !brand.logo; $('#suUser').value = user.name || ''; $('#suTeam').value = club;
 }
 $('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brUser').focus(), 50); };
 $('#brName').addEventListener('input', e => { club = e.target.value; brandSave(); });
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const pwHash = async (pw, salt) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + pw)));
+async function setPw(pw) { if (!pw) return; const salt = hex(crypto.getRandomValues(new Uint8Array(12))); store.set('mc.pw', {salt, hash: await pwHash(pw, salt)}); if ($('#brPw')) $('#brPw').value = ''; toast('Password set'); }
+$('#brPwSet').onclick = () => setPw($('#brPw').value);
+$('#brPwOff').onclick = () => { localStorage.removeItem('mc.pw'); $('#brPw').value = ''; toast('Password removed'); };
+$('#brPw').addEventListener('keydown', e => { if (e.key === 'Enter') setPw(e.target.value); });
 const userSave = () => { store.set('mc.user', user); applyBrand(); };
 $('#brUser').addEventListener('input', e => { user.name = e.target.value; userSave(); });
 $('#brRole').addEventListener('input', e => { user.role = e.target.value; userSave(); });
@@ -4149,17 +4167,27 @@ $$('#themeTog button, #suTheme button').forEach(b => b.onclick = () => { themePr
 themeMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); });
 /* first-run setup: the same settings, one step at a time */
 const suBkUi = () => { $('#suBkRow').style.display = window.showDirectoryPicker ? '' : 'none'; $('#suBk').textContent = AUTO.ok && AUTO.h ? AUTO.h.name : ''; $('#suBkBtn').textContent = AUTO.ok ? 'Change folder…' : 'Choose folder…'; };
-function suOpen() { brandUi(); applyTheme(); suBkUi(); openModal('#setupModal'); setTimeout(() => $('#suUser').focus(), 0); }
+function suOpen() { $('#suPw').value = ''; brandUi(); applyTheme(); suBkUi(); openModal('#setupModal'); setTimeout(() => $('#suUser').focus(), 0); }
 $('#suUser').addEventListener('input', e => { user.name = e.target.value; userSave(); });
-$('#suRole').addEventListener('input', e => { user.role = e.target.value; userSave(); });
+$('#suPw').addEventListener('change', e => setPw(e.target.value));
 $('#suTeam').addEventListener('input', e => { club = e.target.value; brandSave(); });
 $('#suC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
 $('#suUp').onclick = () => $('#brFile').click();
 $('#suRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#suBkBtn').onclick = async () => { await $('#mAuto').onclick(); suBkUi(); };
-$('#suNext').onclick = $('#suSkip').onclick = () => closeModals();
+$('#suNext').onclick = async () => { await setPw($('#suPw').value); closeModals(); };
 $('#setupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); closeModals(); } });
 $('#mSetup').onclick = suOpen;
+(function lock() {
+  const pw = store.get('mc.pw', null); if (!pw) return;
+  document.documentElement.classList.add('locked'); $('#lkUser').value = user.name || ''; setTimeout(() => ($('#lkUser').value ? $('#lkPw') : $('#lkUser')).focus(), 50);
+  const go = async () => {
+    const okUser = !user.name || $('#lkUser').value.trim().toLowerCase() === user.name.trim().toLowerCase();
+    if (okUser && await pwHash($('#lkPw').value, pw.salt) === pw.hash) { document.documentElement.classList.remove('locked'); $('#lkPw').value = ''; }
+    else { $('#lkErr').textContent = 'Username or password is incorrect'; $('#lkPw').select(); }
+  };
+  $('#lkGo').onclick = go; $('#lkPw').addEventListener('keydown', e => e.key === 'Enter' && go()); $('#lkUser').addEventListener('keydown', e => e.key === 'Enter' && go());
+})();
 applyBrand(); brandColours(true); applyTheme();
 if (!store.get('mc.setupDone', false)) {
   store.set('mc.setupDone', true);
