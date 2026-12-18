@@ -719,7 +719,7 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
   <label>Team name<input type="text" id="brName" placeholder="Enter team name" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
     <div style="display:flex;flex-direction:column;gap:8px"><button id="brUp">Upload logo…</button><button id="brRm">Remove logo</button></div><input type="file" id="brFile" accept="image/*" hidden></div>
-  <div class="brRow"><label>Main colour<input type="color" id="brC1" value="#E3001B"></label><label>Second colour<input type="color" id="brC2" value="#FFFFFF"></label><span id="brHint" style="align-self:flex-end;color:var(--muted);font-size:12px;max-width:200px"></span></div>
+  <div class="brRow"><label>Main colour<input type="color" id="brC1" value="#E3001B"></label><label>Second colour<input type="color" id="brC2" value="#FFFFFF"></label></div>
   <div class="foot"><button id="brReset">Reset to default</button><span style="flex:1"></span><button class="primary" id="brDone">Done</button></div>
 </div></div>
 <div class="modal" id="helpModal"><div class="card keys">
@@ -787,7 +787,6 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
 <div id="expOv"><div class="box"><div class="h" style="font-size:22px" id="expT">Exporting</div><div class="bar"><i id="expBar"></i></div><div class="muted" id="expSub" style="margin-bottom:12px"></div><button id="expCancel">Cancel</button></div></div>
 <div class="modal" id="lmSetupModal"><div class="card" style="max-width:520px">
   <h2>Match details</h2>
-  <p class="muted" id="msSub">Fill these in before kick-off. They show along the top while you code.</p>
   <div class="gdGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:12px">
     <div class="fld"><div class="lblt muted">Our team</div><input type="text" id="msUs" autocomplete="off"></div>
     <div class="fld"><div class="lblt muted">Opponent</div><input type="text" id="msOpp" autocomplete="off" placeholder="Required"></div>
@@ -4019,7 +4018,7 @@ function brandColours(reset) { // the palette follows the main colour. reset: ma
 function brandSave(colourChanged) { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); if (colourChanged) brandColours(true); }
 function brandUi() {
   $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B'; $('#brC2').value = brand.c2 || '#FFFFFF';
-  $('#brC1').disabled = $('#brC2').disabled = !brand.logo; $('#brHint').textContent = brand.logo ? 'Taken from your logo. Change them if you like.' : 'Add a logo and the colours are set for you.';
+  $('#brC1').disabled = $('#brC2').disabled = !brand.logo;
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
 }
 $('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brName').focus(), 50); };
@@ -4363,7 +4362,7 @@ function lmSetupOpen(first) {
   $('#msUs').value = s.us || club.trim(); $('#msOpp').value = s.opp || ''; $('#msComp').value = s.comp || ''; $('#msDate').value = s.date || lmToday();
   $$('#msVen button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.venue || 'home')));
   $('#msCompList').innerHTML = [...new Set(lmSess.map(x => (x.comp || '').trim()).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
-  $('#msBack').textContent = 'Cancel'; $('#msSub').textContent = first ? 'Fill these in before kick-off. They show along the top while you code.' : 'Change the details of this match.';
+  $('#msBack').textContent = 'Cancel';
   openModal('#lmSetupModal'); $(s.opp ? '#msGo' : '#msOpp').focus();
 }
 function lmSetupGo() {
