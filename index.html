@@ -418,7 +418,7 @@ body.live main,body.live #presentView,body.live #statsView{display:none}
 .modesw.sub button{font-size:14px;padding:6px 12px;border-radius:6px}
 body.app-live #subCode,body.app-live #gameTitle,body.app-live #btnOpen,body.app-live #btnTags{display:none}
 body.app-code #subLive{display:none}
-body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button:not([data-tpl="blank"]),body.lite #pdfBtn,body.lite #vidBtn,body.lite #vidSecsL,body.lite #spOpen,body.lite #addMenu button[data-add="board"],body.lite #addMenu button[data-add="stats"]{display:none}
+body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button:not([data-tpl="blank"]),body.lite #pdfBtn,body.lite #vidBtn,body.lite #vidSecsL,body.lite #spOpen,body.lite #addMenu button[data-add="board"],body.lite #addMenu button[data-add="stats"],body.lite #addMenu button[data-add="pick"]{display:none}
 #lmBottom button.done{border-color:#3FA35B}
 #lmBottom button.vslot{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lsVid{width:100%;max-height:48vh;background:#000;border-radius:6px}
@@ -438,6 +438,7 @@ body.lmatches #liveList{display:flex}
 #llTable th .ar{color:var(--red)}
 #llTable tbody tr{cursor:pointer}#llTable tbody tr:hover td{background:#1a1a1a}
 #llTable td.x,#llTable th.x{width:44px;text-align:right;cursor:default}
+#llTable td.dk{width:130px;text-align:right}#llTable td.dk button{white-space:nowrap;padding:3px 10px;font-size:12px}
 #llTable td.x button{border:none;background:transparent;color:var(--muted);padding:2px 8px;font-size:15px}
 #llTable td.x button:hover{color:#fff;background:var(--red)}
 #llTable .res-W{color:#3FA35B;font-weight:700}#llTable .res-L{color:#E3001B;font-weight:700}#llTable .res-D{color:#FFD60A;font-weight:700}
@@ -2875,7 +2876,7 @@ function drawEmptySlot(ctx, W, H, A) {
 }
 const parseT = v => { v = String(v || '').trim(); if (!v) return null; const m = v.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1] * 60 + +m[2]; const n = Number(v); return isFinite(n) ? n : null; };
 function plSummary(pl = {}) {
-  const b = [!pl.games || pl.games === 'all' ? 'All games' : pl.games.map(gameTitle).join(', ')];
+  const b = isLite() ? [] : [!pl.games || pl.games === 'all' ? 'All games' : pl.games.map(gameTitle).join(', ')];
   if (pl.tags?.length) b.push(pl.tags.map(id => id === 'manual' ? 'Manual clips' : tags.find(t => t.id === id)?.name).filter(Boolean).join(' + '));
   if (pl.team) b.push(teamName(pl.team, plGame(pl))); if (pl.player) b.push('Player ' + pl.player); if (pl.outcome) b.push('Outcome: ' + pl.outcome); if (pl.max) b.push('First ' + pl.max);
   return b;
@@ -3015,7 +3016,7 @@ function setMode(m) {
   if (D.on) exitDraw(true);
   const liveApp = m === 'live' || m === 'lpresent' || m === 'lmatches', pres = m === 'present' || m === 'lpresent', B = document.body.classList;
   if (liveApp) lastLive = m; else lastCode = m;
-  B.toggle('app-live', liveApp); B.toggle('app-code', !liveApp); B.toggle('lite', m === 'lpresent');
+  B.toggle('app-live', liveApp); B.toggle('app-code', !liveApp); B.toggle('lite', m === 'lpresent'); { const pb = $('#addMenu [data-add="playlist"]'); if (pb) pb.textContent = m === 'lpresent' ? 'Playlist' : 'Playlist from tags…'; }
   B.toggle('present', pres); B.toggle('stats', m === 'stats'); B.toggle('live', m === 'live'); B.toggle('lmatches', m === 'lmatches');
   $('#aLive').classList.toggle('on', liveApp); $('#aCode').classList.toggle('on', !liveApp);
   $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', m === 'present'); $('#mStats').classList.toggle('on', m === 'stats');
@@ -3071,11 +3072,11 @@ function renderSlideProps() {
   h += fld(text ? 'Title' : 'Caption (optional)', `<input type="text" data-f="title" value="${esc(s.title)}">`);
   if (text) {
     h += fld(s.type === 'title' ? 'Subtitle' : 'Points, one per line', `<textarea data-f="body">${esc(s.body)}</textarea>`);
-    h += fld('Layout', `<select data-f="type"><option value="title">Title slide</option><option value="text">Bullet points</option></select>`);
+    if (!isLite()) h += fld('Layout', `<select data-f="type"><option value="title">Title slide</option><option value="text">Bullet points</option></select>`);
   }
   if (s.type === 'board') h += `<button class="primary" id="spEdit">Edit board</button><div class="pnote">${s.board.phases.length} phase${s.board.phases.length === 1 ? '' : 's'}. When presenting, each click animates the players to the next phase.</div>`;
   if (s.type === 'clip' || s.type === 'frame') h += `<div class="pnote">${refInfo(s)}</div><button id="spFill">${s.ref ? 'Replace with another clip or frame…' : 'Choose a clip or frame…'}</button>`;
-  if (s.type === 'playlist') h += playlistProps(s);
+  if (s.type === 'playlist') h += isLite() ? litePlProps(s) : playlistProps(s);
   if (s.type === 'stats') h += statsProps(s);
   if (s.type === 'clip' && s.ref) {
     const gd = gameData(s.ref.game), c = gd?.clips.find(x => x.id === s.ref.id), nf = c ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).length : 0;
@@ -3085,12 +3086,13 @@ function renderSlideProps() {
     h += fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`);
   }
   if (s.type === 'frame' && s.ref) h += `<button id="spOpen">Edit drawing</button>`;
-  h += fld('Presenter notes', `<textarea data-f="notes" placeholder="Press N while presenting to show these">${esc(s.notes)}</textarea>`);
+  if (!isLite()) h += fld('Presenter notes', `<textarea data-f="notes" placeholder="Press N while presenting to show these">${esc(s.notes)}</textarea>`);
   h += `<div class="prow"><button id="spPlay">▶ From here</button><button id="spDup">Duplicate</button><button id="spDel">Delete</button></div>`;
   P.innerHTML = h;
   const sel = P.querySelector('select[data-f="type"]'); if (sel) sel.value = s.type;
   const sp = P.querySelector('select[data-f="speed"]'); if (sp) sp.value = String(s.speed || 1);
-  if (s.type === 'playlist') { const pl = s.pl; P.querySelector('[data-pl="games"]').value = !pl.games || pl.games === 'all' ? 'all' : pl.games[0]; P.querySelector('[data-pl="team"]').value = pl.team || ''; updatePlMatches(); }
+  if (s.type === 'playlist' && isLite()) { const lt = litePl(s); P.querySelector('[data-lite="cat"]').value = lt.cat; P.querySelectorAll('[data-lside]').forEach(b => b.classList.toggle('on', b.dataset.lside === lt.side)); updatePlMatches(); }
+  else if (s.type === 'playlist') { const pl = s.pl; P.querySelector('[data-pl="games"]').value = !pl.games || pl.games === 'all' ? 'all' : pl.games[0]; P.querySelector('[data-pl="team"]').value = pl.team || ''; updatePlMatches(); }
   if (s.type === 'stats') { P.querySelector('[data-st="game"]').value = s.stat.game || ''; P.querySelector('[data-st="team"]').value = s.stat.team || ''; }
 }
 const plKeys = pl => !pl.games || pl.games === 'all' ? allGameKeys() : pl.games;
@@ -3105,6 +3107,33 @@ function outcomeChoices(pl) {
   const tg = pl.tags?.length ? tags.filter(t => pl.tags.includes(t.id)) : tags, o = new Set(tg.flatMap(t => t.outcomes || []));
   for (const k of plKeys(pl)) (gameData(k)?.clips || []).forEach(c => { if (c.outcome?.trim() && clipMatches(c, {tags: pl.tags})) o.add(c.outcome.trim()); });
   return [...o];
+}
+const isLite = () => document.body.classList.contains('lite');
+const litePl = s => s.lite || (s.lite = {cat: '', side: 'us'});
+// the game that was just live coded: the open one if it has live clips, else the match's synced video
+function liteGameKey() {
+  const m = typeof lmS === 'function' ? lmS() : null;
+  if (game && m && game.clips.some(c => c.liveSess === m.id)) return game.key;
+  return m?.vids?.[1]?.key || m?.vids?.[2]?.key || game?.key || null;
+}
+function liteApply(s) {
+  const lt = litePl(s), tg = lmTags.find(t => t.id === lt.cat), nm = tg ? `${tg.name} ${lt.side === 'us' ? 'for' : 'against'}` : '';
+  const tag = nm && tags.find(x => normS(x.name) === normS(nm));
+  s.pl.team = lt.side; s.pl.tags = [tag ? tag.id : '__none']; s.pl.games = [liteGameKey()].filter(Boolean); if (!s.pl.games.length) s.pl.games = 'all';
+  s.pl.player = ''; s.pl.outcome = ''; s.pl.max = 0; s.freeze = false; s.sound = false;
+  if (!s.titleSet) s.title = nm || 'Playlist';
+}
+const liteNewPlaylist = (title = 'Playlist') => { const sl = newSlide('playlist', {title, pl: {games: 'all', tags: ['__none'], team: 'us', player: '', outcome: '', max: 0}, lite: {cat: '', side: 'us'}, freeze: false, sound: false, speed: 1}); liteApply(sl); sl.title = title; return sl; };
+function litePlProps(s) {
+  litePl(s);
+  return fld('Category', `<select data-lite="cat"><option value="">Choose a category…</option>${lmTags.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>`)
+    + fld('Whose events', `<div class="tog"><button data-lside="us">For us</button><button data-lside="them">Against us</button></div>`)
+    + fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`)
+    + `<div class="pnote" id="plMatches"></div>`;
+}
+async function liteChanged(s) {
+  liteApply(s); saveDecks(); renderPresent();
+  if (await ensureThumbs(resolvePlaylist(s.pl))) { renderSlidePreview(); updateThumb(slideSel); }
 }
 function playlistProps(s) {
   const pl = s.pl || (s.pl = {games: 'all', tags: [], team: '', player: '', outcome: '', max: 0});
@@ -3135,6 +3164,7 @@ document.addEventListener('input', e => {
   const s = curDeck()?.slides[slideSel]; if (!s || !e.target.closest('#slideProps')) return;
   const t = e.target, pk = t.dataset.pl, sk = t.dataset.st;
   let rerender = false;
+  if (t.dataset.lite === 'cat' && s.pl) { litePl(s).cat = t.value; liteChanged(s); return; }
   if (pk && s.pl) { s.pl[pk] = pk === 'games' ? (t.value === 'all' ? 'all' : [t.value]) : pk === 'max' ? Math.max(0, parseInt(t.value) || 0) : t.value; rerender = pk === 'games' || pk === 'team'; updatePlMatches(); }
   else if (t.dataset.pltag && s.pl) { const set = new Set(s.pl.tags); t.checked ? set.add(t.dataset.pltag) : set.delete(t.dataset.pltag); s.pl.tags = [...set]; rerender = true; updatePlMatches(); }
   else if (sk && s.stat) { s.stat[sk] = t.type === 'checkbox' ? t.checked : t.value; rerender = sk === 'game' || sk === 'team'; }
@@ -3144,10 +3174,15 @@ document.addEventListener('input', e => {
 let propTimer;
 $('#slideProps').addEventListener('input', e => {
   const f = e.target.dataset.f, s = curDeck()?.slides[slideSel]; if (!f || !s) return;
+  if (f === 'title') s.titleSet = true;
   s[f] = e.target.type === 'checkbox' ? e.target.checked : f === 'speed' ? +e.target.value : e.target.value;
   saveDecks();
   if (f === 'type') { renderSlideProps(); }
   clearTimeout(propTimer); propTimer = setTimeout(() => { renderSlidePreview(); updateThumb(slideSel); }, 120);
+});
+$('#slideProps').addEventListener('click', e => {
+  const sd = e.target.closest('[data-lside]'), s = curDeck()?.slides[slideSel]; if (!sd || !s) return;
+  litePl(s).side = sd.dataset.lside; liteChanged(s);
 });
 $('#slideProps').addEventListener('click', async e => {
   const id = e.target.closest('button')?.id, d = curDeck(), s = d?.slides[slideSel]; if (!id || !s) return;
@@ -3173,6 +3208,7 @@ $('#addMenu').addEventListener('click', e => {
   if (k === 'title') addSlides([newSlide('title', {title: 'Title'})]);
   else if (k === 'text') addSlides([newSlide('text', {title: 'Key points', body: 'First point\nSecond point'})]);
   else if (k === 'board') { const s = newSlide('board', {board: newBoard()}); addSlides([s]); enterBoard(s); }
+  else if (k === 'playlist' && isLite()) addSlides([liteNewPlaylist()]);
   else if (k === 'playlist') { const sl = newSlide('playlist', {title: 'Playlist', pl: {games: game ? [game.key] : 'all', tags: [], team: '', player: '', outcome: '', max: 0}, freeze: true, sound: true, speed: 1}); addSlides([sl]); ensureThumbs(resolvePlaylist(sl.pl)).then(n => n && renderPresent()); }
   else if (k === 'stats') { const gk = game?.key || gamesIndex()[0]?.key; if (!gk) { toast('Code a game first'); return; } addSlides([newSlide('stats', {stat: {game: gk, team: '', player: ''}})]); }
   else openPicker();
@@ -3593,8 +3629,8 @@ async function setupClip(s, tok, interactive) {
   if (!url) { SH.need = true; SH.dirty = true; return; }
   SH.need = false;
   if (showVideo.src !== url) { showVideo.src = url; await once(showVideo, 'loadedmetadata'); if (tok !== SH.tok) return; }
-  showVideo.playbackRate = s.speed || 1; showVideo.muted = s.sound === false;
-  SH.fq = s.freeze !== false ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).sort((a, b) => a.t - b.t) : []; SH.fi = 0;
+  showVideo.playbackRate = s.speed || 1; showVideo.muted = s.sound === false || isLite();
+  SH.fq = s.freeze !== false && !isLite() ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).sort((a, b) => a.t - b.t) : []; SH.fi = 0;
   await liftReady(SH.fq.flatMap(f => f.shapes || [])); if (tok !== SH.tok) return;
   showVideo.currentTime = c.start; await once(showVideo, 'seeked'); if (tok !== SH.tok) return;
   SH.clip = {c, s}; SH.live = true; showVideo.style.visibility = 'visible'; SH.dirty = true;
@@ -4307,6 +4343,7 @@ function lmInfo(s) {
   return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
 }
 const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['ph', 'Status']];
+const lmDeckFor = s => [...decks].reverse().find(d => d.liveSess === s.id) || [...decks].reverse().find(d => !d.liveSess && /^(Half-time|Second half) · /.test(d.title) && d.title.endsWith('· ' + (s.opp || 'Opponent')));
 function lmListRender() {
   const rows = lmSess.filter(x => x.halves[0].ko).map(lmInfo), {k, d} = lmSort;
   rows.sort((a, b) => {
@@ -4314,12 +4351,13 @@ function lmListRender() {
     return (c || b.s.created - a.s.created) * (c ? d : 1);
   });
   $('#llEmpty').style.display = rows.length ? 'none' : ''; $('#llTable').style.display = rows.length ? '' : 'none';
-  $('#llTable').innerHTML = '<thead><tr>' + LM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${lmSort.k === key ? ` <span class="ar">${lmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="x"></th></tr></thead><tbody>' +
-    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${LM_LBL[r.ph]}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
+  $('#llTable').innerHTML = '<thead><tr>' + LM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${lmSort.k === key ? ` <span class="ar">${lmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="dk"></th><th class="x"></th></tr></thead><tbody>' +
+    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : '<span class="muted">–</span>'}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
 }
 $('#llTable').addEventListener('click', e => {
   const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
   const tr = e.target.closest('tbody tr'); if (!tr) return;
+  if (e.target.closest('[data-deck]')) { const dk = lmDeckFor(lmSess.find(x => x.id === tr.dataset.id)); if (dk) { lmCur = tr.dataset.id; deckId = dk.id; slideSel = 0; lmSave(); saveDecks(); setMode('lpresent'); } return; }
   if (e.target.closest('[data-del]')) { lmDelId = tr.dataset.id; const s = lmSess.find(x => x.id === lmDelId); $('#lmDelTxt').textContent = `${lmTitle(s)} and its ${s.events.length} coded events will be removed. Clips already added to a video stay in that game.`; openModal('#lmDelModal'); return; }
   lmCur = tr.dataset.id; lmSave(); setMode('live');
 });
@@ -4374,19 +4412,10 @@ $('#lsSet').onclick = () => {
 /* the half-time pack: a ready-to-show presentation */
 function lmPack() {
   const s = lmS(); if (!s || !game || !game.clips.some(c => c.liveSess === s.id)) { toast('Add the half video first so the clips exist'); return; }
-  const gk = game.key, role = {}; lmTags.forEach(t => { role[t.id] = t.role || 'build'; });
   const half2 = game.clips.find(c => c.liveSess === s.id)?.liveHalf === 2, label = half2 ? 'Second half' : 'Half-time';
-  const idsFor = (team, ok) => [...new Set(game.clips.filter(c => c.liveSess === s.id && c.team === team && c.tagId).filter(c => { const lt = lmTags.find(t => normS(t.name) === normS(c.label.replace(/ (for|against)$/i, ''))); return ok(lt ? role[lt.id] : 'build'); }).map(c => c.tagId))];
-  const lists = [['Our best moments', 'us', r => r !== 'loss'], ['Danger against us', 'them', r => r !== 'win' && r !== 'loss'], ['Where we gave it away', 'us', r => r === 'loss']];
-  const slides = [mkT.title(`${label} · ${lmUs(s)} v ${s.opp || 'Opponent'}`, `${half2 ? 'Second' : 'First'} half review`)];
-  slides.push(...mkT.stats(gk, `${half2 ? 'Second' : 'First'} half in numbers`));
-  for (const [title, team, ok] of lists) {
-    const ids = idsFor(team, ok); if (!ids.length) continue;
-    const n = resolvePlaylist({games: [gk], tags: ids, team}).length;
-    slides.push(mkT.play(`${title} (${n})`, {tags: ids, team}, gk));
-  }
-  slides.push(mkT.text(half2 ? 'Next week: three things' : 'Second half: three things', ['One thing to keep doing', 'One thing to fix', 'One thing to try']));
-  const d = {id: uid(), title: `${label} · ${s.opp || 'Opponent'}`, slides};
+  const slides = [mkT.title(`${label} · ${lmUs(s)} v ${s.opp || 'Opponent'}`, `${half2 ? 'Second' : 'First'} half review`), liteNewPlaylist('Playlist 1'), liteNewPlaylist('Playlist 2'),
+    mkT.text(half2 ? 'Next week: three things' : 'Second half: three things', ['One thing to keep doing', 'One thing to fix', 'One thing to try'])];
+  const d = {id: uid(), title: `${label} · ${s.opp || 'Opponent'}`, liveSess: s.id, slides};
   decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); setMode('lpresent'); toast(`${label} pack ready`);
   (async () => { let any = 0; for (const sl of d.slides) if (sl.type === 'playlist') any += await ensureThumbs(resolvePlaylist(sl.pl)); if (any && curDeck() === d) renderPresent(); })();
 }
