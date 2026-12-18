@@ -86,7 +86,7 @@ body.focus header,body.focus aside,body.focus #sideOpen,body.focus #descBar{disp
 body.focus main{height:100%}
 body.focus #bFocus{background:var(--red);border-color:var(--red);color:#fff}
 body.bot-collapsed #timelineWrap,body.bot-collapsed #descBar,body.bot-collapsed #codeBar{display:none!important}
-#bBot{margin-left:auto;flex:none;width:46px;padding:8px 0;font-size:18px;line-height:1}
+#bBot{margin:0 -4px 0 auto;flex:none;width:24px;padding:8px 0;border:none;background:transparent;font-family:var(--hfont);font-weight:700;font-size:18px;line-height:1;color:var(--muted)}#bBot:hover{color:var(--text);background:transparent}
 #bBot span{display:inline-block;transform:rotate(90deg)}body.bot-collapsed #bBot span{transform:rotate(-90deg)}
 body.side-collapsed aside{display:none}
 body.side-collapsed #sideOpen{display:flex}
@@ -181,8 +181,8 @@ body.drawing #stage{outline:none}
 /* Controls */
 .controls{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
 .controls .grp{display:flex;gap:4px;align-items:center}
-.controls .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
-#time{font-family:var(--hfont);font-size:18px;font-weight:600;min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
+.controls .sep{width:1px;height:22px;background:var(--line);margin:0}
+#time{font-family:var(--hfont);font-size:18px;font-weight:600;min-width:122px;text-align:center;font-variant-numeric:tabular-nums}
 #btnPlay{width:44px;font-size:16px}
 .controls select{padding:5px 28px 5px 10px;min-width:64px}
 .lbl{color:var(--muted);font-size:12px}
