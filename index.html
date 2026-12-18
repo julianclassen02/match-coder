@@ -448,15 +448,16 @@ body.lmatches #liveList{display:flex}
 #llTable td.x button{border:none;background:transparent;color:var(--muted);padding:2px 8px;font-size:15px}
 #llTable td.x button:hover{color:#fff;background:var(--red)}
 #llTable .res-W{color:#3FA35B;font-weight:700}#llTable .res-L{color:#E3001B;font-weight:700}#llTable .res-D{color:#FFD60A;font-weight:700}
+.vs{color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase}
 </style>
 
 </head>
 <body class="tool-arrow app-code">
 <header>
   <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
-  <div class="modesw app" id="appsw"><button id="aLive">Live</button><button id="aCode" class="on">Code</button></div>
+  <div class="modesw app" id="appsw"><button id="aLive">Live</button><button id="aCode" class="on">Post-match</button></div>
   <div class="modesw sub" id="subCode"><button id="mCode" class="on">Code</button><button id="mStats">Stats</button><button id="mPres">Present</button></div>
-  <div class="modesw sub" id="subLive"><button id="lmTabMatch" class="on">Match</button><button id="lmTabPres">Present</button><button id="lmTabList">Completed matches</button></div>
+  <div class="modesw sub" id="subLive"><button id="lmTabMatch" class="on">Match</button><button id="lmTabPres">Half-time deck</button><button id="lmTabList">Completed matches</button></div>
   <button id="gameTitle" disabled title="Game details: opponent, date, kick-off and lineups"><span id="gtText">No game loaded</span><span class="gtEdit">Game details ✎</span></button>
   <div class="actions">
     <button class="primary" id="btnOpen">Open game</button>
@@ -487,6 +488,7 @@ body.lmatches #liveList{display:flex}
 <section id="liveView">
   <div id="lmTop">
     <input type="text" id="lmUsN" placeholder="Our team" autocomplete="off" style="width:170px" title="Our team (set in Choose club)">
+    <span class="vs">vs</span>
     <input type="text" id="lmOpp" placeholder="Opponent" autocomplete="off" style="width:170px">
     <input type="date" id="lmDate" title="Match date">
     <div class="tog" id="lmVen"><button data-v="home" class="on">Home</button><button data-v="away">Away</button></div>

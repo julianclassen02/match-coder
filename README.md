@@ -15,8 +15,8 @@ Works best in Chrome.
 
 The top bar switches between two apps that share the same saved games and presentations:
 
-- **Live**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match**, **Present** and **Completed matches**.
-- **Code**: detailed post-match coding of a video. Sub-tabs: **Code**, **Stats** and **Present**. **Open game** and **Edit hotkeys** live here only.
+- **Live**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match**, **Half-time deck** and **Completed matches**.
+- **Post-match**: detailed coding of a full video. Sub-tabs: **Code**, **Stats** and **Present**. **Open game** and **Edit hotkeys** live here only.
 
 ## Draw mode
 
@@ -53,7 +53,7 @@ Optimised for speed. Open **Live**. At the top of **Match** fill in our team (ta
 - **So far:** a live table of every event for us and them, with a last-10-minutes column. **Export events** downloads a CSV.
 - **Add 1st-half video…** (bottom bar): pick the recording, scrub in the built-in player to the referee's first whistle and press **This is kick-off**. Every event snaps onto the footage as a clip tagged "… for" / "… against". The 2nd half has its own **Add 2nd-half video…** button and its own kick-off. Syncing a half again replaces its clips.
 - **Half-time pack:** builds a presentation (title, match stats, "Our best moments", "Danger against us", "Where we gave it away", "Second half: three things") and opens it in Live's **Present**.
-- **Live Present** is the simple version: add clips or playlists, quick title and bullet slides, then ▶ Present, where the coach can draw on the clips with Live draw (press `D`). Templates, tactics boards, PDF and video export stay in Code's Present; the same presentations open there.
+- **Half-time deck** (Live's Present) is the simple version: add clips or playlists, quick title and bullet slides, then ▶ Present, where the coach can draw on the clips with Live draw (press `D`). Templates, tactics boards, PDF and video export stay in Post-match's Present; the same presentations open there.
 - The kick-off press is the zero point, so press it at the whistle. If you were a few seconds late, clips shift by that much; the before-times usually cover it.
 
 ## Move player (Draw and Live draw)
