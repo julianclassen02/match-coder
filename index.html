@@ -422,6 +422,9 @@ body.app-live #subCode,body.app-live #gameTitle,body.app-live #btnOpen,body.app-
 body.app-code #subLive{display:none}
 body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button:not([data-tpl="blank"]),body.lite #pdfBtn,body.lite #vidBtn,body.lite #vidSecsL,body.lite #spOpen,body.lite #addMenu button[data-add="board"],body.lite #addMenu button[data-add="stats"],body.lite #addMenu button[data-add="pick"]{display:none}
 #lmBottom button.done{border-color:#3FA35B}
+#lsPick{display:none;flex-direction:column;align-items:flex-start;gap:12px;padding:14px 0}#lsPick button{padding:14px 26px;font-size:16px}
+#lmSyncModal.pick #lsPick{display:flex}#lmSyncModal.pick #lsVid,#lmSyncModal.pick #lsSteps,#lmSyncModal.pick #lsSet,#lmSyncModal.pick #lsHelp{display:none}
+#lmPack{display:none}
 #lmBottom button.vslot{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lsVid{width:100%;max-height:48vh;background:#000;border-radius:6px}
 #lsSteps{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -803,10 +806,11 @@ body.lmatches #liveList{display:flex}
 
 <div class="modal" id="lmSyncModal"><div class="card" style="max-width:860px">
   <h2 id="lsTitle">Sync to video</h2>
-  <p class="muted">Scrub to the referee's first whistle, then press <b>Confirm kick-off</b>. Every event you coded snaps onto the video as a clip, and for the first half the half-time deck is built for you. <span id="lsName"></span></p>
+  <div id="lsPick"><p class="muted" id="lsPickTxt"></p><button class="primary" id="lsChoose">Choose video file…</button></div>
+  <p class="muted" id="lsHelp">Scrub to the referee's first whistle, then press <b>Confirm kick-off</b>. Every event you coded snaps onto the video as a clip, and for the first half the half-time deck is built for you. <span id="lsName"></span></p>
   <video id="lsVid" controls playsinline muted preload="auto"></video>
   <div id="lsSteps"><button data-st="-10">−10s</button><button data-st="-1">−1s</button><button data-st="-0.04">◀ frame</button><button data-st="0.04">frame ▶</button><button data-st="1">+1s</button><button data-st="10">+10s</button><span id="lsTime">0:00.0</span></div>
-    <div class="foot"><button data-close>Cancel</button><span style="flex:1"></span><button class="primary" id="lsSet">Confirm kick-off</button></div>
+    <div class="foot"><button id="lsSkip">Skip</button><span style="flex:1"></span><button class="primary" id="lsSet">Confirm kick-off</button></div>
   <input type="file" id="lmFile" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
 </div></div>
 
@@ -4283,7 +4287,8 @@ function lmGo() {
   }
   if (p === 0) s.halves[0].ko = now; else if (p === 1) s.halves[0].end = now; else if (p === 2) s.halves[1].ko = now; else s.halves[1].end = now;
   lmSave(); lmRender(); lmWakeSync();
-  if (p === 1) toast('Half-time. Sync to the video when the file is ready'); else if (p === 3) toast('Full time. Well coded');
+  if (p === 1) { if (s.events.some(e => e.half === 1)) lmSyncOpen(1); else toast('Half-time'); }
+  else if (p === 3) { if (s.events.some(e => e.half === 2)) lmSyncOpen(2); else toast('Full time. Well coded'); }
 }
 async function lmWakeSync() {
   const s = lmS(), want = document.body.classList.contains('app-live') && s && lmRunning(s);
@@ -4315,10 +4320,10 @@ function lmRender() {
   $('#lmSum').innerHTML = `<thead><tr><th>Event</th><th class="n">${esc(nm.us)}</th><th class="n">${esc(nm.them)}</th><th class="n">Last 10′</th></tr></thead><tbody>` +
     rows.map(r => `<tr><td><span class="dot" style="background:${r.t.color}"></span>${esc(r.t.name)}</td><td class="n">${r.u}</td><td class="n">${r.th}</td><td class="n t10">${h ? `${r.u10} – ${r.t10}` : '–'}</td></tr>`).join('') + '</tbody>';
   const V = s.vids || {}; 
-  for (const n of [1, 2]) { const b = $('#lmV' + n), v = V[n]; b.classList.toggle('done', !!v); b.textContent = v ? `${n === 1 ? '1st' : '2nd'} half video ✓ ${v.name} · change` : `Add ${n === 1 ? '1st' : '2nd'}-half video…`; }
+  for (const n of [1, 2]) { const b = $('#lmV' + n), v = V[n]; b.style.display = !v && (n === 1 ? p === 2 : p === 4) && s.events.some(e => e.half === n) ? '' : 'none'; b.classList.toggle('done', !!v); b.textContent = v ? `${n === 1 ? '1st' : '2nd'} half video ✓ ${v.name} · change` : `Sync the ${n === 1 ? '1st' : '2nd'}-half video…`; }
   $('#lmPack').disabled = !V[1] && !V[2];
   const rs = $('#lmResume'); rs.style.display = p === 2 || p === 4 ? '' : 'none'; rs.textContent = `Resume ${p === 2 ? '1st' : '2nd'} half`;
-  $('#lmHint').textContent = p === 0 ? 'Start the clock at the first whistle. Number keys are us, Q W E R… are them.' : p === 1 || p === 3 ? 'Backspace removes the last press. ← → nudge it 3 seconds if you were late.' : !V[1] ? 'Half-time: copy the recording over, then Add 1st-half video.' : 'Synced. Build the half-time pack, or add the 2nd-half video later.';
+  $('#lmHint').textContent = p === 0 ? 'Start the clock at the first whistle. Number keys are us, Q W E R… are them.' : p === 1 || p === 3 ? 'Backspace removes the last press. ← → nudge it 3 seconds if you were late.' : p === 2 ? (V[1] ? 'Half-time. Start the 2nd half when the teams are out.' : 'Half-time. Sync the first-half video when the file is ready.') : 'Full time. Start the next match when you are ready.';
 }
 $('#lmBody').addEventListener('click', e => { const b = e.target.closest('.lmBtn'); if (b) lmPress(b.dataset.tag, b.dataset.team); });
 $('#lmLog').addEventListener('click', e => { const ev = e.target.closest('.ev'), b = e.target.closest('button'); if (!ev || !b) return; const s = lmS(); if (b.dataset.del) { s.events = s.events.filter(x => x.id !== ev.dataset.id); lmSave(); lmRender(); } else lmNudge(+b.dataset.n, ev.dataset.id); });
@@ -4402,10 +4407,22 @@ function lmTagFor(lt, team) {
   return t;
 }
 let lmPick = 1;
+function lmSyncOpen(half) {
+  lmPick = half; const m = $('#lmSyncModal'); m.classList.add('pick');
+  $('#lsTitle').textContent = half === 1 ? 'Half-time: add the 1st-half video' : 'Full time: add the 2nd-half video';
+  $('#lsPickTxt').textContent = half === 1 ? 'Choose the recording of the first half. You then mark the referee\'s first whistle and the half-time deck is built for you.' : 'Choose the recording of the second half and mark the second-half whistle to add its clips. Most matches do not need this right away, so you can skip it.';
+  $('#lsSkip').textContent = half === 1 ? 'Skip for now' : 'Skip and end session';
+  $('#lsName').textContent = ''; openModal('#lmSyncModal');
+}
+$('#lsChoose').onclick = () => $('#lmFile').click();
+$('#lsSkip').onclick = () => {
+  closeModals();
+  if (lmPick === 2) { lmNew(''); lmRender(); lmSetupOpen(true); toast('Match saved to Completed matches'); }
+};
 function lmAskVideo(half) {
   const s = lmS(); if (!s) return;
   if (!s.events.some(e => e.half === half)) { toast(`No ${half === 1 ? '1st' : '2nd'}-half events yet`); return; }
-  lmPick = half; $('#lmFile').click();
+  lmSyncOpen(half);
 }
 $('#lmV1').onclick = () => lmAskVideo(1); $('#lmV2').onclick = () => lmAskVideo(2);
 $('#lmFile').onchange = e => {
@@ -4413,8 +4430,8 @@ $('#lmFile').onchange = e => {
   lmQuiet = true; openFile(f); lmQuiet = false; if (!game) return;
   const ls = lmS(); if (ls?.opp && !game.opp) game.opp = ls.opp; if (ls) { if (!game.venue || game.venue === 'home') game.venue = ls.venue; if (!game.date) game.date = ls.date; } setTitleUI();
   const v = $('#lsVid'); v.src = video.src; v.currentTime = 0;
-  $('#lsTitle').textContent = `Sync the ${lmPick === 1 ? '1st' : '2nd'} half`; $('#lsName').textContent = f.name;
-  $('#lsTime').textContent = '0:00.0';
+  $('#lsTitle').textContent = `Sync the ${lmPick === 1 ? '1st' : '2nd'} half`; $('#lsName').textContent = f.name; $('#lsSkip').textContent = lmPick === 2 ? 'Skip and end session' : 'Skip for now';
+  $('#lsTime').textContent = '0:00.0'; $('#lmSyncModal').classList.remove('pick');
   openModal('#lmSyncModal');
 };
 $('#lsSteps').addEventListener('click', e => { const st = e.target.dataset.st; if (st == null) return; const v = $('#lsVid'); v.pause(); v.currentTime = clamp(v.currentTime + +st, 0, v.duration || 1e9); });
