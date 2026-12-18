@@ -474,13 +474,13 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
       <div class="pbody on" id="pFx">
         <div class="ptitle" id="pTitle"></div>
         <div class="phint" id="pHint"></div>
-        <div class="prow"><span class="lbl">Colour</span><span class="swrow"><span class="swrow" id="pSw"></span><input type="color" id="pColor" title="Any colour"></span></div>
-        <div class="prow"><span class="lbl">Size</span><span class="seg" id="pSize"><button data-w="S">S</button><button data-w="M">M</button><button data-w="L">L</button></span></div>
+        <div class="prow" id="pColRow"><span class="lbl">Colour</span><span class="swrow"><span class="swrow" id="pSw"></span><input type="color" id="pColor" title="Any colour"></span></div>
+        <div class="prow" id="pSizeRow"><span class="lbl">Size</span><span class="seg" id="pSize"><button data-w="S">S</button><button data-w="M">M</button><button data-w="L">L</button></span></div>
         <div class="prow"><span class="lbl">Opacity</span><input type="range" id="pOp" min="20" max="100"><span class="val" id="pOpV"></span></div>
         <label class="pchk" id="pCopyRow"><input type="checkbox" id="pCopy"> Leave a copy where he was</label>
         <label class="pchk" id="pNumRow"><input type="checkbox" id="pNum"> Numbers above pointers</label>
-        <label class="pchk frameonly"><input type="checkbox" id="pKeyed"> Keyed <span class="muted">· goes under players</span></label>
-        <label class="pchk frameonly"><input type="checkbox" id="pFlat"> 2D <span class="muted">· flat on screen, not on the pitch</span></label>
+        <label class="pchk frameonly" id="pKeyRow"><input type="checkbox" id="pKeyed"> Keyed <span class="muted">· goes under players</span></label>
+        <label class="pchk frameonly" id="pFlatRow"><input type="checkbox" id="pFlat"> 2D <span class="muted">· flat on screen, not on the pitch</span></label>
         <div class="prow" id="pTextRow"><span class="lbl" id="pTextLbl">Text</span><input type="text" id="pText" style="flex:1;min-width:0"></div>
         <div class="pnote" id="pNote"></div>
         <div class="prow"><button id="pDel">Delete effect</button></div>
@@ -2145,11 +2145,12 @@ function renderProps() {
   const tx = s?.type === 'text' || s?.type === 'player';
   $('#pTextRow').style.display = tx ? '' : 'none'; $('#pTextLbl').textContent = s?.type === 'player' ? 'Label' : 'Text';
   if (tx && document.activeElement !== $('#pText')) $('#pText').value = (s.type === 'player' ? s.label : s.text) || '';
+  const isL = type === 'lift'; ['#pColRow', '#pSizeRow', '#pKeyRow', '#pFlatRow'].forEach(q => $(q).style.display = isL ? 'none' : '');
   $('#pCopyRow').style.display = s?.type === 'lift' ? '' : 'none'; $('#pCopy').checked = !!s?.copy;
   $('#pNumRow').style.display = type === 'pointer' ? '' : 'none'; $('#pNum').checked = s ? !!s.num : D.def.num;
   $('#pDel').style.display = s ? '' : 'none';
   const hidden = hasCal() ? 0 : D.shapes.filter(x => x.g).length;
-  $('#pNote').textContent = !hasCal() ? `Not calibrated, so effects are drawn flat (2D). Press Calibrate to put them on the pitch.${hidden ? ` ${hidden} pitch effect${hidden === 1 ? ' is' : 's are'} hidden until then.` : ''}` : '';
+  $('#pNote').textContent = isL ? '' : !hasCal() ? `Not calibrated, so effects are drawn flat (2D). Press Calibrate to put them on the pitch.${hidden ? ` ${hidden} pitch effect${hidden === 1 ? ' is' : 's are'} hidden until then.` : ''}` : '';
   void noKey; updateBadge();
 }
 function updateBadge() {
