@@ -37,7 +37,23 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 .brand .bar{width:6px;height:40px;background:var(--red)}
 #brandLogo{height:44px;max-width:150px;object-fit:contain;margin-left:4px}
 #setupModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}#suPrev{width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
-#setupModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;margin-bottom:12px}#setupModal label input[type=text]{width:100%}#setupModal h3{font-family:var(--hfont);text-transform:uppercase;margin:6px 0 12px;color:var(--muted)}#setupModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}#setupModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}#setupModal .foot{align-items:center}
+#setupModal .card{max-width:540px;padding-bottom:16px}
+#setupModal h2{margin-bottom:4px}
+.suSec{padding:14px 0;border-top:1px solid var(--line)}.suSec:first-of-type{border-top:none}
+#setupModal h3{margin:0 0 10px;font-family:var(--hfont);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#setupModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
+#setupModal label input[type=text]{width:100%;height:34px}
+.suGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.suLogo{display:flex;align-items:center;gap:14px;margin-top:12px}
+#suPrev{width:84px;height:84px;flex:none;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
+#suImg{max-width:76px;max-height:76px;object-fit:contain}#suNoImg{color:var(--muted);font-size:12px}
+.suBtns{display:flex;flex-direction:column;gap:8px}
+.suCol{margin-left:auto;align-items:flex-start}
+#setupModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}#setupModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}
+.suRow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;font-size:14px}
+.suRow+.suRow{border-top:1px solid var(--line2)}
+.suBk{display:flex;align-items:center;gap:10px;min-width:0}#suBk{color:var(--muted);font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#setupModal .foot{align-items:center;margin-top:4px;border-top:1px solid var(--line);padding-top:14px}
 #brandModal .card{max-width:520px}
 #brandModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
 #brandModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
@@ -763,19 +779,20 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
   <div class="brRow"><label>Choose colour<input type="color" id="brC1" value="#E3001B"></label></div>
   <div class="foot"><button id="brReset">Reset to default</button><span style="flex:1"></span><button class="primary" id="brDone">Done</button></div>
 </div></div>
-<div class="modal" id="setupModal"><div class="card" style="max-width:480px">
+<div class="modal" id="setupModal"><div class="card">
   <h2>Welcome to Match Coder</h2>
-  <div class="suStep" data-s="0"><h3>About you</h3>
-    <label>Username<input type="text" id="suUser" placeholder="Enter your name" autocomplete="off"></label>
-    <label>Job role<input type="text" id="suRole" placeholder="Enter job role" autocomplete="off"></label></div>
-  <div class="suStep" data-s="1"><h3>Your team</h3>
+  <section class="suSec"><h3>You</h3>
+    <div class="suGrid"><label>Username<input type="text" id="suUser" placeholder="Enter your name" autocomplete="off"></label>
+    <label>Job role<input type="text" id="suRole" placeholder="Enter job role" autocomplete="off"></label></div></section>
+  <section class="suSec"><h3>Team</h3>
     <label>Team name<input type="text" id="suTeam" placeholder="Enter team name" autocomplete="off"></label>
-    <div class="brRow"><div id="suPrev"><img id="suImg" alt="" hidden style="max-width:76px;max-height:76px;object-fit:contain"><span id="suNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
-      <div style="display:flex;flex-direction:column;gap:8px"><button id="suUp">Upload logo…</button><button id="suRm">Remove logo</button></div></div>
-    <div class="brRow"><label>Choose colour<input type="color" id="suC1" value="#E3001B"></label></div></div>
-  <div class="suStep" data-s="2"><h3>Appearance</h3>
-    <div class="tog" id="suTheme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
-  <div class="foot"><button id="suBack">Back</button><button class="linkbtn" id="suSkip">Skip setup</button><span style="flex:1"></span><button class="primary" id="suNext">Next</button></div>
+    <div class="suLogo"><div id="suPrev"><img id="suImg" alt="" hidden><span id="suNoImg">No logo</span></div>
+      <div class="suBtns"><button id="suUp">Upload logo…</button><button id="suRm">Remove logo</button></div>
+      <label class="suCol">Choose colour<input type="color" id="suC1" value="#E3001B"></label></div></section>
+  <section class="suSec"><h3>Preferences</h3>
+    <div class="suRow"><span>Appearance</span><div class="tog" id="suTheme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
+    <div class="suRow" id="suBkRow"><span>Auto-backup</span><div class="suBk"><span id="suBk"></span><button id="suBkBtn">Choose folder…</button></div></div></section>
+  <div class="foot"><button class="linkbtn" id="suSkip">Skip for now</button><span style="flex:1"></span><button class="primary" id="suNext">Done</button></div>
 </div></div>
 <div class="modal" id="helpModal"><div class="card keys">
   <h2>Keyboard shortcuts</h2>
@@ -4131,23 +4148,17 @@ function applyTheme() {
 $$('#themeTog button, #suTheme button').forEach(b => b.onclick = () => { themePref = b.dataset.th; store.set('mc.theme', themePref); applyTheme(); if (document.body.classList.contains('stats')) renderStats(); });
 themeMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); });
 /* first-run setup: the same settings, one step at a time */
-let suStep = 0;
-function suShow(n) {
-  suStep = n; $$('#setupModal .suStep').forEach(el => el.style.display = +el.dataset.s === n ? '' : 'none');
-  $('#suBack').style.visibility = n ? 'visible' : 'hidden'; $('#suNext').textContent = n === 2 ? 'Finish' : 'Next'; $('#suSkip').style.display = n === 2 ? 'none' : '';
-  setTimeout(() => $(['#suUser', '#suTeam', '#suNext'][n]).focus(), 0);
-}
-function suOpen() { brandUi(); applyTheme(); suShow(0); openModal('#setupModal'); }
+const suBkUi = () => { $('#suBkRow').style.display = window.showDirectoryPicker ? '' : 'none'; $('#suBk').textContent = AUTO.ok && AUTO.h ? AUTO.h.name : ''; $('#suBkBtn').textContent = AUTO.ok ? 'Change folder…' : 'Choose folder…'; };
+function suOpen() { brandUi(); applyTheme(); suBkUi(); openModal('#setupModal'); setTimeout(() => $('#suUser').focus(), 0); }
 $('#suUser').addEventListener('input', e => { user.name = e.target.value; userSave(); });
 $('#suRole').addEventListener('input', e => { user.role = e.target.value; userSave(); });
 $('#suTeam').addEventListener('input', e => { club = e.target.value; brandSave(); });
 $('#suC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
 $('#suUp').onclick = () => $('#brFile').click();
 $('#suRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
-$('#suBack').onclick = () => suShow(Math.max(0, suStep - 1));
-$('#suNext').onclick = () => { if (suStep < 2) suShow(suStep + 1); else closeModals(); };
-$('#suSkip').onclick = () => closeModals();
-$('#setupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); $('#suNext').click(); } });
+$('#suBkBtn').onclick = async () => { await $('#mAuto').onclick(); suBkUi(); };
+$('#suNext').onclick = $('#suSkip').onclick = () => closeModals();
+$('#setupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); closeModals(); } });
 $('#mSetup').onclick = suOpen;
 applyBrand(); brandColours(true); applyTheme();
 if (!store.get('mc.setupDone', false)) {
@@ -4239,9 +4250,10 @@ function hideBanner() { $('#bkBanner').classList.remove('on'); bkMode = null; }
 function checkBanner() {
   if (AUTO.h && !AUTO.ok) { showBanner(`Auto-backup to "${AUTO.h.name}" is paused`, 'Resume', 'auto'); return; }
   if (AUTO.ok) return;
-  if (!(store.get('mc.games', []).length || decks.length)) return;
+  if (!(store.get('mc.games', []).length || lmSess.length || decks.some(d => d.slides.length))) return;
+  let first = store.get('mc.firstUse', 0); if (!first) { first = Date.now(); store.set('mc.firstUse', first); }
   const last = store.get('mc.lastBackup', 0), now = Date.now();
-  if (now - last < 7 * 864e5 || now < store.get('mc.bkSnooze', 0)) return;
+  if (now - Math.max(last, first) < 7 * 864e5 || now < store.get('mc.bkSnooze', 0)) return;
   showBanner(last ? `Last backup was ${Math.floor((now - last) / 864e5)} days ago` : 'You have not backed up yet', 'Back up now', 'manual');
 }
 $('#bkGo').onclick = () => { const m = bkMode; hideBanner(); if (m === 'auto') resumeAuto(); else $('#mBackup').click(); };
