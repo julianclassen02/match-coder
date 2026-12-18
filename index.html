@@ -36,7 +36,7 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}
 .brand .bar{width:6px;height:40px;background:var(--red)}
 #brandLogo{height:44px;max-width:150px;object-fit:contain;margin-left:4px}
-#setupModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}#suPrev{width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
+#setupModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}#suPrev{width:84px;height:84px;flex:none;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2);padding:0;cursor:pointer;color:var(--muted);font-size:12px}#suPrev:hover{border-color:var(--text)}
 #setupModal .card{max-width:540px;padding-bottom:16px}
 #setupModal h2{margin-bottom:4px}
 .suSec{padding:14px 0;border-top:1px solid var(--line)}.suSec:first-of-type{border-top:none}
@@ -45,11 +45,11 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 #setupModal label input[type=text]{width:100%;height:34px}
 .suGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .suLogo{display:flex;align-items:center;gap:14px;margin-top:12px}
-#suPrev{width:84px;height:84px;flex:none;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
-#suImg{max-width:76px;max-height:76px;object-fit:contain}#suNoImg{color:var(--muted);font-size:12px}
+#suPrev{width:84px;height:84px;flex:none;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2);padding:0;cursor:pointer;color:var(--muted);font-size:12px}#suPrev:hover{border-color:var(--text)}
+#suImg{max-width:76px;max-height:76px;object-fit:contain}#suNoImg{font-size:12px;text-align:center}
 .suBtns{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-#setupModal .suCol{margin-left:auto;flex-direction:row;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-#setupModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}#setupModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}
+#setupModal .suCol{flex-direction:row;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#setupModal input[type=color]{width:108px;height:31px;padding:2px;margin:0;flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:6px;box-sizing:border-box}#setupModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}
 .suRow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;font-size:14px}
 .opt{font-style:normal;color:var(--muted);font-size:12px;margin-left:4px}
 .suOptRow{display:flex;align-items:center;gap:10px}
@@ -798,9 +798,8 @@ html.locked #lockScreen{display:flex}
     <label><span>Password<i class="opt">(optional)</i></span><input type="password" id="suPw" placeholder="Leave empty for no password" autocomplete="new-password"></label></div></section>
   <section class="suSec"><h3>Team</h3>
     <label>Team name<input type="text" id="suTeam" placeholder="Enter team name" autocomplete="off"></label>
-    <div class="suLogo"><div id="suPrev"><img id="suImg" alt="" hidden><span id="suNoImg">No logo</span></div>
-      <div class="suBtns"><div class="suOptRow"><button id="suUp">Upload logo…</button><i class="opt">(optional)</i></div><button id="suRm">Remove logo</button></div>
-      <div class="suCol"><span>Choose colour</span><input type="color" id="suC1" value="#E3001B"></div></div></section>
+    <div class="suLogo"><button type="button" id="suPrev" title="Upload logo"><img id="suImg" alt="" hidden><span id="suNoImg">Upload logo</span></button>
+      <div class="suBtns"><label class="suCol"><input type="color" id="suC1" value="#E3001B"><span>Choose colour</span></label><button id="suRm">Remove logo</button></div></div></section>
   <section class="suSec"><h3>Preferences</h3>
     <div class="suRow"><span>Appearance</span><div class="tog" id="suTheme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
     <div class="suRow" id="suBkRow"><span>Auto-backup <i class="opt">(optional)</i></span><div class="suBk"><span id="suBk"></span><button id="suBkBtn">Choose folder…</button></div></div></section>
@@ -4172,7 +4171,7 @@ $('#suUser').addEventListener('input', e => { user.name = e.target.value; userSa
 $('#suPw').addEventListener('change', e => setPw(e.target.value));
 $('#suTeam').addEventListener('input', e => { club = e.target.value; brandSave(); });
 $('#suC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
-$('#suUp').onclick = () => $('#brFile').click();
+$('#suPrev').onclick = () => $('#brFile').click();
 $('#suRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#suBkBtn').onclick = async () => { await $('#mAuto').onclick(); suBkUi(); };
 $('#suNext').onclick = async () => { await setPw($('#suPw').value); closeModals(); };
