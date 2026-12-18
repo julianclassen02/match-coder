@@ -262,6 +262,7 @@ th{font-family:var(--hfont);text-transform:uppercase;color:var(--muted);font-wei
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .nogame{opacity:.45;pointer-events:none}
 body.has-game .nogame{opacity:1;pointer-events:auto}
+body:not(.has-game) aside>:not(.tabs),body:not(.has-game) aside .tabs button:not(#sideClose){opacity:.45;pointer-events:none}
 /* Mode switch */
 .modesw{display:flex;background:var(--input);border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
 .modesw button{border:none;background:transparent;font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:15px;padding:6px 16px;color:var(--muted)}
@@ -1035,7 +1036,7 @@ function openFile(file) {
   video.src = URL.createObjectURL(file);
   selectedClipId = null; inPoint = null; active = null;
   $('#gameTitle').disabled = false; setTitleUI(); $('#fps').value = String(game.fps); desc.team = ''; refreshTeamLabels();
-  document.body.classList.add('has-game');
+  document.body.classList.add('has-game'); setSide(false); setBot(false);
   renderAll(); persist();
   toast(saved ? `Restored ${saved.clips.length} clips and ${saved.frames.length} frames` : 'Game loaded');
   if (!hasLineups() && !lmQuiet) setTimeout(openGameModal, 300);
@@ -1350,10 +1351,10 @@ $('#tabFrames').onclick = () => showTab('frames');
 function setSide(collapsed) { document.body.classList.toggle('side-collapsed', collapsed); store.set('mc.sideCollapsed', collapsed); requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); }); }
 $('#sideClose').onclick = () => setSide(true);
 $('#sideOpen').onclick = () => setSide(false);
-if (store.get('mc.sideCollapsed', false)) document.body.classList.add('side-collapsed');
+document.body.classList.add('side-collapsed');
 function setBot(collapsed) { document.body.classList.toggle('bot-collapsed', collapsed); store.set('mc.botCollapsed', collapsed); requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); dirtyTL = true; }); }
 $('#bBot').onclick = () => setBot(!document.body.classList.contains('bot-collapsed'));
-if (store.get('mc.botCollapsed', false)) { document.body.classList.add('bot-collapsed'); }
+document.body.classList.add('bot-collapsed');
 
 /* ---------- frames list ---------- */
 function renderFrames() {
