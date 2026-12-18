@@ -387,6 +387,8 @@ body.present.drawing #presentView{display:none}
 #plMatches div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #statsView{display:none;height:calc(100% - 64px);flex-direction:column}
 body.stats #statsView{display:flex}
+#stDev{padding:14px;text-align:center;font-family:var(--hfont);font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+#statsView>:not(#stDev){opacity:.35;filter:grayscale(1);pointer-events:none;user-select:none}
 body.stats main,body.stats #presentView{display:none}
 #stTop{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
 #stTop .sp{flex:1}#stTop input[type=text]{width:74px;text-align:center}#stTop .lbl{color:var(--muted)}
@@ -604,6 +606,7 @@ html.locked #lockScreen{display:flex}
   </div>
 </section>
 <section id="statsView">
+  <div id="stDev">Still in development</div>
   <div id="stTop">
     <select id="stGame" title="Game"></select>
     <select id="stTeam"><option value="">Both teams</option><option value="us">Us</option><option value="them">Them</option></select>
