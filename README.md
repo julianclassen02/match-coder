@@ -28,10 +28,9 @@ Switch to **Present** in the header to build a presentation instead of using Can
 - **Clips** play in the slide and freeze on any drawn frame inside them, with the graphics fading in. Click or press → to carry on.
 - **Presenting:** ▶ Present goes full screen. → / Space / click for the next step, ← back, B black screen, N presenter notes, Esc to stop.
 - Clips from other games need their video file: you pick it once, and Chrome remembers it.
-- **Live draw (press D while presenting):** telestrate in front of the room. On a clip it freezes the frame, keys the grass automatically so marks sit under the players, and uses a default "Cam 1" pitch (a wide camera on the halfway line). On a tactics board it draws on the current phase. A vertical bar on the side has pass, run, dribble, line, pen, ring, zone and label, plus colour, undo, clear and a button to move the bar to the other side. Keys: A R W N F C Z T pick the tools, Q colour, U or right-click undo, Delete clears, **Esc or D finishes and wipes the marks**. Nothing is saved.
-  - If the pitch lines do not sit on the real pitch, press **M** (GRID): drag to shift the grid, scroll to scale, M again to finish. If the grass key misses, press **E** (PICK) and click a patch of grass. **K** toggles marks under or over the players.
+- **Live draw (press D while presenting):** telestrate in front of the room. On a clip it freezes the frame, keys the grass automatically so marks sit under the players, and uses a default "Cam 1" pitch (a wide camera on the halfway line). On a tactics board it draws on the current phase. A vertical bar on the side has pass, run, curved arrow, ring, pointer, player link, area and label, plus colour, undo, a trash can to clear everything, and a button to move the bar to the other side. Keys: A R U C H J X T pick the tools, Q colour, Backspace or right-click undo, Delete clears, **Esc or D finishes and wipes the marks**. Nothing is saved. Link and area: click each point, then Enter or double-click to finish (Esc finishes it too).
+  - If the pitch lines do not sit on the real pitch, press **M** (GRID): drag sideways or scroll to turn the pitch around its centre spot to match a swinging camera, M again to finish. If the grass key misses, press **G** (GRAB) and click a patch of grass. **K** toggles marks under or over the players.
   - If the clip has a calibrated frame inside it, that calibration is used instead of Cam 1.
-
 
 ## Backup, tags, playlists, stats and export
 
