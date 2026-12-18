@@ -435,7 +435,7 @@ body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button
 #lmPack{display:none}
 #lmLeave{margin-left:auto}#lmLeave:hover{border-color:var(--red)}
 #lmLeaveModal .danger{border-color:#7a2230;color:var(--danger)}#lmLeaveModal .danger:hover{background:var(--red);color:#fff}
-#llTable .warn{color:#FFD60A;font-weight:600;white-space:nowrap}
+table.mtab .warn{color:#FFD60A;font-weight:600;white-space:nowrap}
 #lmBottom button.vslot{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lsVid{width:100%;max-height:48vh;background:#000;border-radius:6px}
 #lsSteps{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -448,16 +448,16 @@ body.lmatches main,body.lmatches #presentView,body.lmatches #statsView{display:n
 #liveList{display:none;height:calc(100% - 64px);flex-direction:column;gap:10px;padding:16px 18px;overflow:auto}
 body.lmatches #liveList{display:flex}
 #llTop{display:flex;align-items:baseline;gap:14px}#llTop h2{margin:0;font-family:var(--hfont);text-transform:uppercase}
-#llTable{max-width:1200px}
-#llTable th{cursor:pointer;user-select:none;white-space:nowrap}
-#llTable th:hover{color:var(--strong)}
-#llTable th .ar{color:var(--red)}
-#llTable tbody tr{cursor:pointer}#llTable tbody tr:hover td{background:var(--hover)}
-#llTable td.x,#llTable th.x{width:44px;text-align:right;cursor:default}
-#llTable td.dk{width:130px;text-align:right}#llTable td.dk button{white-space:nowrap;padding:3px 10px;font-size:12px}
-#llTable td.x button{border:none;background:transparent;color:var(--muted);padding:2px 8px;font-size:15px}
-#llTable td.x button:hover{color:#fff;background:var(--red)}
-#llTable .res-W{color:#3FA35B;font-weight:700}#llTable .res-L{color:#E3001B;font-weight:700}#llTable .res-D{color:#FFD60A;font-weight:700}
+table.mtab{max-width:1200px}
+table.mtab th{cursor:pointer;user-select:none;white-space:nowrap}
+table.mtab th:hover{color:var(--strong)}
+table.mtab th .ar{color:var(--red)}
+table.mtab tbody tr{cursor:pointer}table.mtab tbody tr:hover td{background:var(--hover)}
+table.mtab td.x,table.mtab th.x{width:44px;text-align:right;cursor:default}
+table.mtab td.dk{width:130px;text-align:right}table.mtab td.dk button{white-space:nowrap;padding:3px 10px;font-size:12px}
+table.mtab td.x button{border:none;background:transparent;color:var(--muted);padding:2px 8px;font-size:15px}
+table.mtab td.x button:hover{color:#fff;background:var(--red)}
+table.mtab .res-W{color:#3FA35B;font-weight:700}table.mtab .res-L{color:#E3001B;font-weight:700}table.mtab .res-D{color:#FFD60A;font-weight:700}
 .vs{color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase}
 #lmTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
 #lmL{display:flex;align-items:center;gap:8px;min-width:0}#lmFixTxt{font-family:var(--hfont);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmFixTxt .vs{margin:0 8px;font-size:15px}
@@ -486,6 +486,16 @@ html[data-theme=light] .lmBtn{border-color:var(--line);border-left-color:var(--c
 html[data-theme=light] body:not(.has-game) #stage,html[data-theme=light] body:not(.has-game) #video{background:var(--panel)}html[data-theme=light] body:not(.has-game) #stage{border-bottom:1px solid var(--line)}html[data-theme=light] #empty .big{color:var(--text)}html[data-theme=light] #empty .muted{color:var(--muted)}
 html[data-theme=light] #toast{background:#16181d;color:#fff}
 #menu .tog{margin:4px 12px 12px;align-self:flex-start}#menu .tog button{padding:6px 14px;border-radius:6px;background:transparent}#menu .tog button.on{background:var(--togon);color:var(--strong)}#menu .tog button:hover:not(.on){background:var(--hover2)}
+table.mtab td{white-space:nowrap}body.pmatches #gameTitle{visibility:hidden}
+body.pmatches main,body.pmatches #presentView,body.pmatches #statsView{display:none}
+#pmList{display:none;height:calc(100% - 64px);flex-direction:column;gap:10px;padding:16px 18px;overflow:auto}
+body.pmatches #pmList{display:flex}
+#pmTop{display:flex;align-items:baseline;gap:14px}#pmTop h2{margin:0;font-family:var(--hfont);text-transform:uppercase}
+table.mtab td.lk a,table.mtab td.lk button.lnk{background:none;border:none;padding:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+table.mtab td.lk .lnk:hover{color:var(--red)}
+table.mtab td.fl{color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.mtab td.dk{width:auto;white-space:nowrap}table.mtab td.dk button{margin-left:6px}
+table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;text-align:left}
 </style>
 
 </head>
@@ -493,7 +503,7 @@ html[data-theme=light] #toast{background:#16181d;color:#fff}
 <header>
   <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
   <div class="modesw app" id="appsw"><button id="aLive">Live match</button><button id="aCode" class="on">Post-match</button></div>
-  <div class="modesw sub" id="subCode"><button id="mCode" class="on">Code</button><button id="mPres">Present</button><button id="mStats">Stats</button></div>
+  <div class="modesw sub" id="subCode"><button id="mCode" class="on">Code</button><button id="mPres">Present</button><button id="mStats">Stats</button><button id="mList">Completed matches</button></div>
   <div class="modesw sub" id="subLive"><button id="lmTabMatch" class="on">Code</button><button id="lmTabPres">Present</button><button id="lmTabList">Completed matches</button></div>
   <button id="gameTitle" disabled title="Game details: opponent, date, kick-off and lineups"><span id="gtText">No game loaded</span><span class="gtEdit">Game details ✎</span></button>
   <div class="actions">
@@ -540,8 +550,14 @@ html[data-theme=light] #toast{background:#16181d;color:#fff}
 
 <section id="liveList">
   <div id="llTop"><h2>Completed matches</h2><span class="muted">Click a row to reopen it. Click a heading to sort.</span></div>
-  <table class="stt" id="llTable"></table>
+  <table class="stt mtab" id="llTable"></table>
   <div id="llEmpty" class="emptyList" style="display:none">No live-coded matches yet. Kick off a match in <b>Match</b> and it will appear here.</div>
+</section>
+
+<section id="pmList">
+  <div id="pmTop"><h2>Completed matches</h2></div>
+  <table class="stt mtab" id="pmTable"></table>
+  <div id="pmEmpty" class="emptyList" style="display:none">No games yet. Add a video in <b>Code</b> and it will appear here.</div>
 </section>
 
 <section id="presentView">
@@ -3062,18 +3078,19 @@ function setMode(m) {
   const liveApp = m === 'live' || m === 'lpresent' || m === 'lmatches', pres = m === 'present' || m === 'lpresent', B = document.body.classList;
   if (liveApp) lastLive = m; else lastCode = m;
   B.toggle('app-live', liveApp); B.toggle('app-code', !liveApp); B.toggle('lite', m === 'lpresent'); { const pb = $('#addMenu [data-add="playlist"]'); if (pb) pb.textContent = m === 'lpresent' ? 'Playlist' : 'Playlist from tags…'; }
-  B.toggle('present', pres); B.toggle('stats', m === 'stats'); B.toggle('live', m === 'live'); B.toggle('lmatches', m === 'lmatches');
+  B.toggle('present', pres); B.toggle('stats', m === 'stats'); B.toggle('live', m === 'live'); B.toggle('lmatches', m === 'lmatches'); B.toggle('pmatches', m === 'pmatches');
   $('#aLive').classList.toggle('on', liveApp); $('#aCode').classList.toggle('on', !liveApp);
-  $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', m === 'present'); $('#mStats').classList.toggle('on', m === 'stats');
+  $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', m === 'present'); $('#mStats').classList.toggle('on', m === 'stats'); $('#mList').classList.toggle('on', m === 'pmatches');
   $('#lmTabMatch').classList.toggle('on', m === 'live'); $('#lmTabPres').classList.toggle('on', m === 'lpresent'); $('#lmTabList').classList.toggle('on', m === 'lmatches');
   if (m !== 'live') lmLeave();
   if (m === 'live') { video.pause(); active = null; lmEnter(); }
   else if (m === 'lmatches') { video.pause(); active = null; lmListRender(); }
+  else if (m === 'pmatches') { video.pause(); active = null; pmListRender(); }
   else if (m === 'stats') { video.pause(); active = null; renderStats(); }
   else if (pres) { video.pause(); active = null; ensureDeck(); document.fonts?.ready.then(renderPresent); renderPresent(); }
   else requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); });
 }
-$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present'); $('#mStats').onclick = () => setMode('stats');
+$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present'); $('#mStats').onclick = () => setMode('stats'); $('#mList').onclick = () => setMode('pmatches');
 $('#aLive').onclick = () => setMode(lastLive); $('#aCode').onclick = () => setMode(lastCode);
 $('#lmTabMatch').onclick = () => setMode('live'); $('#lmTabPres').onclick = () => setMode('lpresent'); $('#lmTabList').onclick = () => setMode('lmatches');
 function renderPresent() {
@@ -4428,30 +4445,118 @@ function lmInfo(s) {
   const gf = s.events.filter(e => e.team === 'us' && gids.has(e.tag)).length, ga = s.events.filter(e => e.team === 'them' && gids.has(e.tag)).length, ph = lmPhase(s);
   return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', comp: s.comp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 && !s.incomplete ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
 }
-const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['comp', 'Competition'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['ph', 'Status']];
+const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['comp', 'Competition'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['cl', 'Clips', 'n'], ['fr', 'Frames', 'n'], ['ph', 'Status']];
 const lmDeckFor = s => [...decks].reverse().find(d => d.liveSess === s.id) || [...decks].reverse().find(d => !d.liveSess && /^(Half-time|Second half) · /.test(d.title) && d.title.endsWith('· ' + (s.opp || 'Opponent')));
 function lmListRender() {
-  const rows = lmSess.filter(x => x.halves[0].ko).map(lmInfo), {k, d} = lmSort;
+  const rows = lmSess.filter(x => x.halves[0].ko).map(x => { const u = sessUse(x); return {...lmInfo(x), u, cl: u.clips, fr: u.frames}; }), {k, d} = lmSort;
   rows.sort((a, b) => {
     const A = a[k], B = b[k]; let c = k === 'res' ? LM_RES[A] - LM_RES[B] : typeof A === 'string' ? A.localeCompare(B, undefined, {sensitivity: 'base'}) : A - B;
     return (c || b.s.created - a.s.created) * (c ? d : 1);
   });
   $('#llEmpty').style.display = rows.length ? 'none' : ''; $('#llTable').style.display = rows.length ? '' : 'none';
   $('#llTable').innerHTML = '<thead><tr>' + LM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${lmSort.k === key ? ` <span class="ar">${lmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="dk"></th><th class="x"></th></tr></thead><tbody>' +
-    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${r.s.incomplete ? '<span class="warn" title="This session was saved before full time, so it is not complete and has no result.">⚠ Not completed</span>' : LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : '<span class="muted">–</span>'}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
+    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td class="n">${r.u.clips}</td><td class="n">${r.u.frames}</td><td>${r.s.incomplete ? '<span class="warn" title="This session was saved before full time, so it is not complete and has no result.">⚠ Not completed</span>' : LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : ''}${r.u.keys.length ? '<button data-stats="1">Stats</button><button data-clips="1">Clips and frames</button>' : ''}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
 }
 $('#llTable').addEventListener('click', e => {
-  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
+  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'cl', 'fr', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
   const tr = e.target.closest('tbody tr'); if (!tr) return;
   if (e.target.closest('[data-deck]')) { const dk = lmDeckFor(lmSess.find(x => x.id === tr.dataset.id)); if (dk) { lmCur = tr.dataset.id; deckId = dk.id; slideSel = 0; lmSave(); saveDecks(); setMode('lpresent'); } return; }
-  if (e.target.closest('[data-del]')) { lmDelId = tr.dataset.id; const s = lmSess.find(x => x.id === lmDelId); $('#lmDelTxt').textContent = `${lmTitle(s)}: its ${s.events.length} coded events are deleted. Clips already in a video stay.`; openModal('#lmDelModal'); return; }
+  if (e.target.closest('[data-stats]')) { const k = sessUse(lmSess.find(x => x.id === tr.dataset.id)).keys[0]; if (k) { ST.key = k; ST.team = ''; ST.player = ''; setMode('stats'); } return; }
+  if (e.target.closest('[data-clips]')) { const k = sessUse(lmSess.find(x => x.id === tr.dataset.id)).keys[0]; if (k) openGameByKey(k, 'clips'); return; }
+  if (e.target.closest('[data-del]')) { askDelete('session', tr.dataset.id); return; }
   lmCur = tr.dataset.id; lmSave(); setMode('live');
 });
-let lmDelId = null;
-$('#lmDelGo').onclick = () => {
-  lmSess = lmSess.filter(x => x.id !== lmDelId); if (lmCur === lmDelId) { lmCur = lmSess[0]?.id || null; }
-  lmSave(); closeModals(); lmListRender(); toast('Match deleted');
+/* ---------- managing past matches: open, look at, delete ---------- */
+const slideUses = (sl, key) => sl.ref?.game === key || sl.stat?.game === key || (Array.isArray(sl.pl?.games) && sl.pl.games.includes(key));
+const gamesOfSess = id => allGameKeys().filter(k => gameData(k)?.liveSync?.sess === id);
+function gameUse(key) {
+  const gd = gameData(key);
+  return {gd, clips: gd?.clips.length || 0, frames: gd?.frames.length || 0, decks: decks.filter(d => d.slides.some(sl => slideUses(sl, key)))};
+}
+function sessUse(s) {
+  const keys = gamesOfSess(s.id), us = keys.map(gameUse);
+  const mine = new Set([...us.flatMap(u => u.decks), ...decks.filter(d => d.liveSess === s.id)]);
+  return {keys, clips: us.reduce((n, u) => n + u.clips, 0), frames: us.reduce((n, u) => n + u.frames, 0), decks: [...mine]};
+}
+async function wipeGame(key) {
+  if (game?.key === key) {
+    clearTimeout(saveTimer);
+    video.pause(); if (video.src) URL.revokeObjectURL(video.src); video.removeAttribute('src'); video.load();
+    game = null; selectedClipId = null; inPoint = null; active = null; document.body.classList.remove('has-game'); setTitleUI();
+  }
+  localStorage.removeItem('mc.game.' + key);
+  store.set('mc.games', store.get('mc.games', []).filter(g => g.key !== key));
+  if (VURL[key]) { URL.revokeObjectURL(VURL[key]); delete VURL[key]; }
+  try { for (const k of await idb.keys('images')) if (typeof k === 'string' && (k.startsWith(`clip:${key}:`) || k.startsWith(`frame:${key}:`))) { await idb.del('images', k); IMG.delete(k); } } catch (e) {}
+  idb.del('handles', key).catch(() => {});
+  decks = decks.map(d => {
+    if (!d.slides.some(sl => slideUses(sl, key))) return d;
+    d.slides = d.slides.filter(sl => { if (sl.ref?.game === key || sl.stat?.game === key) return false; if (Array.isArray(sl.pl?.games) && sl.pl.games.includes(key)) { sl.pl.games = sl.pl.games.filter(g => g !== key); return sl.pl.games.length > 0; } return true; });
+    if (!d.slides.length || d.liveSess) d.gone = true; return d;
+  }).filter(d => !d.gone);
+  lmSess.forEach(x => [1, 2].forEach(n => { if (x.vids?.[n]?.key === key) delete x.vids[n]; }));
+  if (ST.key === key) ST.key = null;
+}
+function tidyAfterDelete() {
+  const used = new Set(); allGameKeys().forEach(k => gameData(k)?.clips.forEach(c => used.add(c.tagId)));
+  tags = tags.filter(t => !t.live || used.has(t.id)); store.set('mc.tags', tags);
+  if (!curDeck()) deckId = decks[0]?.id || null;
+  flushDecks(); lmSave();
+}
+async function wipeSession(id) {
+  for (const k of gamesOfSess(id)) await wipeGame(k);
+  for (const k of allGameKeys()) { const gd = gameData(k); if (gd?.clips.some(c => c.liveSess === id)) { gd.clips = gd.clips.filter(c => c.liveSess !== id); if (gd === game) persist(); else store.set('mc.game.' + k, gd); } }
+  decks = decks.filter(d => d.liveSess !== id);
+  lmSess = lmSess.filter(x => x.id !== id); if (lmCur === id) lmCur = lmSess[0]?.id || null;
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+let delTarget = null;
+function askDelete(kind, id) {
+  delTarget = {kind, id}; let parts, name;
+  if (kind === 'session') { const s = lmSess.find(x => x.id === id), u = sessUse(s); name = lmTitle(s); parts = [plural(s.events.length, 'coded event'), u.clips && plural(u.clips, 'clip'), u.frames && plural(u.frames, 'drawn frame'), u.decks.length && plural(u.decks.length, 'presentation')]; }
+  else { const u = gameUse(id); name = pmName(id); parts = [u.clips && plural(u.clips, 'clip'), u.frames && plural(u.frames, 'drawn frame'), u.decks.length && plural(u.decks.length, 'presentation'), 'its stats']; }
+  parts = parts.filter(Boolean); const last = parts.pop();
+  $('#lmDelTxt').textContent = `${name}: this deletes ${parts.length ? parts.join(', ') + ' and ' : ''}${last} for good.`;
+  openModal('#lmDelModal');
+}
+$('#lmDelGo').onclick = async () => {
+  const t = delTarget; if (!t) return; closeModals(); delTarget = null;
+  if (t.kind === 'session') await wipeSession(t.id); else await wipeGame(t.id);
+  tidyAfterDelete(); renderAll(); lmListRender(); pmListRender(); toast('Match deleted');
 };
+/* open a game from a list: its saved file link if the browser still allows it, else ask for the video */
+async function openGameByKey(key, tab) {
+  if (game?.key !== key) {
+    let f = null;
+    try { const h = await idb.get('handles', key); if (h) { let p = await h.queryPermission({mode: 'read'}); if (p !== 'granted') p = await h.requestPermission({mode: 'read'}); if (p === 'granted') f = await h.getFile(); } } catch (e) {}
+    if (!f) { toast(`Choose ${key.split('|')[0]} to open this match`); f = await pickVideoFile(); if (!f) return; if (fileKey(f) !== key) { toast('That is not this match\'s video file'); return; } }
+    lmQuiet = true; openFile(f); lmQuiet = false; if (!game) return;
+  }
+  setMode('code'); showTab(tab || 'clips');
+}
+function pmName(key) { const gd = gameData(key); return gd?.opp ? `${club.trim() || 'Us'} v ${gd.opp}` : (gd?.title || key.split('|')[0]); }
+const PM_COLS = [['date', 'Date'], ['name', 'Match'], ['file', 'Video file'], ['cl', 'Clips', 'n'], ['fr', 'Frames', 'n'], ['pr', 'Presentations']];
+let pmSort = {k: 'date', d: -1};
+function pmListRender() {
+  const idx = new Map(store.get('mc.games', []).map(g => [g.key, g]));
+  const rows = allGameKeys().map(k => { const u = gameUse(k), gd = u.gd; if (!gd) return null; const dt = gd.date || (idx.get(k)?.updated ? new Date(idx.get(k).updated).toISOString().slice(0, 10) : ''); return {k, u, date: dt, name: pmName(k), file: gd.fileName || k.split('|')[0], cl: u.clips, fr: u.frames, pr: u.decks.length}; }).filter(Boolean);
+  rows.sort((a, b) => { const A = a[pmSort.k], B = b[pmSort.k]; const c = typeof A === 'string' ? A.localeCompare(B, undefined, {sensitivity: 'base', numeric: true}) : A - B; return (c || a.name.localeCompare(b.name)) * (c ? pmSort.d : 1); });
+  $('#pmEmpty').style.display = rows.length ? 'none' : ''; $('#pmTable').style.display = rows.length ? '' : 'none';
+  const dt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '–';
+  $('#pmTable').innerHTML = '<thead><tr>' + PM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${pmSort.k === key ? ` <span class="ar">${pmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th></th><th class="x"></th></tr></thead><tbody>' +
+    rows.map(r => `<tr data-k="${esc(r.k)}"><td>${dt(r.date)}</td><td>${esc(r.name)}</td><td class="fl" title="${esc(r.file)}">${esc(r.file)}</td>` +
+      `<td class="n lk">${r.cl ? `<button class="lnk" data-tab="clips">${r.cl}</button>` : 0}</td><td class="n lk">${r.fr ? `<button class="lnk" data-tab="frames">${r.fr}</button>` : 0}</td>` +
+      `<td class="lk decks">${r.u.decks.slice(0, 2).map(d => `<button class="lnk" data-deck="${d.id}">${esc(d.title || 'Untitled')}</button>`).join('') || '<span class="muted">–</span>'}${r.u.decks.length > 2 ? `<span class="muted">+${r.u.decks.length - 2} more</span>` : ''}</td>` +
+      `<td class="dk">${r.cl ? '<button data-stats="1">Stats</button>' : ''}</td><td class="x"><button title="Delete this match and everything from it" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
+}
+$('#pmTable').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; pmSort = pmSort.k === k ? {k, d: -pmSort.d} : {k, d: ['date', 'cl', 'fr', 'pr'].includes(k) ? -1 : 1}; pmListRender(); return; }
+  const tr = e.target.closest('tbody tr'); if (!tr) return; const k = tr.dataset.k;
+  const dk = e.target.closest('[data-deck]'); if (dk) { deckId = dk.dataset.deck; slideSel = 0; saveDecks(); setMode('present'); return; }
+  if (e.target.closest('[data-stats]')) { ST.key = k; ST.team = ''; ST.player = ''; setMode('stats'); return; }
+  if (e.target.closest('[data-del]')) { askDelete('game', k); return; }
+  const tb = e.target.closest('[data-tab]'); openGameByKey(k, tb ? tb.dataset.tab : 'clips');
+});
 /* add a half's video, mark the first whistle, snap every event onto it */
 function lmTagFor(lt, team) {
   const nm = `${lt.name} ${team === 'us' ? 'for' : 'against'}`;

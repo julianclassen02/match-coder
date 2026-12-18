@@ -63,6 +63,11 @@ Pick **Move** (L) and drag a player to a new spot. He is lifted out of the froze
 ## Collapsing the bottom panel
 The **▾** button at the end of the control row (or **B**) hides the timeline and hotkeys and leaves the video controls, so the video gets the space. It works in Focus mode too and is remembered.
 
+## Managing past matches
+Both apps have a **Completed matches** tab. Post-match lists every game with its date, video file, clips, frames and presentations. Click a row to open the game (it asks for the video file if the browser has lost it), click the clip or frame count to open that tab, click a presentation name to open it, or press **Stats**. Live match lists its sessions the same way, with **Half-time deck**, **Stats** and **Clips and frames** buttons.
+
+The **✕** deletes a match and everything built from it, with nothing left behind: the coded events, clips, drawn frames and their images, stats, presentations made from it (or the slides that use it), the saved link to the video file, and the hidden for/against tags it created. Deleting a Live session removes the games synced to it as well. It asks first and says what goes. It can't be undone, so take a backup first if you might want it.
+
 ## Light and dark mode
 **••• → Appearance** switches between **Auto** (follows the browser or laptop setting), **Light** and **Dark**. The choice is remembered in this browser. Slides, video and drawings look the same in both.
 
