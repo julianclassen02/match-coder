@@ -11,6 +11,13 @@ Light video analysis tool. Open a match video from your computer, code it with h
 
 Works best in Chrome.
 
+## Two workflows
+
+The top bar switches between two apps that share the same saved games and presentations:
+
+- **Live**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match** and **Present**.
+- **Code**: detailed post-match coding of a video. Sub-tabs: **Code**, **Stats** and **Present**. **Open game** and **Edit hotkeys** live here only.
+
 ## Draw mode
 
 Press **D** on a paused frame. The video fills the screen with effects on the left and settings on the right. **Esc** goes back (unsaved work is kept as a draft in Frames), **Save** stores it in Frames, **Save JPG** downloads it.
@@ -37,15 +44,16 @@ Switch to **Present** in the header to build a presentation instead of using Can
 
 ## Live (half-time workflow)
 
-A fourth tab, **Live**, for coding a match as it is played, with no video on screen. The analyst watches the real game and codes team-level events against a match clock; at half time the events are lined up with a phone or Veo recording and turned into a ready-to-show presentation.
+Optimised for speed. Open **Live**, add the opponent, and code team-level events against a match clock while you watch the real game. No video is shown.
 
-- **Clock:** Kick off 1st half, Half-time, Kick off 2nd half, Full-time. Ending a half asks for a second tap so it cannot be hit by accident. The laptop is kept awake while a half runs.
-- **Us and them are separate.** Number keys `1 2 3…` code an event for your team; `Q W E R…` code the same events for the opponent. Eight team-level buttons by default (Goal, Shot, Big chance, Corner, Free kick, Final third entry, Won ball, Lost ball). **Buttons…** edits names, colours, before/after seconds and what kind of event each is. Ten is the maximum. There is no player-level detail on purpose.
-- **Fixing mistakes:** `Backspace` removes the last press, `←` / `→` move it 3 seconds earlier or later, and each of the last six presses has its own nudge and remove buttons.
-- **So far:** a live table of each event for us and them, plus a last-10-minutes column. Everything is saved on every press.
-- **Sync to video…** Pick the half, open its recording, scrub to the referee's first whistle and press **This is kick-off**. Each event becomes a clip (before and after times from its button), tagged like "Corner for" / "Corner against" with the team set. Syncing again replaces the clips from that half. The 2nd half is its own recording, synced the same way.
-- **Half-time pack:** builds a presentation with a title, match stats and playlists for "Our best moments", "Danger against us" and "Where we gave it away" (each with its clip count), plus a "Second half: three things" slide. Trim anything in Present before showing it.
-- The kick-off press is the zero point, so press it at the whistle. If you were a few seconds late, the clips are shifted by that much; the before-times usually cover it.
+- **Clock:** Kick off 1st half, Half-time, Kick off 2nd half, Full-time. Ending a half asks for a second tap. **Resume** brings the clock back if you ended a half by mistake. The laptop stays awake while a half runs, and every press is saved (see "Saved" in the top bar).
+- **Us and them are separate.** Number keys `1 2 3…` are your team; `Q W E R…` are the opponent. Eight team-level events by default (Goal, Shot, Big chance, Corner, Free kick, Final third entry, Won ball, Lost ball). **Edit hotkeys** changes names, colours, before/after seconds and the kind of event. Ten is the maximum, and there is no player-level detail on purpose.
+- **Fixing mistakes:** `Backspace` removes the last press; `←` / `→` move it 3 seconds; the last six presses also have their own nudge and remove buttons.
+- **So far:** a live table of every event for us and them, with a last-10-minutes column. **Export events** downloads a CSV.
+- **Add 1st-half video…** (bottom bar): pick the recording, scrub in the built-in player to the referee's first whistle and press **This is kick-off**. Every event snaps onto the footage as a clip tagged "… for" / "… against". The 2nd half has its own **Add 2nd-half video…** button and its own kick-off. Syncing a half again replaces its clips.
+- **Half-time pack:** builds a presentation (title, match stats, "Our best moments", "Danger against us", "Where we gave it away", "Second half: three things") and opens it in Live's **Present**.
+- **Live Present** is the simple version: add clips or playlists, quick title and bullet slides, then ▶ Present, where the coach can draw on the clips with Live draw (press `D`). Templates, tactics boards, PDF and video export stay in Code's Present; the same presentations open there.
+- The kick-off press is the zero point, so press it at the whistle. If you were a few seconds late, clips shift by that much; the before-times usually cover it.
 
 ## Move player (Draw and Live draw)
 Pick **Move** (L) and drag a player to a new spot. He is lifted out of the frozen frame, the grass is patched where he stood, and he is scaled with depth if the pitch is calibrated (Live draw always is). Hold **Shift** while you grab him to leave a copy behind (also a tick-box in the effect panel). It needs the grass key, and turns it on automatically if it can. It works best on a player standing on grass: players touching each other can come out as one cut-out, and the patch is approximate near lines and shadows. Moved players are saved with the frame.
