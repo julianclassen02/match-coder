@@ -393,7 +393,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
 </header>
 <div id="menu">
   <div class="mh">Settings</div>
-  <button id="mBrand">Club branding…</button>
+  <button id="mBrand">Choose club…</button>
   <div class="mh">Backup</div>
   <button id="mBackup">Back up everything</button>
   <button id="mRestoreAll">Restore everything…</button>
@@ -599,7 +599,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
 </div></div>
 
 <div class="modal" id="brandModal"><div class="card">
-  <h2>Club branding</h2>
+  <h2>Choose club</h2>
   <p class="muted">Sets the name, logo and colours of the app. It only nudges the standard dark grey, red and white towards your club.</p>
   <label>Team name<input type="text" id="brName" placeholder="e.g. Flackwell Heath FC" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
@@ -711,7 +711,10 @@ const video = $('#video'), stage = $('#stage'), dc = $('#draw'), dctx = dc.getCo
 const tl = $('#tl'), tctx = tl.getContext('2d');
 
 let ACC = '#E3001B'; // the club's main colour (red until branding is set)
-const COLORS = ['#FFD60A', '#FFFFFF', '#E3001B', '#2B3A55', '#1A1A1A'];
+const FX_BASE = ['#FFFFFF', '#000000', '#E3001B', '#1F6FEB', '#FFD60A']; // white, black, red, blue, yellow
+let COLORS = ['#FFD60A', '#FFFFFF', '#E3001B', '#2B3A55', '#1A1A1A'];
+// effect colours: the club's main colour first (it is the default), then white, black, red, blue and yellow
+function fxPalette() { const m = (brand.c1 || '').toUpperCase(); return m ? [m, ...FX_BASE.filter(c => c !== m)] : ['#FFD60A', '#FFFFFF', '#000000', '#E3001B', '#1F6FEB']; }
 const WEIGHTS = {S: .0035, M: .006, L: .009};
 const TEXT_SIZE = {S: .026, M: .034, L: .046};
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 4];
@@ -2013,7 +2016,8 @@ function setProp(k, v, noSnap) {
   }
   renderProps(); drawOverlay();
 }
-$('#pSw').innerHTML = COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
+function renderSwatches() { $('#pSw').innerHTML = COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join(''); }
+renderSwatches();
 $('#pSw').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) setProp('color', b.dataset.c); });
 $('#pColor').addEventListener('change', e => setProp('color', e.target.value.toUpperCase()));
 $('#pSize').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setProp('w', b.dataset.w); });
@@ -3393,7 +3397,7 @@ const LV = {sel: null, on: false, ctx: 'clip', tool: 'pass', shapes: [], drag: n
 const LV_TOOLS = ['select', 'pass', 'flight', 'curve', 'pointer', 'ring', 'link', 'area', 'text'];
 const LV_META = {select: ['Select', 'V'], pass: ['Pass', 'A'], flight: ['Ball flight', 'R'], curve: ['Curved arrow', 'U'], pointer: ['Pointer', 'H'], ring: ['Ring', 'C'], link: ['Player link', 'J'], area: ['Area', 'X'], text: ['Label', 'T']};
 const LV_NOKEY = new Set(['text', 'pointer', 'flight']);
-const LV_COLORS = ['#FFD60A', '#FF3B30', '#FFFFFF', '#30D5FF'];
+let LV_COLORS = ['#FFD60A', '#FFFFFF', '#000000', '#E3001B', '#1F6FEB'];
 const LV_HINT = {select: 'Click an effect to move or reshape it', pass: 'Drag from the passer to the target', flight: 'Drag from the kicker to where the ball lands', curve: 'Draw the path you want the arrow to take', pointer: 'Click each player\'s head', ring: 'Drag out from the player\'s feet', link: 'Click each player in turn, Enter to finish', area: 'Click each corner, Enter to close', text: 'Click where the label goes'};
 const LV_KEYS = {v: 'select', a: 'pass', r: 'flight', u: 'curve', h: 'pointer', c: 'ring', j: 'link', x: 'area', t: 'text'};
 const LV_MULTI = new Set(['link', 'area']);
@@ -3635,20 +3639,25 @@ function applyBrand() {
   const img = $('#brandLogo'); if (brand.logo) { img.src = brand.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
   if (document.body.classList.contains('present') && typeof renderPresent === 'function') { try { renderPresent(); } catch (e) {} }
 }
-function brandSave() { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); }
+function brandColours(reset) { // the palette follows the main colour. reset: make it the colour new effects start with
+  COLORS = LV_COLORS = fxPalette();
+  if (reset) { D.def.color = LV.color = COLORS[0]; }
+  renderSwatches(); if (typeof renderProps === 'function') { try { renderProps(); } catch (e) {} } if (LV.on) { lvBar(); }
+}
+function brandSave(colourChanged) { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); if (colourChanged) brandColours(true); }
 function brandUi() {
   $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B'; $('#brC2').value = brand.c2 || '#FFFFFF';
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
 }
 $('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brName').focus(), 50); };
 $('#brName').addEventListener('input', e => { club = e.target.value; brandSave(); });
-$('#brC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(); });
+$('#brC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
 $('#brC2').addEventListener('input', e => { brand.c2 = e.target.value; brandSave(); });
 $('#brUp').onclick = () => $('#brFile').click();
 $('#brRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#brDone').onclick = () => closeModals();
 $('#brName').addEventListener('keydown', e => { if (e.key === 'Enter') closeModals(); });
-$('#brReset').onclick = () => { if (!confirm('Go back to the standard Match Coder look, and remove the logo?')) return; brand = {c1: '', c2: '', logo: ''}; brandSave(); brandUi(); };
+$('#brReset').onclick = () => { if (!confirm('Go back to the standard Match Coder look, and remove the logo?')) return; brand = {c1: '', c2: '', logo: ''}; brandSave(true); brandUi(); };
 // shrink the logo so it stays small in storage, and keep a canvas copy to pick colours from
 let brandPix = null;
 function logoToData(file) {
@@ -3675,17 +3684,17 @@ function logoColours(dataUrl) {
 $('#brFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    brand.logo = await logoToData(f); const cols = await logoColours(brand.logo);
+    brand.logo = await logoToData(f); const cols = await logoColours(brand.logo); const had = brand.c1;
     if (cols && !brand.c1) { brand.c1 = cols.c1; brand.c2 = cols.c2; }
-    brandSave(); brandUi(); toast(cols && brand.c1 === cols.c1 ? 'Logo added. Colours taken from it' : 'Logo added');
+    brandSave(brand.c1 !== had); brandUi(); toast(cols && brand.c1 === cols.c1 ? 'Logo added. Colours taken from it' : 'Logo added');
   } catch (err) { toast('Could not read that image'); }
 };
 $('#brFromLogo').onclick = async () => {
   if (!brand.logo) { toast('Upload a logo first'); return; }
   const cols = await logoColours(brand.logo); if (!cols) { toast('No clear colours in that logo. Pick them by hand'); return; }
-  brand.c1 = cols.c1; brand.c2 = cols.c2; brandSave(); brandUi();
+  brand.c1 = cols.c1; brand.c2 = cols.c2; brandSave(true); brandUi();
 };
-applyBrand();
+applyBrand(); brandColours(true);
 
 /* ---------- menu, session backup ---------- */
 $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
