@@ -493,7 +493,6 @@ body.lmatches #liveList{display:flex}
     <input type="date" id="lmDate" title="Match date">
     <div class="tog" id="lmVen"><button data-v="home" class="on">Home</button><button data-v="away">Away</button></div>
     <button id="lmSaveD">Save</button>
-    <button id="lmNew">New match</button>
     <span class="sp"></span>
     <div id="lmClock"><span id="lmHalfLbl">Not started</span><b id="lmTime">0:00</b></div>
     <button class="primary" id="lmGo">Kick off 1st half</button>
@@ -4200,7 +4199,7 @@ function lmNew(opp) {
   lmSess.unshift(s); lmCur = s.id; lmSave(); return s;
 }
 const lmPhase = s => { const [a, b] = s.halves; return !a.ko ? 0 : !a.end ? 1 : !b.ko ? 2 : !b.end ? 3 : 4; };
-const LM_GO = ['Kick off 1st half', 'Half-time', 'Kick off 2nd half', 'Full-time', 'Match finished'];
+const LM_GO = ['Kick off 1st half', 'Half-time', 'Kick off 2nd half', 'Full-time', 'Start next match'];
 const LM_LBL = ['Not started', '1st half', 'Half-time', '2nd half', 'Full time'];
 function lmClock(s) {
   const p = lmPhase(s), [a, b] = s.halves, now = Date.now();
@@ -4235,7 +4234,7 @@ function lmKey(e) {
 function lmGo() {
   if (lmDirty) lmSaveDetails(false);
   const s = lmS(); if (!s) return; const p = lmPhase(s), now = Date.now();
-  if (p === 4) return;
+  if (p === 4) { lmDirty = false; lmNew(''); lmRender(); $('#lmOpp').focus(); toast('New match ready. Fill in the details'); return; }
   if (p === 1 || p === 3) {
     if (!lmArmT) { const b = $('#lmGo'); b.classList.add('arm'); b.textContent = 'Tap again to confirm'; lmArmT = setTimeout(() => { lmArmT = null; lmRender(); }, 3000); return; }
     clearTimeout(lmArmT); lmArmT = null;
@@ -4258,7 +4257,7 @@ function lmRender() {
   clearTimeout(lmArmT); lmArmT = null;
   if (!lmDirty) lmFillForm(s);
   const p = lmPhase(s); $('#lmHalfLbl').textContent = LM_LBL[p]; $('#lmTime').textContent = fmt(lmClock(s));
-  const go = $('#lmGo'); go.textContent = LM_GO[p]; go.classList.remove('arm'); go.disabled = p === 4;
+  const go = $('#lmGo'); go.textContent = LM_GO[p]; go.classList.remove('arm');
   $('#lmBody').classList.toggle('off', !lmRunning(s));
   const cnt = {us: {}, them: {}}; s.events.forEach(e => { cnt[e.team][e.tag] = (cnt[e.team][e.tag] || 0) + 1; });
   const nm = {us: lmUs(s), them: teamName('them', {opp: s.opp})};
@@ -4282,7 +4281,6 @@ function lmRender() {
 $('#lmBody').addEventListener('click', e => { const b = e.target.closest('.lmBtn'); if (b) lmPress(b.dataset.tag, b.dataset.team); });
 $('#lmLog').addEventListener('click', e => { const ev = e.target.closest('.ev'), b = e.target.closest('button'); if (!ev || !b) return; const s = lmS(); if (b.dataset.del) { s.events = s.events.filter(x => x.id !== ev.dataset.id); lmSave(); lmRender(); } else lmNudge(+b.dataset.n, ev.dataset.id); });
 $('#lmGo').onclick = lmGo; $('#lmUndo').onclick = lmUndo;
-$('#lmNew').onclick = () => { const s = lmS(); if (s && !s.events.length && lmPhase(s) === 0) { toast('This match has not started yet. Fill in the details and kick off'); return; } lmDirty = false; lmNew(''); lmRender(); $('#lmOpp').focus(); };
 function lmFillForm(s) {
   $('#lmUsN').value = s.us || club.trim(); $('#lmOpp').value = s.opp || ''; $('#lmDate').value = s.date || lmToday();
   $$('#lmVen button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.venue || 'home'))); $('#lmSaveD').classList.remove('dirty'); $('#lmSaveD').textContent = 'Save';
