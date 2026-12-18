@@ -454,6 +454,8 @@ body.lmatches #liveList{display:flex}
 #lmGo{width:200px;padding:10px 0;font-size:18px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:10px}
 #lmGo.arm{background:#FFD60A;border-color:#FFD60A;color:#111}
 #lmTime{width:200px;font-family:var(--hfont);font-size:42px;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
+#lmIdle{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px}#lmIdle button{padding:20px 56px;font-size:24px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:12px}
+body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3}body.lmidle #lmBody,body.lmidle #lmBottom,body.lmidle #lmL,body.lmidle #lmKT,body.lmidle #lmMeta{display:none}
 #lmR{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}#lmMeta{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmMeta b{color:#fff;font-weight:600}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:2px 6px;font-size:12px}.linkbtn:hover{color:#fff}
 #lmMid h3 .mini{margin-left:8px;font-size:11px;padding:2px 8px;text-transform:none;font-weight:600}
@@ -499,6 +501,7 @@ body.lmatches #liveList{display:flex}
     <div id="lmKT"><button class="primary" id="lmGo">Kick off</button><b id="lmTime">0:00</b><span id="lmHalfLbl" hidden></span></div>
     <div id="lmR"><button id="lmResume" class="linkbtn" style="display:none"></button><span id="lmMeta"></span><button id="lmTagsBtn">Edit hotkeys</button></div>
   </div>
+  <div id="lmIdle"><button class="primary" id="lmNewBtn">New match</button><p class="muted">Start a match to code it live, or open the Half-time deck and Completed matches tabs above.</p></div>
   <div id="lmBody">
     <div class="lmCol us" id="lmUs"></div>
     <div id="lmMid"><div><h3>Last pressed <button class="mini" id="lmUndo" title="Same as Backspace: removes the most recent press">Undo ⌫</button><span style="text-transform:none;font-weight:400;margin-left:8px">← → nudge ±3s</span></h3><div id="lmLog"></div></div>
@@ -4280,7 +4283,7 @@ function lmKey(e) {
 function lmGo() {
   const s = lmS(); if (!s) return; const p = lmPhase(s), now = Date.now();
   if (p === 0 && (!s.setup || !(s.opp || '').trim())) { lmSetupOpen(true); return; }
-  if (p === 4) { lmNew(''); lmRender(); lmSetupOpen(true); return; }
+  if (p === 4) { lmNew(''); lmRender(); return; }
   if (p === 1 || p === 3) {
     if (!lmArmT) { const b = $('#lmGo'); b.classList.add('arm'); b.textContent = 'Tap again to confirm'; lmArmT = setTimeout(() => { lmArmT = null; lmRender(); }, 3000); return; }
     clearTimeout(lmArmT); lmArmT = null;
@@ -4295,11 +4298,12 @@ async function lmWakeSync() {
   try { if (want && navigator.wakeLock && !lmWake) { lmWake = await navigator.wakeLock.request('screen'); lmWake.addEventListener('release', () => { lmWake = null; }); } else if (!want && lmWake) { lmWake.release(); lmWake = null; } } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lmWakeSync(); });
-function lmEnter() { if (!lmS()) lmNew(''); lmRender(); { const s = lmS(); if (!s.setup && lmPhase(s) === 0) lmSetupOpen(true); } clearInterval(lmTimer); lmTimer = setInterval(lmTickFn, 500); lmWakeSync(); }
+function lmEnter() { if (!lmS()) lmNew(''); lmRender(); clearInterval(lmTimer); lmTimer = setInterval(lmTickFn, 500); lmWakeSync(); }
 function lmLeave() { clearInterval(lmTimer); lmTimer = null; lmWakeSync(); }
 function lmTickFn() { const s = lmS(); if (!s) return; $('#lmTime').textContent = fmt(lmClock(s)); if (++lmTick10 % 20 === 0) lmRender(); }
 function lmRender() {
-  const s = lmS(); if (!s) return;
+  const s = lmS(); document.body.classList.toggle('lmidle', !s || (!s.setup && lmPhase(s) === 0));
+  if (!s) return;
   if (!document.body.classList.contains('live')) return;
   clearTimeout(lmArmT); lmArmT = null;
   lmFillForm(s);
@@ -4340,8 +4344,8 @@ function lmSetupOpen(first) {
   $('#msUs').value = s.us || club.trim(); $('#msOpp').value = s.opp || ''; $('#msComp').value = s.comp || ''; $('#msDate').value = s.date || lmToday();
   $$('#msVen button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.venue || 'home')));
   $('#msCompList').innerHTML = [...new Set(lmSess.map(x => (x.comp || '').trim()).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
-  $('#msBack').textContent = first ? 'Back to Post-match' : 'Cancel'; $('#msSub').textContent = first ? 'Fill these in before kick-off. They show along the top while you code.' : 'Change the details of this match.';
-  openModal('#lmSetupModal'); setTimeout(() => $(s.opp ? '#msGo' : '#msOpp').focus(), 50);
+  $('#msBack').textContent = 'Cancel'; $('#msSub').textContent = first ? 'Fill these in before kick-off. They show along the top while you code.' : 'Change the details of this match.';
+  openModal('#lmSetupModal'); $(s.opp ? '#msGo' : '#msOpp').focus();
 }
 function lmSetupGo() {
   const s = lmS(); if (!s) return;
@@ -4351,7 +4355,8 @@ function lmSetupGo() {
   lmSave(); closeModals(); lmRender();
 }
 $('#msGo').onclick = lmSetupGo;
-$('#msBack').onclick = () => { closeModals(); if (msFirst) setMode(lastCode); };
+$('#msBack').onclick = closeModals;
+$('#lmNewBtn').onclick = () => { if (!lmS() || lmPhase(lmS()) !== 0) lmNew(''); lmSetupOpen(true); };
 $('#lmSetupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); lmSetupGo(); } });
 $('#msVen').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $$('#msVen button').forEach(x => x.classList.toggle('on', x === b)); });
 $('#lmEdit').onclick = () => lmSetupOpen(false);
@@ -4417,7 +4422,7 @@ function lmSyncOpen(half) {
 $('#lsChoose').onclick = () => $('#lmFile').click();
 $('#lsSkip').onclick = () => {
   closeModals();
-  if (lmPick === 2) { lmNew(''); lmRender(); lmSetupOpen(true); toast('Match saved to Completed matches'); }
+  if (lmPick === 2) { lmNew(''); lmRender(); toast('Match saved to Completed matches'); }
 };
 function lmAskVideo(half) {
   const s = lmS(); if (!s) return;
