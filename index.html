@@ -798,7 +798,6 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
 </div></div>
 <div class="modal" id="lmLeaveModal"><div class="card" style="max-width:520px">
   <h2>Leave this session?</h2>
-  <p class="muted" id="llvTxt"></p>
   <div class="foot"><button data-close>Cancel</button><span style="flex:1"></span><button id="llvDiscard" class="danger">Discard</button><button class="primary" id="llvSave">Save and exit</button></div>
 </div></div>
 <div class="modal" id="lmDelModal"><div class="card" style="max-width:460px">
@@ -816,8 +815,8 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
 
 <div class="modal" id="lmSyncModal"><div class="card" style="max-width:860px">
   <h2 id="lsTitle">Sync to video</h2>
-  <div id="lsPick"><p class="muted" id="lsPickTxt"></p><button class="primary" id="lsChoose">Choose video file…</button></div>
-  <p class="muted" id="lsHelp">Scrub to the referee's first whistle, then press <b>Confirm kick-off</b>. Every event you coded snaps onto the video as a clip, and for the first half the half-time deck is built for you. <span id="lsName"></span></p>
+  <div id="lsPick"><button class="primary" id="lsChoose">Choose video file…</button></div>
+  <p class="muted" id="lsHelp"><span id="lsName"></span></p>
   <video id="lsVid" controls playsinline muted preload="auto"></video>
   <div id="lsSteps"><button data-st="-10">−10s</button><button data-st="-1">−1s</button><button data-st="-0.04">◀ frame</button><button data-st="0.04">frame ▶</button><button data-st="1">+1s</button><button data-st="10">+10s</button><span id="lsTime">0:00.0</span></div>
     <div class="foot"><button id="lsSkip">Skip</button><span style="flex:1"></span><button class="primary" id="lsSet">Confirm kick-off</button></div>
@@ -4341,7 +4340,6 @@ function lmFillForm(s) {
 /* leave session */
 $('#lmLeave').onclick = () => {
   const s = lmS(); if (!s) return; const started = !!s.halves[0].ko;
-  $('#llvTxt').innerHTML = started ? `<b>Save and exit</b> keeps this match (${s.events.length} coded event${s.events.length === 1 ? '' : 's'} so far) in Completed matches, marked <b>not completed</b>.<br><b>Discard</b> deletes the match and everything coded in it.` : 'Nothing has been coded yet. <b>Discard</b> clears these match details.';
   $('#llvSave').style.display = started ? '' : 'none'; openModal('#lmLeaveModal');
 };
 function lmReset() { lmNew(''); lmRender(); }
@@ -4414,7 +4412,7 @@ $('#llTable').addEventListener('click', e => {
   const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
   const tr = e.target.closest('tbody tr'); if (!tr) return;
   if (e.target.closest('[data-deck]')) { const dk = lmDeckFor(lmSess.find(x => x.id === tr.dataset.id)); if (dk) { lmCur = tr.dataset.id; deckId = dk.id; slideSel = 0; lmSave(); saveDecks(); setMode('lpresent'); } return; }
-  if (e.target.closest('[data-del]')) { lmDelId = tr.dataset.id; const s = lmSess.find(x => x.id === lmDelId); $('#lmDelTxt').textContent = `${lmTitle(s)} and its ${s.events.length} coded events will be removed. Clips already added to a video stay in that game.`; openModal('#lmDelModal'); return; }
+  if (e.target.closest('[data-del]')) { lmDelId = tr.dataset.id; const s = lmSess.find(x => x.id === lmDelId); $('#lmDelTxt').textContent = `${lmTitle(s)}: its ${s.events.length} coded events are deleted. Clips already in a video stay.`; openModal('#lmDelModal'); return; }
   lmCur = tr.dataset.id; lmSave(); setMode('live');
 });
 let lmDelId = null;
@@ -4433,7 +4431,6 @@ let lmPick = 1;
 function lmSyncOpen(half) {
   lmPick = half; const m = $('#lmSyncModal'); m.classList.add('pick');
   $('#lsTitle').textContent = half === 1 ? 'Half-time: add the 1st-half video' : 'Full time: add the 2nd-half video';
-  $('#lsPickTxt').textContent = half === 1 ? 'Choose the recording of the first half. You then mark the referee\'s first whistle and the half-time deck is built for you.' : 'Choose the recording of the second half and mark the second-half whistle to add its clips. Most matches do not need this right away, so you can skip it.';
   $('#lsSkip').textContent = half === 1 ? 'Skip for now' : 'Skip and end session';
   $('#lsName').textContent = ''; openModal('#lmSyncModal');
 }
