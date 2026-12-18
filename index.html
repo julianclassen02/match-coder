@@ -206,6 +206,7 @@ body.drawing #stage{outline:none}
 /* Modals */
 .modal{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
 .modal.open{display:flex}
+body.lmidle #lmSetupModal{background:transparent}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;max-width:720px;width:92%;max-height:86vh;overflow:auto}
 .card h2{margin:0 0 4px;font-family:var(--hfont);font-size:24px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
 .card h2::before{content:"";width:5px;height:24px;background:var(--red)}
@@ -454,7 +455,7 @@ body.lmatches #liveList{display:flex}
 #lmGo{width:200px;padding:10px 0;font-size:18px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:10px}
 #lmGo.arm{background:#FFD60A;border-color:#FFD60A;color:#111}
 #lmTime{width:200px;font-family:var(--hfont);font-size:42px;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
-#liveView{position:relative}#lmIdle{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;pointer-events:none}#lmIdle button{pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}body.lmidle #lmBody,body.lmidle #lmBottom{opacity:.16;pointer-events:none;user-select:none;filter:blur(1px)}#lmIdle button{padding:20px 56px;font-size:24px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:12px}
+#liveView{position:relative}#lmIdle{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;pointer-events:none}#lmIdle button{pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}body.lmidle #lmBody,body.lmidle #lmBottom{opacity:.4;pointer-events:none;user-select:none;filter:blur(1px)}#lmIdle button{padding:20px 56px;font-size:24px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:12px}
 body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3}body.lmidle #lmL,body.lmidle #lmKT,body.lmidle #lmMeta{display:none}
 #lmR{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}#lmMeta{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmMeta b{color:#fff;font-weight:600}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:2px 6px;font-size:12px}.linkbtn:hover{color:#fff}
