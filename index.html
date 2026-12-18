@@ -36,6 +36,8 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}
 .brand .bar{width:6px;height:40px;background:var(--red)}
 #brandLogo{height:44px;max-width:150px;object-fit:contain;margin-left:4px}
+#setupModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}#suPrev{width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
+#setupModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;margin-bottom:12px}#setupModal label input[type=text]{width:100%}#setupModal h3{font-family:var(--hfont);text-transform:uppercase;margin:6px 0 12px;color:var(--muted)}#setupModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}#setupModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}#setupModal .foot{align-items:center}
 #brandModal .card{max-width:520px}
 #brandModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
 #brandModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
@@ -55,7 +57,7 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 header .actions{display:flex;gap:8px;margin-left:auto}
 header{position:relative}#navc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;white-space:nowrap;display:flex;align-items:center;gap:14px;z-index:1}
 .brand{min-width:0;max-width:calc(50% - 385px)}.brand h1,.brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .hsp{flex:1}header #gameTitle{max-width:calc(50% - 540px);min-width:0}#gameTitle{overflow:hidden}header .actions{margin-left:0}.brand>div{min-width:0}.modesw.app button{padding:6px 16px}
+body.has-logo header #gameTitle{max-width:calc(50% - 620px)}header .hsp{flex:1}header #gameTitle{max-width:calc(50% - 540px);min-width:0}#gameTitle{overflow:hidden}header .actions{margin-left:0}.brand>div{min-width:0}.modesw.app button{padding:6px 16px}
 
 main{display:flex;height:calc(100% - 64px)}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -522,6 +524,7 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
 <div id="menu">
   <div class="mh">Settings</div>
   <button id="mBrand">User settings…</button>
+  <button id="mSetup">Welcome setup…</button>
   <div class="mh">Appearance</div>
   <div class="tog" id="themeTog"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
   <div class="mh">Backup</div>
@@ -759,6 +762,20 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
     <div style="display:flex;flex-direction:column;gap:8px"><button id="brUp">Upload logo…</button><button id="brRm">Remove logo</button></div><input type="file" id="brFile" accept="image/*" hidden></div>
   <div class="brRow"><label>Choose colour<input type="color" id="brC1" value="#E3001B"></label></div>
   <div class="foot"><button id="brReset">Reset to default</button><span style="flex:1"></span><button class="primary" id="brDone">Done</button></div>
+</div></div>
+<div class="modal" id="setupModal"><div class="card" style="max-width:480px">
+  <h2>Welcome to Match Coder</h2>
+  <div class="suStep" data-s="0"><h3>About you</h3>
+    <label>Username<input type="text" id="suUser" placeholder="Enter your name" autocomplete="off"></label>
+    <label>Job role<input type="text" id="suRole" placeholder="Enter job role" autocomplete="off"></label></div>
+  <div class="suStep" data-s="1"><h3>Your team</h3>
+    <label>Team name<input type="text" id="suTeam" placeholder="Enter team name" autocomplete="off"></label>
+    <div class="brRow"><div id="suPrev"><img id="suImg" alt="" hidden style="max-width:76px;max-height:76px;object-fit:contain"><span id="suNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><button id="suUp">Upload logo…</button><button id="suRm">Remove logo</button></div></div>
+    <div class="brRow"><label>Choose colour<input type="color" id="suC1" value="#E3001B"></label></div></div>
+  <div class="suStep" data-s="2"><h3>Appearance</h3>
+    <div class="tog" id="suTheme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
+  <div class="foot"><button id="suBack">Back</button><button class="linkbtn" id="suSkip">Skip setup</button><span style="flex:1"></span><button class="primary" id="suNext">Next</button></div>
 </div></div>
 <div class="modal" id="helpModal"><div class="card keys">
   <h2>Keyboard shortcuts</h2>
@@ -4045,7 +4062,7 @@ function applyBrand() {
   } else { ACC = '#E3001B'; props.forEach(k => st.removeProperty(k)); }
   $('.brand h1').textContent = (name ? name.toUpperCase() : 'MATCH CODER') + (user.name?.trim() ? ' · ' + user.name.trim().toUpperCase() : ''); $('.brand h1').title = $('.brand h1').textContent; $('.brand .sub').textContent = name ? 'Match Coder · Video analysis' : 'Video analysis';
   document.title = name ? `${name} · Match Coder` : 'Match Coder · Video analysis';
-  const img = $('#brandLogo'); if (brand.logo) { img.src = brand.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+  document.body.classList.toggle('has-logo', !!brand.logo); const img = $('#brandLogo'); if (brand.logo) { img.src = brand.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
   if (document.body.classList.contains('present') && typeof renderPresent === 'function') { try { renderPresent(); } catch (e) {} }
 }
 function brandColours(reset) { // the palette follows the main colour. reset: make it the colour new effects start with
@@ -4058,6 +4075,8 @@ function brandUi() {
   $('#brUser').value = user.name || ''; $('#brRole').value = user.role || ''; $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B';
   $('#brC1').disabled = !brand.logo;
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
+  $('#suImg').hidden = !brand.logo; $('#suNoImg').hidden = !!brand.logo; if (brand.logo) $('#suImg').src = brand.logo;
+  $('#suC1').value = brand.c1 || '#E3001B'; $('#suC1').disabled = !brand.logo; $('#suUser').value = user.name || ''; $('#suRole').value = user.role || ''; $('#suTeam').value = club;
 }
 $('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brUser').focus(), 50); };
 $('#brName').addEventListener('input', e => { club = e.target.value; brandSave(); });
@@ -4106,12 +4125,35 @@ const themeMQ = matchMedia('(prefers-color-scheme: light)');
 function applyTheme() {
   const t = themePref === 'auto' ? (themeMQ.matches ? 'light' : 'dark') : themePref;
   document.documentElement.dataset.theme = t;
-  $$('#themeTog button').forEach(b => b.classList.toggle('on', b.dataset.th === themePref));
+  $$('#themeTog button, #suTheme button').forEach(b => b.classList.toggle('on', b.dataset.th === themePref));
   applyBrand();
 }
-$$('#themeTog button').forEach(b => b.onclick = () => { themePref = b.dataset.th; store.set('mc.theme', themePref); applyTheme(); if (document.body.classList.contains('stats')) renderStats(); });
+$$('#themeTog button, #suTheme button').forEach(b => b.onclick = () => { themePref = b.dataset.th; store.set('mc.theme', themePref); applyTheme(); if (document.body.classList.contains('stats')) renderStats(); });
 themeMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); });
+/* first-run setup: the same settings, one step at a time */
+let suStep = 0;
+function suShow(n) {
+  suStep = n; $$('#setupModal .suStep').forEach(el => el.style.display = +el.dataset.s === n ? '' : 'none');
+  $('#suBack').style.visibility = n ? 'visible' : 'hidden'; $('#suNext').textContent = n === 2 ? 'Finish' : 'Next'; $('#suSkip').style.display = n === 2 ? 'none' : '';
+  setTimeout(() => $(['#suUser', '#suTeam', '#suNext'][n]).focus(), 0);
+}
+function suOpen() { brandUi(); applyTheme(); suShow(0); openModal('#setupModal'); }
+$('#suUser').addEventListener('input', e => { user.name = e.target.value; userSave(); });
+$('#suRole').addEventListener('input', e => { user.role = e.target.value; userSave(); });
+$('#suTeam').addEventListener('input', e => { club = e.target.value; brandSave(); });
+$('#suC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
+$('#suUp').onclick = () => $('#brFile').click();
+$('#suRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
+$('#suBack').onclick = () => suShow(Math.max(0, suStep - 1));
+$('#suNext').onclick = () => { if (suStep < 2) suShow(suStep + 1); else closeModals(); };
+$('#suSkip').onclick = () => closeModals();
+$('#setupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); $('#suNext').click(); } });
+$('#mSetup').onclick = suOpen;
 applyBrand(); brandColours(true); applyTheme();
+if (!store.get('mc.setupDone', false)) {
+  store.set('mc.setupDone', true);
+  if (!(club || user.name || brand.logo || localStorage.getItem('mc.theme'))) setTimeout(suOpen, 150);
+}
 
 /* ---------- menu, session backup ---------- */
 $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };

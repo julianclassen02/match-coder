@@ -71,6 +71,9 @@ The **✕** deletes a match and everything built from it, with nothing left behi
 ## Light and dark mode
 **••• → Appearance** switches between **Auto** (follows the browser or laptop setting), **Light** and **Dark**. The choice is remembered in this browser. Slides, video and drawings look the same in both.
 
+## First-run setup
+The first time the app opens in a browser (with nothing set yet) a **Welcome to Match Coder** pop-up asks, one step at a time, for your name and job role, your team name, logo and colour, and Light/Dark/Auto. Every step can be skipped and it never shows again; **••• → Welcome setup…** brings it back. A tutorial tour is planned for later.
+
 ## User settings
 **••• → User settings…** sets your username and job role (the role is kept here and shown nowhere; the username is added after the team name at the top left, like "FSV FRANKFURT · JULIAN CLASSEN"), the team name, a logo (top right of the header) and one colour. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colour. Upload a logo and the colour is picked from it automatically; only then can you change it by hand with **Choose colour** (greyed out until there is a logo). The colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset clears the team name and logo and puts back the standard dark grey, red and white. It is included in "Back up everything".
 
