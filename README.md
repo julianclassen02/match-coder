@@ -64,15 +64,15 @@ Pick **Move** (L) and drag a player to a new spot. He is lifted out of the froze
 The **▾** button at the end of the control row (or **B**) hides the timeline and hotkeys and leaves the video controls, so the video gets the space. It works in Focus mode too and is remembered.
 
 ## Managing past matches
-Both apps have a **Completed matches** tab. Post-match lists every game with its date, video file, clips, frames and presentations. Click a row to open the game (it asks for the video file if the browser has lost it), click the clip or frame count to open that tab, click a presentation name to open it, or press **Stats**. Live match lists its sessions the same way, with **Half-time deck**, **Stats** and **Clips and frames** buttons.
+Both apps have a **Completed matches** tab, and it is one list of every match: Live match opens it showing live sessions, Post-match opens it showing video games, and the toggle at the top right shows **All matches** together. Rows are not clickable; the buttons on each row take you to its **Playlists** (the clips), **Drawings** (the frames), **Presentations** and **Stats**, with a dash where none exist. Opening clips or drawings asks for the video file if the browser has lost it. Live match also has a **Stats** tab (live-coded matches that have a video, no add-to-presentation button).
 
 The **✕** deletes a match and everything built from it, with nothing left behind: the coded events, clips, drawn frames and their images, stats, presentations made from it (or the slides that use it), the saved link to the video file, and the hidden for/against tags it created. Deleting a Live session removes the games synced to it as well. It asks first and says what goes. It can't be undone, so take a backup first if you might want it.
 
 ## Light and dark mode
 **••• → Appearance** switches between **Auto** (follows the browser or laptop setting), **Light** and **Dark**. The choice is remembered in this browser. Slides, video and drawings look the same in both.
 
-## Club settings
-**••• → Club settings…** sets the team name, a logo (top right of the header) and one colour. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colour. Upload a logo and the colour is picked from it automatically; only then can you change it by hand with **Choose colour** (greyed out until there is a logo). The colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset clears the team name and logo and puts back the standard dark grey, red and white. It is included in "Back up everything".
+## User settings
+**••• → User settings…** sets your username and job role (the role is kept here and shown nowhere; the username is added after the team name at the top left, like "FSV FRANKFURT · JULIAN CLASSEN"), the team name, a logo (top right of the header) and one colour. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colour. Upload a logo and the colour is picked from it automatically; only then can you change it by hand with **Choose colour** (greyed out until there is a logo). The colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset clears the team name and logo and puts back the standard dark grey, red and white. It is included in "Back up everything".
 
 ## Presentations: naming and export
 - A new blank presentation has to be named: type the name and press **Enter** or **Save**.

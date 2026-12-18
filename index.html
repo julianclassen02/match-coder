@@ -44,7 +44,7 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 #brandModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
 #brPrev{width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
 #brImg{max-width:76px;max-height:76px;object-fit:contain}
-.brand h1{margin:0;font-family:var(--hfont);font-size:26px;font-weight:700;line-height:1;letter-spacing:.01em}
+.brand h1{margin:0;font-family:var(--hfont);font-size:23px;font-weight:700;line-height:1;letter-spacing:.01em}
 .brand .sub{color:var(--muted);font-size:12px;margin-top:2px}
 #gameTitle{display:flex;align-items:baseline;gap:10px;max-width:560px;min-width:0;font-family:var(--hfont);font-size:18px;font-weight:600;background:transparent;border-color:transparent;text-align:left}
 #gameTitle:not(:disabled):hover{border-color:var(--line)}
@@ -53,6 +53,9 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 #gameTitle:disabled .gtEdit{display:none}
 #gameTitle.need .gtEdit{color:var(--yellow)}
 header .actions{display:flex;gap:8px;margin-left:auto}
+header{position:relative}#navc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;white-space:nowrap;display:flex;align-items:center;gap:14px;z-index:1}
+.brand{min-width:0;max-width:calc(50% - 385px)}.brand h1,.brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .hsp{flex:1}header #gameTitle{max-width:calc(50% - 540px);min-width:0}#gameTitle{overflow:hidden}header .actions{margin-left:0}.brand>div{min-width:0}.modesw.app button{padding:6px 16px}
 
 main{display:flex;height:calc(100% - 64px)}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -386,6 +389,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
 #liveView{display:none;height:calc(100% - 64px);flex-direction:column}
 body.live #liveView{display:flex}
 body.live main,body.live #presentView,body.live #statsView{display:none}
+body.lstats #stSlide{display:none}
 #lmGo.arm{background:#FFD60A;border-color:#FFD60A;color:#111}
 #lmBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.85fr) minmax(0,1fr);gap:14px;padding:14px;overflow:auto}
 #lmBody.off .lmBtn{opacity:.5}
@@ -423,9 +427,9 @@ body.live main,body.live #presentView,body.live #statsView{display:none}
 #syncBar button.primary{background:var(--red);color:#fff;border-color:var(--red)}
 @media(max-width:1100px){#lmBody{grid-template-columns:1fr 1fr}#lmMid{grid-column:1/-1;order:3}}
 
-.modesw.app button{font-size:17px;padding:6px 20px}
+.modesw.app button{font-size:17px;padding:6px 16px}
 .modesw.sub{background:transparent;border-color:transparent;padding:0}
-.modesw.sub button{font-size:14px;padding:6px 12px;border-radius:6px}
+.modesw.sub button{font-size:14px;padding:6px 9px;border-radius:6px}
 body.app-live #subCode,body.app-live #gameTitle,body.app-live #btnTags{display:none}
 body.app-code #subLive{display:none}
 body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button:not([data-tpl="blank"]),body.lite #pdfBtn,body.lite #vidBtn,body.lite #vidSecsL,body.lite #spOpen,body.lite #addMenu button[data-add="board"],body.lite #addMenu button[data-add="stats"],body.lite #addMenu button[data-add="pick"]{display:none}
@@ -446,8 +450,8 @@ table.mtab .warn{color:#FFD60A;font-weight:600;white-space:nowrap}
 .tog button.on{background:var(--togon);color:var(--strong)}
 body.lmatches main,body.lmatches #presentView,body.lmatches #statsView{display:none}
 #liveList{display:none;height:calc(100% - 64px);flex-direction:column;gap:10px;padding:16px 18px;overflow:auto}
-body.lmatches #liveList{display:flex}
-#llTop{display:flex;align-items:baseline;gap:14px}#llTop h2{margin:0;font-family:var(--hfont);text-transform:uppercase}
+body.lmatches #liveList,body.pmatches #liveList{display:flex}
+#llTop{display:flex;align-items:center;gap:14px}#llTop .tog{margin-left:auto}#llTop h2{margin:0;font-family:var(--hfont);text-transform:uppercase}
 table.mtab{max-width:1200px}
 table.mtab th{cursor:pointer;user-select:none;white-space:nowrap}
 table.mtab th:hover{color:var(--strong)}
@@ -488,9 +492,6 @@ html[data-theme=light] #toast{background:#16181d;color:#fff}
 #menu .tog{margin:4px 12px 12px;align-self:flex-start}#menu .tog button{padding:6px 14px;border-radius:6px;background:transparent}#menu .tog button.on{background:var(--togon);color:var(--strong)}#menu .tog button:hover:not(.on){background:var(--hover2)}
 table.mtab td{white-space:nowrap}body.pmatches #gameTitle{visibility:hidden}
 body.pmatches main,body.pmatches #presentView,body.pmatches #statsView{display:none}
-#pmList{display:none;height:calc(100% - 64px);flex-direction:column;gap:10px;padding:16px 18px;overflow:auto}
-body.pmatches #pmList{display:flex}
-#pmTop{display:flex;align-items:baseline;gap:14px}#pmTop h2{margin:0;font-family:var(--hfont);text-transform:uppercase}
 table.mtab td.lk a,table.mtab td.lk button.lnk{background:none;border:none;padding:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
 table.mtab td.lk .lnk:hover{color:var(--red)}
 table.mtab td.fl{color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -502,9 +503,12 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
 <body class="tool-arrow app-code">
 <header>
   <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
+  <div id="navc">
   <div class="modesw app" id="appsw"><button id="aLive">Live match</button><button id="aCode" class="on">Post-match</button></div>
   <div class="modesw sub" id="subCode"><button id="mCode" class="on">Code</button><button id="mPres">Present</button><button id="mStats">Stats</button><button id="mList">Completed matches</button></div>
-  <div class="modesw sub" id="subLive"><button id="lmTabMatch" class="on">Code</button><button id="lmTabPres">Present</button><button id="lmTabList">Completed matches</button></div>
+  <div class="modesw sub" id="subLive"><button id="lmTabMatch" class="on">Code</button><button id="lmTabPres">Present</button><button id="lmTabStats">Stats</button><button id="lmTabList">Completed matches</button></div>
+  </div>
+  <span class="hsp"></span>
   <button id="gameTitle" disabled title="Game details: opponent, date, kick-off and lineups"><span id="gtText">No game loaded</span><span class="gtEdit">Game details ✎</span></button>
   <div class="actions">
     <button id="btnTags">Edit hotkeys</button>
@@ -517,7 +521,7 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
 </header>
 <div id="menu">
   <div class="mh">Settings</div>
-  <button id="mBrand">Club settings…</button>
+  <button id="mBrand">User settings…</button>
   <div class="mh">Appearance</div>
   <div class="tog" id="themeTog"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
   <div class="mh">Backup</div>
@@ -549,15 +553,9 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
 </section>
 
 <section id="liveList">
-  <div id="llTop"><h2>Completed matches</h2><span class="muted">Click a row to reopen it. Click a heading to sort.</span></div>
+  <div id="llTop"><h2>Completed matches</h2><div class="tog" id="dbTog"><button data-v="own"></button><button data-v="all">All matches</button></div></div>
   <table class="stt mtab" id="llTable"></table>
-  <div id="llEmpty" class="emptyList" style="display:none">No live-coded matches yet. Kick off a match in <b>Match</b> and it will appear here.</div>
-</section>
-
-<section id="pmList">
-  <div id="pmTop"><h2>Completed matches</h2></div>
-  <table class="stt mtab" id="pmTable"></table>
-  <div id="pmEmpty" class="emptyList" style="display:none">No games yet. Add a video in <b>Code</b> and it will appear here.</div>
+  <div id="llEmpty" class="emptyList" style="display:none">No matches yet.</div>
 </section>
 
 <section id="presentView">
@@ -753,7 +751,8 @@ table.mtab td.decks{max-width:260px}table.mtab td.decks .lnk{display:block;white
 </div></div>
 
 <div class="modal" id="brandModal"><div class="card">
-  <h2>Club settings</h2>
+  <h2>User settings</h2>
+  <div class="brRow" style="align-items:flex-start"><label style="flex:1">Username<input type="text" id="brUser" placeholder="Enter your name" autocomplete="off"></label><label style="flex:1">Job role<input type="text" id="brRole" placeholder="Enter job role" autocomplete="off"></label></div>
   <p class="muted">Select your team name, logo and display colour.</p>
   <label>Team name<input type="text" id="brName" placeholder="Enter team name" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
@@ -1123,7 +1122,7 @@ function filteredClips() {
 }
 let filter2 = 'all';
 const normS = s => String(s || '').trim().toLowerCase(), normP = s => normS(s).replace(/^#/, '');
-let club = store.get('mc.club', ''), squad = store.get('mc.squad', []), brand = store.get('mc.brand', {c1: '', logo: ''});
+let user = store.get('mc.user', {name: '', role: ''}), club = store.get('mc.club', ''), squad = store.get('mc.squad', []), brand = store.get('mc.brand', {c1: '', logo: ''});
 const teamName = (t, g = game) => t === 'us' ? (club.trim() || 'Us') : t === 'them' ? (g?.opp?.trim() || 'Opponent') : '';
 const TEAM_NAME = {get us() { return teamName('us'); }, get them() { return teamName('them'); }};
 const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T12:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); };
@@ -2984,8 +2983,8 @@ function drawLanes(ctx, X, Y, W, H, st, o = {}) {
   const labW = Math.min(fs * 11, W * .22), axisH = fs * 1.9, laneH = Math.min(fs * 2.6, (H - axisH) / lanes.length), x0 = X + labW, x1 = X + W, span = Math.max(1, st.dur - st.ko), tx = t => x0 + (t - st.ko) / span * (x1 - x0);
   lanes.forEach((r, i) => {
     const y = Y + i * laneH;
-    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.07)'; ctx.fillRect(X, y, W, laneH);
-    ctx.fillStyle = '#dcdcdc'; ctx.font = `600 ${fs * 1.05}px "Barlow Condensed", sans-serif`; ctx.textAlign = 'left'; ctx.fillText(r.name.toUpperCase(), X + fs * .5, y + laneH / 2, labW - fs);
+    ctx.fillStyle = o.light ? (i % 2 ? 'rgba(0,0,0,.025)' : 'rgba(0,0,0,.06)') : (i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.07)'); ctx.fillRect(X, y, W, laneH);
+    ctx.fillStyle = o.light ? '#2a2f3a' : '#dcdcdc'; ctx.font = `600 ${fs * 1.05}px "Barlow Condensed", sans-serif`; ctx.textAlign = 'left'; ctx.fillText(r.name.toUpperCase(), X + fs * .5, y + laneH / 2, labW - fs);
     for (const c of r.clips) {
       const cx = tx(c.at ?? c.start); if (cx < x0 - 3 || cx > x1 + 3) continue;
       const w = Math.max(4, fs * .4), h = laneH * .62, yy = y + (laneH - h) / 2;
@@ -3075,24 +3074,24 @@ async function assetsFor(s) {
 let lastCode = 'code', lastLive = 'live';
 function setMode(m) {
   if (D.on) exitDraw(true);
-  const liveApp = m === 'live' || m === 'lpresent' || m === 'lmatches', pres = m === 'present' || m === 'lpresent', B = document.body.classList;
+  const liveApp = m === 'live' || m === 'lpresent' || m === 'lstats' || m === 'lmatches', pres = m === 'present' || m === 'lpresent', B = document.body.classList;
   if (liveApp) lastLive = m; else lastCode = m;
   B.toggle('app-live', liveApp); B.toggle('app-code', !liveApp); B.toggle('lite', m === 'lpresent'); { const pb = $('#addMenu [data-add="playlist"]'); if (pb) pb.textContent = m === 'lpresent' ? 'Playlist' : 'Playlist from tags…'; }
-  B.toggle('present', pres); B.toggle('stats', m === 'stats'); B.toggle('live', m === 'live'); B.toggle('lmatches', m === 'lmatches'); B.toggle('pmatches', m === 'pmatches');
+  B.toggle('present', pres); B.toggle('stats', m === 'stats' || m === 'lstats'); B.toggle('lstats', m === 'lstats'); B.toggle('live', m === 'live'); B.toggle('lmatches', m === 'lmatches'); B.toggle('pmatches', m === 'pmatches');
   $('#aLive').classList.toggle('on', liveApp); $('#aCode').classList.toggle('on', !liveApp);
   $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', m === 'present'); $('#mStats').classList.toggle('on', m === 'stats'); $('#mList').classList.toggle('on', m === 'pmatches');
-  $('#lmTabMatch').classList.toggle('on', m === 'live'); $('#lmTabPres').classList.toggle('on', m === 'lpresent'); $('#lmTabList').classList.toggle('on', m === 'lmatches');
+  $('#lmTabMatch').classList.toggle('on', m === 'live'); $('#lmTabPres').classList.toggle('on', m === 'lpresent'); $('#lmTabStats').classList.toggle('on', m === 'lstats'); $('#lmTabList').classList.toggle('on', m === 'lmatches');
   if (m !== 'live') lmLeave();
   if (m === 'live') { video.pause(); active = null; lmEnter(); }
   else if (m === 'lmatches') { video.pause(); active = null; lmListRender(); }
-  else if (m === 'pmatches') { video.pause(); active = null; pmListRender(); }
-  else if (m === 'stats') { video.pause(); active = null; renderStats(); }
+  else if (m === 'pmatches') { video.pause(); active = null; lmListRender(); }
+  else if (m === 'stats' || m === 'lstats') { video.pause(); active = null; renderStats(); }
   else if (pres) { video.pause(); active = null; ensureDeck(); document.fonts?.ready.then(renderPresent); renderPresent(); }
   else requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); });
 }
 $('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present'); $('#mStats').onclick = () => setMode('stats'); $('#mList').onclick = () => setMode('pmatches');
 $('#aLive').onclick = () => setMode(lastLive); $('#aCode').onclick = () => setMode(lastCode);
-$('#lmTabMatch').onclick = () => setMode('live'); $('#lmTabPres').onclick = () => setMode('lpresent'); $('#lmTabList').onclick = () => setMode('lmatches');
+$('#lmTabMatch').onclick = () => setMode('live'); $('#lmTabPres').onclick = () => setMode('lpresent'); $('#lmTabStats').onclick = () => setMode('lstats'); $('#lmTabList').onclick = () => setMode('lmatches');
 function renderPresent() {
   const d = ensureDeck();
   $('#deckSel').innerHTML = decks.map(x => `<option value="${x.id}">${esc(x.title || 'Untitled')}</option>`).join(''); $('#deckSel').value = d.id;
@@ -3374,8 +3373,8 @@ async function prepareAssets(items) {
 const ST = {key: null, team: '', player: '', hits: []};
 const fmtOpt = t => t == null ? '' : fmt(t);
 function renderStats() {
-  const keys = allGameKeys(), T = $('#stTables');
-  if (!keys.length) { T.innerHTML = '<div class="emptyList">Code a game first. Stats and the timeline are built from your coded clips.</div>'; $('#stTl').getContext('2d').clearRect(0, 0, 9999, 9999); return; }
+  const keys = allGameKeys().filter(k => !document.body.classList.contains('lstats') || gameData(k)?.liveSync), T = $('#stTables');
+  if (!keys.length) { T.innerHTML = '<div class="emptyList">' + (document.body.classList.contains('lstats') ? 'No live-coded match has a video yet.' : 'Code a game first. Stats and the timeline are built from your coded clips.') + '</div>'; $('#stTl').getContext('2d').clearRect(0, 0, 9999, 9999); return; }
   if (!keys.includes(ST.key)) ST.key = game?.key || keys[0];
   $('#stGame').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(gameTitle(k))}</option>`).join(''); $('#stGame').value = ST.key;
   const gd = gameData(ST.key), pl = new Map(); gd.clips.forEach(c => { if (c.player?.trim()) { const cp = canonPlayer(c.player, gd, c.team); pl.set(normP(cp), cp); } });
@@ -3397,7 +3396,7 @@ function renderStats() {
 }
 function drawStatsTl(st) {
   const cv = $('#stTl'), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = Math.max(2, r.width * dpr); cv.height = Math.max(2, r.height * dpr);
-  const x = cv.getContext('2d'); x.scale(dpr, dpr); ST.hits = drawLanes(x, 0, 0, r.width, r.height - 4, st, {fs: 13});
+  const x = cv.getContext('2d'); x.scale(dpr, dpr); ST.hits = drawLanes(x, 0, 0, r.width, r.height - 4, st, {fs: 13, light: document.documentElement.dataset.theme === 'light'});
 }
 $('#stTl').addEventListener('click', e => {
   const r = $('#stTl').getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, h = ST.hits.find(h => px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h); if (!h) return;
@@ -4044,7 +4043,7 @@ function applyBrand() {
     st.setProperty('--panel2', hslHex(h, .07, .125)); st.setProperty('--line', hslHex(h, .06, .175)); st.setProperty('--muted', hslHex(h, .04, .55));
     if (light) greys.forEach(k => st.removeProperty(k));
   } else { ACC = '#E3001B'; props.forEach(k => st.removeProperty(k)); }
-  $('.brand h1').textContent = name ? name.toUpperCase() : 'MATCH CODER'; $('.brand .sub').textContent = name ? 'Match Coder · Video analysis' : 'Video analysis';
+  $('.brand h1').textContent = (name ? name.toUpperCase() : 'MATCH CODER') + (user.name?.trim() ? ' · ' + user.name.trim().toUpperCase() : ''); $('.brand h1').title = $('.brand h1').textContent; $('.brand .sub').textContent = name ? 'Match Coder · Video analysis' : 'Video analysis';
   document.title = name ? `${name} · Match Coder` : 'Match Coder · Video analysis';
   const img = $('#brandLogo'); if (brand.logo) { img.src = brand.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
   if (document.body.classList.contains('present') && typeof renderPresent === 'function') { try { renderPresent(); } catch (e) {} }
@@ -4056,17 +4055,20 @@ function brandColours(reset) { // the palette follows the main colour. reset: ma
 }
 function brandSave(colourChanged) { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); if (colourChanged) brandColours(true); }
 function brandUi() {
-  $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B';
+  $('#brUser').value = user.name || ''; $('#brRole').value = user.role || ''; $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B';
   $('#brC1').disabled = !brand.logo;
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
 }
-$('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brName').focus(), 50); };
+$('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brUser').focus(), 50); };
 $('#brName').addEventListener('input', e => { club = e.target.value; brandSave(); });
+const userSave = () => { store.set('mc.user', user); applyBrand(); };
+$('#brUser').addEventListener('input', e => { user.name = e.target.value; userSave(); });
+$('#brRole').addEventListener('input', e => { user.role = e.target.value; userSave(); });
 $('#brC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
 $('#brUp').onclick = () => $('#brFile').click();
 $('#brRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#brDone').onclick = () => closeModals();
-$('#brName').addEventListener('keydown', e => { if (e.key === 'Enter') closeModals(); });
+['#brName', '#brUser', '#brRole'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') closeModals(); }));
 $('#brReset').onclick = () => { if (!confirm('Clear the team name and logo, and go back to the standard Match Coder look?')) return; club = ''; brand = {c1: '', logo: ''}; brandSave(true); brandUi(); };
 // shrink the logo so it stays small in storage, and keep a canvas copy to pick colours from
 let brandPix = null;
@@ -4107,7 +4109,7 @@ function applyTheme() {
   $$('#themeTog button').forEach(b => b.classList.toggle('on', b.dataset.th === themePref));
   applyBrand();
 }
-$$('#themeTog button').forEach(b => b.onclick = () => { themePref = b.dataset.th; store.set('mc.theme', themePref); applyTheme(); });
+$$('#themeTog button').forEach(b => b.onclick = () => { themePref = b.dataset.th; store.set('mc.theme', themePref); applyTheme(); if (document.body.classList.contains('stats')) renderStats(); });
 themeMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); });
 applyBrand(); brandColours(true); applyTheme();
 
@@ -4146,7 +4148,7 @@ const dataUrlToBlob = u => fetch(u).then(r => r.blob());
 async function buildBackup() {
   clearTimeout(saveTimer); flushGame(); flushDecks();
   const games = {}; for (const k of allGameKeys()) { const g = gameData(k); if (g) games[k] = g; }
-  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, club, brand, squad, live: lmSess, liveTags: lmTags, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
+  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, club, brand, user, squad, live: lmSess, liveTags: lmTags, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
   const parts = [JSON.stringify(meta).slice(0, -1), ',"images":{'];
   let n = 0;
   for (const k of await idb.keys('images').catch(() => [])) {
@@ -4179,6 +4181,7 @@ $('#restoreAllInput').onchange = async e => {
     (data.decks || []).forEach(d => have.set(d.id, d)); decks = [...have.values()]; deckId = deckId || data.deckCur || decks[0]?.id || null;
     if (Array.isArray(data.tags) && data.tags.length) { tags = data.tags; store.set('mc.tags', tags); }
     if (data.brand && typeof data.brand === 'object') store.set('mc.brand', data.brand);
+    if (data.user && typeof data.user === 'object') store.set('mc.user', data.user);
     if (Array.isArray(data.live)) { const have = new Map(store.get('mc.live', []).map(x => [x.id, x])); data.live.forEach(x => have.set(x.id, x)); store.set('mc.live', [...have.values()]); } if (Array.isArray(data.liveTags) && data.liveTags.length) store.set('mc.liveTags', data.liveTags);
     if (typeof data.club === 'string' && data.club) store.set('mc.club', data.club); if (Array.isArray(data.squad) && data.squad.length) store.set('mc.squad', data.squad);
     for (const [k, u] of Object.entries(data.images || {})) { try { await idb.set('images', k, await dataUrlToBlob(u)); } catch (e2) {} }
@@ -4445,26 +4448,48 @@ function lmInfo(s) {
   const gf = s.events.filter(e => e.team === 'us' && gids.has(e.tag)).length, ga = s.events.filter(e => e.team === 'them' && gids.has(e.tag)).length, ph = lmPhase(s);
   return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', comp: s.comp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 && !s.incomplete ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
 }
-const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['comp', 'Competition'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['cl', 'Clips', 'n'], ['fr', 'Frames', 'n'], ['ph', 'Status']];
-const lmDeckFor = s => [...decks].reverse().find(d => d.liveSess === s.id) || [...decks].reverse().find(d => !d.liveSess && /^(Half-time|Second half) · /.test(d.title) && d.title.endsWith('· ' + (s.opp || 'Opponent')));
-function lmListRender() {
-  const rows = lmSess.filter(x => x.halves[0].ko).map(x => { const u = sessUse(x); return {...lmInfo(x), u, cl: u.clips, fr: u.frames}; }), {k, d} = lmSort;
-  rows.sort((a, b) => {
-    const A = a[k], B = b[k]; let c = k === 'res' ? LM_RES[A] - LM_RES[B] : typeof A === 'string' ? A.localeCompare(B, undefined, {sensitivity: 'base'}) : A - B;
-    return (c || b.s.created - a.s.created) * (c ? d : 1);
+const lmDeckFor = sx => [...decks].reverse().find(d => d.liveSess === sx.id) || [...decks].reverse().find(d => !d.liveSess && /^(Half-time|Second half) · /.test(d.title) && d.title.endsWith('· ' + (sx.opp || 'Opponent')));
+/* one list for every match: live sessions and video games. Each app opens it showing its own kind first; the toggle shows both */
+const DB_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['comp', 'Competition'], ['venue', 'H/A'], ['', 'Result'], ['type', 'Type'], ['', 'Playlists'], ['', 'Drawings'], ['', 'Presentations'], ['', 'Stats']];
+let dbSort = {k: 'date', d: -1}, dbAll = {live: false, post: false}, dbCur = [];
+const dbApp = () => document.body.classList.contains('app-live') ? 'live' : 'post';
+function dbRows() {
+  const app = dbApp(), all = dbAll[app], rows = [], idx = new Map(store.get('mc.games', []).map(g => [g.key, g]));
+  const showLive = app === 'live' || all, showPost = app === 'post' || all, ids = new Set(lmSess.map(x => x.id));
+  if (showLive) lmSess.filter(x => x.halves[0].ko).forEach(sx => { const i = lmInfo(sx), u = sessUse(sx); rows.push({kind: 'live', id: sx.id, sx, i, type: 'Live', date: sx.date || '', us: i.us, opp: i.opp, comp: i.comp, venue: i.venue, keys: u.keys, clips: u.clips, frames: u.frames, decks: u.decks}); });
+  if (showPost) allGameKeys().forEach(k => {
+    const gd = gameData(k); if (!gd || (showLive && ids.has(gd.liveSync?.sess))) return;
+    const u = gameUse(k), ls = lmSess.find(x => x.id === gd.liveSync?.sess), upd = idx.get(k)?.updated;
+    rows.push({kind: 'game', id: k, type: 'Post-match', date: gd.date || (upd ? new Date(upd).toISOString().slice(0, 10) : ''), us: club.trim() || 'Us', opp: gd.opp || (gd.fileName || k.split('|')[0]).replace(/\.[^.]+$/, ''), comp: ls?.comp || '', venue: gd.opp ? (gd.venue || 'home') : '', keys: [k], clips: u.clips, frames: u.frames, decks: u.decks});
   });
-  $('#llEmpty').style.display = rows.length ? 'none' : ''; $('#llTable').style.display = rows.length ? '' : 'none';
-  $('#llTable').innerHTML = '<thead><tr>' + LM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${lmSort.k === key ? ` <span class="ar">${lmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="dk"></th><th class="x"></th></tr></thead><tbody>' +
-    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td class="n">${r.u.clips}</td><td class="n">${r.u.frames}</td><td>${r.s.incomplete ? '<span class="warn" title="This session was saved before full time, so it is not complete and has no result.">⚠ Not completed</span>' : LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : ''}${r.u.keys.length ? '<button data-stats="1">Stats</button><button data-clips="1">Clips and frames</button>' : ''}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
+  rows.forEach(r => { r.pk = r.keys.find(k => gameUse(k).clips); r.fk = r.keys.find(k => gameUse(k).frames); });
+  const {k, d} = dbSort;
+  rows.sort((a, b) => { const c = String(a[k] || '').localeCompare(String(b[k] || ''), undefined, {sensitivity: 'base', numeric: true}); return (c || String(b.date).localeCompare(String(a.date)) || 0) * (c ? d : 1); });
+  return rows;
 }
+function lmListRender() {
+  const app = dbApp(); dbCur = dbRows();
+  $$('#dbTog button').forEach(b => { if (b.dataset.v === 'own') b.textContent = app === 'live' ? 'Live matches' : 'Post-match'; b.classList.toggle('on', (b.dataset.v === 'all') === dbAll[app]); });
+  $('#llEmpty').style.display = dbCur.length ? 'none' : ''; $('#llTable').style.display = dbCur.length ? '' : 'none';
+  const dt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '–', dash = '<span class="muted">–</span>';
+  const resCell = r => { if (r.kind !== 'live') return dash; if (r.sx.incomplete) return '<span class="warn" title="This session was saved before full time, so it is not complete and has no result.">⚠ Not completed</span>'; return r.i.res ? `<span class="res-${r.i.res}">${r.i.res} ${r.i.gf}–${r.i.ga}</span>` : LM_LBL[r.i.ph]; };
+  $('#llTable').innerHTML = '<thead><tr>' + DB_COLS.map(([key, name]) => `<th${key ? ` data-k="${key}"` : ' style="cursor:default"'}>${name}${dbSort.k === key ? ` <span class="ar">${dbSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="x"></th></tr></thead><tbody>' +
+    dbCur.map((r, i) => `<tr data-i="${i}"><td>${dt(r.date)}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue ? (r.venue === 'away' ? 'Away' : 'Home') : '–'}</td><td>${resCell(r)}</td><td>${r.type}</td>` +
+      `<td class="lk">${r.clips ? `<button class="lnk" data-act="clips">${plural(r.clips, 'clip')}</button>` : dash}</td><td class="lk">${r.frames ? `<button class="lnk" data-act="frames">${plural(r.frames, 'frame')}</button>` : dash}</td>` +
+      `<td class="lk decks">${r.decks.slice(0, 2).map(d => `<button class="lnk" data-act="deck" data-deck="${d.id}">${esc(d.title || 'Untitled')}</button>`).join('') || dash}${r.decks.length > 2 ? `<span class="muted">+${r.decks.length - 2} more</span>` : ''}</td>` +
+      `<td class="lk">${r.pk ? '<button class="lnk" data-act="stats">Stats</button>' : dash}</td><td class="x"><button title="Delete this match and everything from it" data-act="del">✕</button></td></tr>`).join('') + '</tbody>';
+}
+$$('#dbTog button').forEach(b => b.onclick = () => { dbAll[dbApp()] = b.dataset.v === 'all'; lmListRender(); });
 $('#llTable').addEventListener('click', e => {
-  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'cl', 'fr', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
-  const tr = e.target.closest('tbody tr'); if (!tr) return;
-  if (e.target.closest('[data-deck]')) { const dk = lmDeckFor(lmSess.find(x => x.id === tr.dataset.id)); if (dk) { lmCur = tr.dataset.id; deckId = dk.id; slideSel = 0; lmSave(); saveDecks(); setMode('lpresent'); } return; }
-  if (e.target.closest('[data-stats]')) { const k = sessUse(lmSess.find(x => x.id === tr.dataset.id)).keys[0]; if (k) { ST.key = k; ST.team = ''; ST.player = ''; setMode('stats'); } return; }
-  if (e.target.closest('[data-clips]')) { const k = sessUse(lmSess.find(x => x.id === tr.dataset.id)).keys[0]; if (k) openGameByKey(k, 'clips'); return; }
-  if (e.target.closest('[data-del]')) { askDelete('session', tr.dataset.id); return; }
-  lmCur = tr.dataset.id; lmSave(); setMode('live');
+  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; dbSort = dbSort.k === k ? {k, d: -dbSort.d} : {k, d: k === 'date' ? -1 : 1}; lmListRender(); return; }
+  const tr = e.target.closest('tbody tr'), b = e.target.closest('button[data-act]'); if (!tr || !b) return; const r = dbCur[+tr.dataset.i]; if (!r) return;
+  switch (b.dataset.act) {
+    case 'clips': openGameByKey(r.pk, 'clips'); break;
+    case 'frames': openGameByKey(r.fk, 'frames'); break;
+    case 'stats': ST.key = r.pk; ST.team = ''; ST.player = ''; setMode(dbApp() === 'live' && gameData(r.pk)?.liveSync ? 'lstats' : 'stats'); break;
+    case 'deck': { const d = decks.find(x => x.id === b.dataset.deck); if (!d) break; deckId = d.id; slideSel = 0; if (d.liveSess && lmSess.some(x => x.id === d.liveSess)) { lmCur = d.liveSess; lmSave(); saveDecks(); setMode('lpresent'); } else { saveDecks(); setMode('present'); } break; }
+    case 'del': askDelete(r.kind === 'live' ? 'session' : 'game', r.id); break;
+  }
 });
 /* ---------- managing past matches: open, look at, delete ---------- */
 const slideUses = (sl, key) => sl.ref?.game === key || sl.stat?.game === key || (Array.isArray(sl.pl?.games) && sl.pl.games.includes(key));
@@ -4522,7 +4547,7 @@ function askDelete(kind, id) {
 $('#lmDelGo').onclick = async () => {
   const t = delTarget; if (!t) return; closeModals(); delTarget = null;
   if (t.kind === 'session') await wipeSession(t.id); else await wipeGame(t.id);
-  tidyAfterDelete(); renderAll(); lmListRender(); pmListRender(); toast('Match deleted');
+  tidyAfterDelete(); renderAll(); lmListRender(); toast('Match deleted');
 };
 /* open a game from a list: its saved file link if the browser still allows it, else ask for the video */
 async function openGameByKey(key, tab) {
@@ -4535,28 +4560,6 @@ async function openGameByKey(key, tab) {
   setMode('code'); showTab(tab || 'clips');
 }
 function pmName(key) { const gd = gameData(key); return gd?.opp ? `${club.trim() || 'Us'} v ${gd.opp}` : (gd?.title || key.split('|')[0]); }
-const PM_COLS = [['date', 'Date'], ['name', 'Match'], ['file', 'Video file'], ['cl', 'Clips', 'n'], ['fr', 'Frames', 'n'], ['pr', 'Presentations']];
-let pmSort = {k: 'date', d: -1};
-function pmListRender() {
-  const idx = new Map(store.get('mc.games', []).map(g => [g.key, g]));
-  const rows = allGameKeys().map(k => { const u = gameUse(k), gd = u.gd; if (!gd) return null; const dt = gd.date || (idx.get(k)?.updated ? new Date(idx.get(k).updated).toISOString().slice(0, 10) : ''); return {k, u, date: dt, name: pmName(k), file: gd.fileName || k.split('|')[0], cl: u.clips, fr: u.frames, pr: u.decks.length}; }).filter(Boolean);
-  rows.sort((a, b) => { const A = a[pmSort.k], B = b[pmSort.k]; const c = typeof A === 'string' ? A.localeCompare(B, undefined, {sensitivity: 'base', numeric: true}) : A - B; return (c || a.name.localeCompare(b.name)) * (c ? pmSort.d : 1); });
-  $('#pmEmpty').style.display = rows.length ? 'none' : ''; $('#pmTable').style.display = rows.length ? '' : 'none';
-  const dt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '–';
-  $('#pmTable').innerHTML = '<thead><tr>' + PM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${pmSort.k === key ? ` <span class="ar">${pmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th></th><th class="x"></th></tr></thead><tbody>' +
-    rows.map(r => `<tr data-k="${esc(r.k)}"><td>${dt(r.date)}</td><td>${esc(r.name)}</td><td class="fl" title="${esc(r.file)}">${esc(r.file)}</td>` +
-      `<td class="n lk">${r.cl ? `<button class="lnk" data-tab="clips">${r.cl}</button>` : 0}</td><td class="n lk">${r.fr ? `<button class="lnk" data-tab="frames">${r.fr}</button>` : 0}</td>` +
-      `<td class="lk decks">${r.u.decks.slice(0, 2).map(d => `<button class="lnk" data-deck="${d.id}">${esc(d.title || 'Untitled')}</button>`).join('') || '<span class="muted">–</span>'}${r.u.decks.length > 2 ? `<span class="muted">+${r.u.decks.length - 2} more</span>` : ''}</td>` +
-      `<td class="dk">${r.cl ? '<button data-stats="1">Stats</button>' : ''}</td><td class="x"><button title="Delete this match and everything from it" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
-}
-$('#pmTable').addEventListener('click', e => {
-  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; pmSort = pmSort.k === k ? {k, d: -pmSort.d} : {k, d: ['date', 'cl', 'fr', 'pr'].includes(k) ? -1 : 1}; pmListRender(); return; }
-  const tr = e.target.closest('tbody tr'); if (!tr) return; const k = tr.dataset.k;
-  const dk = e.target.closest('[data-deck]'); if (dk) { deckId = dk.dataset.deck; slideSel = 0; saveDecks(); setMode('present'); return; }
-  if (e.target.closest('[data-stats]')) { ST.key = k; ST.team = ''; ST.player = ''; setMode('stats'); return; }
-  if (e.target.closest('[data-del]')) { askDelete('game', k); return; }
-  const tb = e.target.closest('[data-tab]'); openGameByKey(k, tb ? tb.dataset.tab : 'clips');
-});
 /* add a half's video, mark the first whistle, snap every event onto it */
 function lmTagFor(lt, team) {
   const nm = `${lt.name} ${team === 'us' ? 'for' : 'against'}`;
