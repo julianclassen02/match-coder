@@ -247,6 +247,8 @@ body.present.drawing #presentView{display:none}
 #pvTop{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
 #pvTop .sp{flex:1}
 #deckSel{min-width:200px}
+#vidSecsL{display:flex;align-items:center;gap:4px;color:var(--mut,#9a9a9a);font-size:12px}
+#vidSecs{width:44px;text-align:center}
 #deckTitle{width:280px;font-family:var(--hfont);font-size:17px;font-weight:600}
 .addwrap{position:relative}
 #addMenu{position:absolute;top:110%;right:0;display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:200px;z-index:12;overflow:hidden}
@@ -397,12 +399,13 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
 <section id="presentView">
   <div id="pvTop">
     <select id="deckSel" title="Presentations"></select>
-    <input id="deckTitle" placeholder="Presentation title">
+    <input id="deckTitle" placeholder="Presentation title"><button id="deckSave" title="Save this presentation under that name (or press Enter)">Save</button>
     <div class="addwrap"><button id="deckNew">New ▾</button><div id="newMenu"></div></div><button id="deckDel">Delete</button>
     <span class="sp"></span>
     <div class="addwrap"><button id="slideAddBtn">+ Add slide</button>
       <div id="addMenu"><button data-add="title">Title slide</button><button data-add="text">Bullet points</button><button data-add="board">Tactics board</button><button data-add="pick">Clips and frames…</button><button data-add="playlist">Playlist from tags…</button><button data-add="stats">Match stats</button></div></div>
     <button id="pdfBtn" title="Download the whole presentation as a PDF">Export PDF</button>
+    <button id="vidBtn" title="Download the presentation as a video: each slide, board phase or paused drawn frame is held for the seconds on the right. Good for sending on WhatsApp">Export video</button><label id="vidSecsL" title="Seconds each slide or paused frame stays on screen"><input id="vidSecs" type="number" min="1" max="30" value="3"> s</label>
     <button id="presentBtn" class="primary">▶ Present</button>
   </div>
   <div class="pvRow">
@@ -1407,6 +1410,7 @@ function plane(s, W, H, Hm) {
 }
 function linePath(s, pl) {
   const P = s.pts.map(pl.P);
+  if (s.type === 'curve' && s.free) return chaikin(P, 3);
   if (s.type === 'curve') return quadPts(P[0], P[2] || P[1], P[1]);
   if (s.type === 'dribble') return zigzag(P[0], P[1], pl.ww);
   if (s.type === 'offside') return [[P[0][0], 0], [P[0][0], PW]];
@@ -1436,19 +1440,19 @@ function pointerTri(s, W, H, Hm) {
 // ball flight: an arc that leaves the ground, with its shadow on the grass
 function flightGeom(s, W, H, Hm) {
   const a = s.pts[0], b = s.pts[1]; if (!a || !b) return null;
-  const dist = Math.hypot(b.x - a.x, b.y - a.y), top = clamp(dist * .22, 2, 14), N = 36, gnd = [], arc = []; let ppmSum = 0;
+  const dist = Math.hypot(b.x - a.x, b.y - a.y), top = clamp(dist * .16, 1.5, 10), N = 36, gnd = [], arc = []; let ppmSum = 0;
   for (let i = 0; i <= N; i++) {
     const t = i / N, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, q = proj(Hm, x, y); if (!(q.w > 1e-3)) return null;
     const l = proj(Hm, x - .5, y), r = proj(Hm, x + .5, y), ppm = Math.hypot((r.u - l.u) * W, (r.v - l.v) * H), g = [q.u * W, q.v * H];
     ppmSum += ppm; gnd.push(g); arc.push([g[0], g[1] - 4 * top * t * (1 - t) * ppm]);
   }
-  return {gnd, arc, ww: GW[s.w || 'M'] * .85 * ppmSum / (N + 1)};
+  return {gnd, arc, ww: GW[s.w || 'M'] * .55 * ppmSum / (N + 1)};
 }
 function drawFlight(ctx, s, W, H, Hm) {
   const g = flightGeom(s, W, H, Hm); if (!g) return; const {gnd, arc, ww} = g;
   const fill = polys => { ctx.beginPath(); for (let p of polys) { if (p.length < 3) continue; if (polyArea(p) < 0) p = p.slice().reverse(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); } ctx.fill('nonzero'); };
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.42)'; fill([ribbon(gnd, ww * .55), ellPts(gnd[gnd.length - 1], ww * 1.5, ww * .6, 20)]); ctx.restore();
-  const L = polyLen(arc), hl = Math.min(L * .4, ww * 4.4), tip = arc[arc.length - 1], base = pointAt(arc, L - hl), u = V.norm(V.sub(tip, base)), n = V.perp(u), hh = ww * 1.7;
+  const L = polyLen(arc), hl = Math.min(L * .35, ww * 4), tip = arc[arc.length - 1], base = pointAt(arc, L - hl), u = V.norm(V.sub(tip, base)), n = V.perp(u), hh = ww * 1.6;
   ctx.fillStyle = s.color; fill([ribbon(cutPoly(arc, 0, L - hl * .8), ww / 2), [tip, V.add(base, V.mul(n, hh)), V.sub(base, V.mul(n, hh))]]);
 }
 const LINEY = new Set(['pass', 'run', 'dribble', 'curve', 'line', 'offside', 'measure', 'pen']);
@@ -1664,6 +1668,7 @@ function drawOverlay() {
 }
 function handlesOf(s, W, H, Hm) {
   if (!s || s.type === 'text' || s.type === 'pen' || s.type === 'player' || (s.g && !Hm)) return [];
+  if (s.free) { const n = s.pts.length - 1; return [0, n].map(i => ({i, ...(s.g ? (q => ({x: q.u * W, y: q.v * H}))(proj(Hm, s.pts[i].x, s.pts[i].y)) : {x: s.pts[i].x * W, y: s.pts[i].y * H})})); }
   return s.pts.map((m, i) => ({i, ...(s.g ? (q => ({x: q.u * W, y: q.v * H}))(proj(Hm, m.x, m.y)) : {x: m.x * W, y: m.y * H})}));
 }
 function drawSelection(ctx, W, H, s, Hm) {
@@ -2845,8 +2850,15 @@ $('#addMenu').addEventListener('click', e => {
   else openPicker();
 });
 $('#deckSel').onchange = e => { deckId = e.target.value; slideSel = 0; saveDecks(); renderPresent(); };
-$('#deckTitle').addEventListener('input', e => { curDeck().title = e.target.value; saveDecks(); const o = $('#deckSel').selectedOptions[0]; if (o) o.textContent = e.target.value || 'Untitled'; });
-$('#deckNew').onclick = () => { const d = {id: uid(), title: 'New presentation', slides: []}; decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); renderPresent(); $('#deckTitle').select(); };
+$('#deckTitle').addEventListener('input', e => { if (curDeck().draft) return; curDeck().title = e.target.value; saveDecks(); const o = $('#deckSel').selectedOptions[0]; if (o) o.textContent = e.target.value || 'Untitled'; });
+// a new presentation is only kept once it has a name: Enter or the Save button confirms it
+function saveDeckName() {
+  const d = curDeck(); if (!d) return; const v = $('#deckTitle').value.trim();
+  if (!v) { toast('Type a name first'); $('#deckTitle').focus(); return; }
+  d.title = v; delete d.draft; saveDecks(); renderPresent(); toast(`Saved "${v}"`); $('#deckTitle').blur();
+}
+$('#deckSave').onclick = saveDeckName;
+$('#deckTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveDeckName(); } });
 $('#deckDel').onclick = () => { const d = curDeck(); if (!d || !confirm(`Delete the presentation "${d.title}"?`)) return; decks = decks.filter(x => x !== d); deckId = decks[0]?.id || null; slideSel = 0; saveDecks(); renderPresent(); };
 $('#presentBtn').onclick = () => startShow(0);
 $('#slideList').addEventListener('click', e => {
@@ -3016,7 +3028,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.addwrap')) $('
 let TPL = null;
 $('#newMenu').addEventListener('click', e => {
   const id = e.target.closest('button')?.dataset.tpl; if (!id) return; $('#newMenu').classList.remove('open');
-  if (id === 'blank') { const d = {id: uid(), title: 'New presentation', slides: []}; decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); renderPresent(); $('#deckTitle').select(); return; }
+  if (id === 'blank') { const d = {id: uid(), title: '', slides: [], draft: true}; decks.push(d); deckId = d.id; slideSel = 0; renderPresent(); $('#deckTitle').placeholder = 'Name this presentation, then press Enter or Save'; $('#deckTitle').focus(); return; }
   TPL = TEMPLATES.find(t => t.id === id);
   $('#tplH').textContent = TPL.name; $('#tplDesc').textContent = TPL.desc + '. You can edit, add and delete every slide afterwards.';
   $('#tplNameLbl').textContent = TPL.label; $('#tplName').value = ''; $('#tplName').placeholder = TPL.ph;
@@ -3058,14 +3070,25 @@ let expCancel = false; $('#expCancel').onclick = () => { expCancel = true; };
 async function exportDeckPdf() {
   const d = curDeck(); if (!d || !d.slides.length) { toast('Add slides first'); return; }
   expCancel = false; const W = 1280, H = 720, pages = [];
-  progress('Exporting PDF', 'Preparing pictures…', 0);
+  const ok = await renderDeckPages(d, 'Exporting PDF', async c => { const b = await blobOf(c, .9); pages.push({bytes: new Uint8Array(await b.arrayBuffer()), w: W, h: H}); }, false);
+  if (!ok) return;
+  progress('Exporting PDF', 'Building the file…', .97);
+  const blob = makePdf(pages); progressEnd();
+  download(blob, `${deckFile(d)}.pdf`);
+  toast(`PDF saved: ${pages.length} page${pages.length === 1 ? '' : 's'}`);
+}
+const deckFile = d => (d.title || 'presentation').normalize('NFC').replace(/[^\p{L}\p{N}._ -]+/gu, '').trim() || 'presentation';
+// draws every slide as a still, in order. Calls add(canvas) for each one. Boards give one still per phase.
+// With allFrames, a clip gives one still per telestrated frame (the video holds each as a paused frame)
+async function renderDeckPages(d, title, add, allFrames) {
+  const W = 1280, H = 720;
+  progress(title, 'Preparing pictures…', 0);
   for (const sl of d.slides) if (sl.type === 'playlist') await ensureThumbs(resolvePlaylist(sl.pl));
   try { await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.load('500 20px Barlow'); } catch (e) {}
   const page = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-  const add = async c => { const b = await blobOf(c, .9); pages.push({bytes: new Uint8Array(await b.arrayBuffer()), w: W, h: H}); };
   for (let i = 0; i < d.slides.length; i++) {
-    if (expCancel) { progressEnd(); toast('Export cancelled'); return; }
-    progress('Exporting PDF', `Slide ${i + 1} of ${d.slides.length}`, i / d.slides.length);
+    if (expCancel) { progressEnd(); toast('Export cancelled'); return false; }
+    progress(title, `Slide ${i + 1} of ${d.slides.length}`, i / d.slides.length);
     const sl = d.slides[i];
     if ((sl.type === 'clip' || sl.type === 'frame') && !sl.ref) continue;
     if (sl.type === 'playlist') {
@@ -3074,14 +3097,44 @@ async function exportDeckPdf() {
       continue;
     }
     let A = await assetsFor(sl), sl2 = sl;
+    if (sl.type === 'clip' && A.c && allFrames) {
+      const gd = gameData(sl.ref.game), fs = (gd?.frames || []).filter(f => f.t >= A.c.start - .01 && f.t <= A.c.end).sort((a, b) => a.t - b.t); let made = 0;
+      for (const f of fs) { const fc = await frameComposite({game: sl.ref.game, id: f.id}); if (fc.comp) { const c = page(); drawSlideSync(c.getContext('2d'), W, H, {...sl, type: 'frame'}, fc, {pdf: true}); await add(c); made++; } }
+      if (made) continue;
+    }
     if (sl.type === 'clip' && A.c) { const gd = gameData(sl.ref.game), f = gd?.frames.filter(f => f.t >= A.c.start - .01 && f.t <= A.c.end).sort((a, b) => a.t - b.t)[0]; if (f) { const fc = await frameComposite({game: sl.ref.game, id: f.id}); if (fc.comp) { A = fc; sl2 = {...sl, type: 'frame'}; } } }
     if (sl.type === 'board') { const n = sl.board.phases.length; for (let k = 0; k < n; k++) { const c = page(); drawSlideSync(c.getContext('2d'), W, H, sl, A, {phase: k, t: 0, pv: k < n - 1 ? 1 : 0, pdf: true}); await add(c); } continue; }
     const c = page(); drawSlideSync(c.getContext('2d'), W, H, sl2, A, {pdf: true}); await add(c);
   }
-  progress('Exporting PDF', 'Building the file…', .97);
-  const blob = makePdf(pages); progressEnd();
-  download(blob, `${(d.title || 'presentation').normalize('NFC').replace(/[^\p{L}\p{N}._ -]+/gu, '').trim() || 'presentation'}.pdf`);
-  toast(`PDF saved: ${pages.length} page${pages.length === 1 ? '' : 's'}`);
+  return true;
+}
+// the whole presentation as a video: every slide, board phase or paused frame held for N seconds. Plays fine on WhatsApp
+async function exportDeckVideo() {
+  const d = curDeck(); if (!d || !d.slides.length) { toast('Add slides first'); return; }
+  if (!window.MediaRecorder) { toast('This browser cannot record video. Use Chrome.'); return; }
+  const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)); if (!mime) { toast('This browser cannot record video'); return; }
+  const secs = clamp(+$('#vidSecs').value || 3, 1, 30), ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+  if (D.on) exitDraw(true);
+  expCancel = false; const pages = [];
+  if (!await renderDeckPages(d, 'Exporting video', async c => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); pages.push(k); }, true)) return;
+  if (!pages.length) { progressEnd(); toast('Nothing to export'); return; }
+  const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; const x = cv.getContext('2d');
+  x.drawImage(pages[0], 0, 0);
+  const stream = cv.captureStream(30), rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 4e6}), chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data); const stopped = new Promise(r => rec.onstop = r);
+  rec.start(500); const t0 = performance.now(), total = pages.length * secs * 1000; let last = -1;
+  while (!expCancel) {
+    const el = performance.now() - t0; if (el >= total) break;
+    const i = Math.min(pages.length - 1, Math.floor(el / (secs * 1000)));
+    if (i !== last) { x.drawImage(pages[i], 0, 0); last = i; } else { x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 1, 1); } // keeps the stream ticking
+    progress('Exporting video', `Recording page ${i + 1} of ${pages.length}. Keep this tab open`, el / total);
+    await new Promise(r => setTimeout(r, 100));
+  }
+  await new Promise(r => setTimeout(r, 400)); rec.stop(); await stopped; progressEnd();
+  if (expCancel) { toast('Export cancelled'); return; }
+  download(new Blob(chunks, {type: mime.split(';')[0]}), `${deckFile(d)}.${ext}`);
+  toast(`Video saved: ${pages.length} page${pages.length === 1 ? '' : 's'}, ${Math.round(pages.length * secs)} s${ext === 'webm' ? ' (WebM: WhatsApp on iPhone may not play it)' : ''}`);
 }
 async function drawPlaylistSheet(x, W, H, s, items, pg, np, total) {
   x.textBaseline = 'alphabetic'; x.textAlign = 'left';
@@ -3096,6 +3149,9 @@ async function drawPlaylistSheet(x, W, H, s, items, pg, np, total) {
     x.fillStyle = '#8c8c8c'; x.font = `500 ${H * .024}px Barlow, sans-serif`; x.fillText(`${descOf(it.c, gameData(it.game)) ? descOf(it.c, gameData(it.game)) + ' · ' : ''}${fmt(it.c.start)}`, cx, cy + ch + H * .058, cw);
   }
 }
+try { $('#vidSecs').value = localStorage.getItem('mc.vidSecs') || 3; } catch (e) {}
+$('#vidSecs').onchange = e => { try { localStorage.setItem('mc.vidSecs', e.target.value); } catch (e2) {} };
+$('#vidBtn').onclick = () => exportDeckVideo().catch(e => { progressEnd(); toast('Could not export the video'); console.error(e); });
 $('#pdfBtn').onclick = () => exportDeckPdf().catch(e => { progressEnd(); toast('Could not export the PDF'); console.error(e); });
 
 /* ---------- export: clip as video ---------- */
@@ -3317,7 +3373,7 @@ const LV_TOOLS = ['select', 'pass', 'flight', 'curve', 'pointer', 'ring', 'link'
 const LV_META = {select: ['Select', 'V'], pass: ['Pass', 'A'], flight: ['Ball flight', 'R'], curve: ['Curved arrow', 'U'], pointer: ['Pointer', 'H'], ring: ['Ring', 'C'], link: ['Player link', 'J'], area: ['Area', 'X'], text: ['Label', 'T']};
 const LV_NOKEY = new Set(['text', 'pointer', 'flight']);
 const LV_COLORS = ['#FFD60A', '#FF3B30', '#FFFFFF', '#30D5FF'];
-const LV_HINT = {select: 'Click an effect to move or reshape it', pass: 'Drag from the passer to the target', flight: 'Drag from the kicker to where the ball lands', curve: 'Drag along the path you want the arrow to take', pointer: 'Click each player\'s head', ring: 'Drag out from the player\'s feet', link: 'Click each player in turn, Enter to finish', area: 'Click each corner, Enter to close', text: 'Click where the label goes'};
+const LV_HINT = {select: 'Click an effect to move or reshape it', pass: 'Drag from the passer to the target', flight: 'Drag from the kicker to where the ball lands', curve: 'Draw the path you want the arrow to take', pointer: 'Click each player\'s head', ring: 'Drag out from the player\'s feet', link: 'Click each player in turn, Enter to finish', area: 'Click each corner, Enter to close', text: 'Click where the label goes'};
 const LV_KEYS = {v: 'select', a: 'pass', r: 'flight', u: 'curve', h: 'pointer', c: 'ring', j: 'link', x: 'area', t: 'text'};
 const LV_MULTI = new Set(['link', 'area']);
 const lvCv = $('#lvCv');
@@ -3486,23 +3542,18 @@ lvCv.addEventListener('pointerdown', e => {
     if (!LV.multi) { LV.multi = lvMk(LV.tool, [m], true); LV.shapes.push(LV.multi); } else LV.multi.pts.push(m);
     LV.hover = m; lvDraw(); return;
   }
-  const sh = lvMk(LV.tool, LV.tool === 'curve' ? [m, {...m}, {...m}] : [m, {...m}], true); LV.shapes.push(sh); LV.drag = {mode: 'create', s: sh, path: [m]};
+  const sh = lvMk(LV.tool, LV.tool === 'curve' ? [m] : [m, {...m}], true); if (LV.tool === 'curve') sh.free = true; LV.shapes.push(sh); LV.drag = {mode: 'create', s: sh, last: [p.x * r.w, p.y * r.h]};
   lvCv.setPointerCapture(e.pointerId); lvDraw();
 });
-// the curved arrow bends through wherever the drag wandered furthest from the straight line
-function lvCurveCtrl(sh, path) {
-  const A = sh.pts[0], B = sh.pts[1], dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy, L = Math.sqrt(L2); if (L < 1e-6) return {x: (A.x + B.x) / 2, y: (A.y + B.y) / 2};
-  let best = null, bd = 0;
-  for (const q of path) { const d = Math.abs((q.x - A.x) * dy - (q.y - A.y) * dx) / L; if (d > bd) { bd = d; best = q; } }
-  if (!best || bd < L * .03) return {x: (A.x + B.x) / 2, y: (A.y + B.y) / 2};
-  const t = clamp(((best.x - A.x) * dx + (best.y - A.y) * dy) / L2, .15, .85), k = 2 * t * (1 - t);
-  return {x: (best.x - (1 - t) * (1 - t) * A.x - t * t * B.x) / k, y: (best.y - (1 - t) * (1 - t) * A.y - t * t * B.y) / k};
-}
 lvCv.addEventListener('pointermove', e => {
   if (!LV.on) return; const p = lvPt(e), d = LV.drag;
   if (!d) { if (LV.multi) { LV.hover = lvGround(p); lvDraw(); } return; }
   if (d.mode === 'adj') { lvTurn((p.x - d.last.x) * 3.2); d.last = p; return; }
-  if (d.mode === 'create') { const m = lvGround(p); if (!m) return; d.s.pts[1] = m; d.path.push(m); if (d.s.type === 'curve') d.s.pts[2] = lvCurveCtrl(d.s, d.path); }
+  if (d.mode === 'create') {
+    const m = lvGround(p); if (!m) return;
+    if (d.s.free) { const P = [p.x * LV.rect.w, p.y * LV.rect.h]; if (Math.hypot(P[0] - d.last[0], P[1] - d.last[1]) > 4) { d.s.pts.push(m); d.last = P; d.end = null; } else d.end = m; }
+    else d.s.pts[1] = m;
+  }
   else if (LV.sel) {
     const sh = LV.sel, m = lvPlane(sh, p); if (!m) return;
     if (d.mode === 'move') { const dx = m.x - d.last.x, dy = m.y - d.last.y; d.last = m; sh.pts = sh.pts.map(q => ({x: q.x + dx, y: q.y + dy})); }
@@ -3516,8 +3567,9 @@ lvCv.addEventListener('pointermove', e => {
 lvCv.addEventListener('pointerup', () => {
   const d = LV.drag; LV.drag = null; if (!d || d.mode !== 'create') return;
   const r = LV.rect, px = m => { const q = proj(LV.Hm, m.x, m.y); return [q.u * r.w, q.v * r.h]; };
-  const a = px(d.s.pts[0]), b = px(d.s.pts[1]);
-  if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 6) LV.shapes = LV.shapes.filter(s => s !== d.s); else lvAfterMake(d.s);
+  if (d.end) d.s.pts.push(d.end); // the last bit of the drag, so the arrow ends exactly where you let go
+  const a = px(d.s.pts[0]), b = px(d.s.pts[d.s.pts.length - 1]);
+  if (d.s.pts.length < 2 || Math.hypot(a[0] - b[0], a[1] - b[1]) < 6) LV.shapes = LV.shapes.filter(s => s !== d.s); else lvAfterMake(d.s);
   lvDraw();
 });
 lvCv.addEventListener('wheel', e => { if (!LV.on || !LV.adj) return; e.preventDefault(); lvTurn(-e.deltaY * .0008); }, {passive: false});
