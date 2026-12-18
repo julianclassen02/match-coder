@@ -44,7 +44,7 @@ Switch to **Present** in the header to build a presentation instead of using Can
 
 ## Live match (half-time workflow)
 
-Optimised for speed. The app always opens on **Post-match**. **Live match** opens on a blank screen with one big **New match** button (the **Present** and **Completed matches** tabs work from there). Press it and a **Match details** pop-up asks for our team (from Choose club), the opponent (required), the competition, the date (today by default) and Home/Away. They then show as plain text along the top: teams on the left, the **Kick off** button and the clock side by side in the centre, and the competition, date, Home/Away and **Edit hotkeys** on the right. Click **Edit** next to the teams to change them. The button runs the match (**Kick off → Half-time → Start 2nd half → End game → Start next match**); after a match, **Start next match** returns to the blank New match screen.
+Optimised for speed. The app always opens on **Post-match**. **Live match** opens on a blank screen with one big **New match** button (the **Present** and **Completed matches** tabs work from there). Press it and a **Match details** pop-up asks for our team (from Club settings), the opponent (required), the competition, the date (today by default) and Home/Away. They then show as plain text along the top: teams on the left, the **Kick off** button and the clock side by side in the centre, and the competition, date, Home/Away and **Edit hotkeys** on the right. Click **Edit** next to the teams to change them. The button runs the match (**Kick off → Half-time → Start 2nd half → End game → Start next match**); after a match, **Start next match** returns to the blank New match screen.
 
 - **Clock:** ending a half or the game asks for a second tap. A small **Resume** link under the clock brings it back if you ended one by mistake. The laptop stays awake while a half runs, and every press is saved as you go.
 - **Us and them are separate.** Number keys `1 2 3…` are your team; `Q W E R…` are the opponent. Eight team-level events by default (Goal, Shot, Big chance, Corner, Free kick, Final third entry, Won ball, Lost ball). **Edit hotkeys** changes names, colours, before/after seconds and the kind of event. Ten is the maximum, and there is no player-level detail on purpose.
@@ -62,8 +62,8 @@ Pick **Move** (L) and drag a player to a new spot. He is lifted out of the froze
 ## Collapsing the bottom panel
 The **▾** button at the end of the control row (or **B**) hides the timeline and hotkeys and leaves the video controls, so the video gets the space. It works in Focus mode too and is remembered.
 
-## Choose club
-**••• → Choose club…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and the colours are picked from it for you; change them by hand if they are off. The main colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset puts back the standard dark grey, red and white. It is included in "Back up everything".
+## Club settings
+**••• → Club settings…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and the colours are picked from it for you; change them by hand if they are off. The main colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset puts back the standard dark grey, red and white. It is included in "Back up everything".
 
 ## Presentations: naming and export
 - A new blank presentation has to be named: type the name and press **Enter** or **Save**.
@@ -82,7 +82,7 @@ The **▾** button at the end of the control row (or **B**) hides the timeline a
 
 ## Workflow
 
-1. Drag the video into the video window, or click the window to pick it (or ••• menu → Open game… to switch games later). The **Game details** dialog opens: your team, opponent, home/away, date, kick-off, second-half start, and both matchday lineups (paste `8 John Smith` lines or load a CSV/TXT). Tick *Save as our full squad* to reuse it with *Use saved squad* next time. Coding is blocked until both lineups are in. Click the game title in the header to reopen the dialog. The title becomes e.g. "Hemel (A) · 14 Dec".
+1. Drag the video into the video window, or click the window to pick it (dragging a new file in at any time switches games). The **Game details** dialog opens: your team, opponent, home/away, date, kick-off, second-half start, and both matchday lineups (paste `8 John Smith` lines or load a CSV/TXT). Tick *Save as our full squad* to reuse it with *Use saved squad* next time. Coding is blocked until both lineups are in. Click the game title in the header to reopen the dialog. The title becomes e.g. "Hemel (A) · 14 Dec".
 2. **Code** with the hotkeys. Each hotkey can have a preset team and a list of outcome options (Edit hotkeys). For hotkeys without a team, the bar under the timeline sets which team they count for (Not set by default, reset for each game).
 3. The clip you just coded is selected. Set its **player** and **outcome** in the clip panel on the right, or press **Shift+1-9** for the outcome.
 4. **Stats** shows the tables and timeline per game, using that game's team names.

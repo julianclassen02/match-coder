@@ -419,7 +419,7 @@ body.live main,body.live #presentView,body.live #statsView{display:none}
 .modesw.app button{font-size:17px;padding:6px 20px}
 .modesw.sub{background:transparent;border-color:transparent;padding:0}
 .modesw.sub button{font-size:14px;padding:6px 12px;border-radius:6px}
-body.app-live #subCode,body.app-live #gameTitle,body.app-live #mOpen,body.app-live #btnTags{display:none}
+body.app-live #subCode,body.app-live #gameTitle,body.app-live #btnTags{display:none}
 body.app-code #subLive{display:none}
 body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button:not([data-tpl="blank"]),body.lite #pdfBtn,body.lite #vidBtn,body.lite #vidSecsL,body.lite #spOpen,body.lite #addMenu button[data-add="board"],body.lite #addMenu button[data-add="stats"],body.lite #addMenu button[data-add="pick"]{display:none}
 #lmBottom button.done{border-color:#3FA35B}
@@ -480,9 +480,8 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
   <input type="file" id="restoreAllInput" accept=".json,application/json" hidden>
 </header>
 <div id="menu">
-  <button id="mOpen">Open game…</button>
   <div class="mh">Settings</div>
-  <button id="mBrand">Choose club…</button>
+  <button id="mBrand">Club settings…</button>
   <div class="mh">Backup</div>
   <button id="mBackup">Back up everything</button>
   <button id="mRestoreAll">Restore everything…</button>
@@ -711,7 +710,7 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
 </div></div>
 
 <div class="modal" id="brandModal"><div class="card">
-  <h2>Choose club</h2>
+  <h2>Club settings</h2>
   <p class="muted">Sets the name, logo and colours of the app. It only nudges the standard dark grey, red and white towards your club.</p>
   <label>Team name<input type="text" id="brName" placeholder="e.g. Flackwell Heath FC" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
@@ -2644,7 +2643,6 @@ async function openGamePicker() {
   $('#fileInput').click();
 }
 $('#empty').addEventListener('click', e => { if (!e.target.closest('#recent')) openGamePicker(); });
-$('#mOpen').onclick = () => { $('#menu').classList.remove('open'); openGamePicker(); };
 stage.addEventListener('drop', e => { const it = e.dataTransfer.items?.[0], f = e.dataTransfer.files[0]; if (it?.getAsFileSystemHandle && f) it.getAsFileSystemHandle().then(h => h && idb.set('handles', fileKey(f), h)).catch(() => {}); });
 
 /* ---------- games and decks ---------- */
@@ -3209,7 +3207,7 @@ $('#slideProps').addEventListener('click', async e => {
   else if (id === 'spDel') { d.slides.splice(slideSel, 1); saveDecks(); renderPresent(); }
   else if (id === 'spFill') openPicker(slideSel);
   else if (id === 'spOpen') {
-    if (s.ref.game !== game?.key) { toast('Open that game first (••• menu → Open game…), then try again'); return; }
+    if (s.ref.game !== game?.key) { toast('Open that game first (drag its video into the video window), then try again'); return; }
     const f = game.frames.find(x => x.id === s.ref.id); if (!f) return;
     setMode('code'); await seekTo(f.t); enterDraw();
   }
