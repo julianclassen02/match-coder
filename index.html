@@ -32,7 +32,15 @@ kbd{font-family:var(--hfont);font-weight:700;font-size:11px;background:#2a2a2a;b
 /* Header: red bar, condensed title */
 header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--dark);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}
-.brand .bar{width:6px;height:40px;background:var(--red)}
+.brand .bar{width:6px;height:40px;background:var(--sec,var(--red))}
+#brandLogo{height:44px;max-width:150px;object-fit:contain;margin-left:4px}
+#brandModal .card{max-width:520px}
+#brandModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
+#brandModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
+#brandModal label input[type=text]{width:100%}
+#brandModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
+#brPrev{width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
+#brImg{max-width:76px;max-height:76px;object-fit:contain}
 .brand h1{margin:0;font-family:var(--hfont);font-size:26px;font-weight:700;line-height:1;letter-spacing:.01em}
 .brand .sub{color:var(--muted);font-size:12px;margin-top:2px}
 #gameTitle{display:flex;align-items:baseline;gap:10px;max-width:560px;min-width:0;font-family:var(--hfont);font-size:18px;font-weight:600;background:transparent;border-color:transparent;text-align:left}
@@ -378,11 +386,14 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
     <button id="btnTags">Edit hotkeys</button>
     <button id="btnMenu" title="More">•••</button>
   </div>
+  <img id="brandLogo" alt="" hidden>
   <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
   <input type="file" id="sessionInput" accept=".json,application/json" hidden>
   <input type="file" id="restoreAllInput" accept=".json,application/json" hidden>
 </header>
 <div id="menu">
+  <div class="mh">Settings</div>
+  <button id="mBrand">Club branding…</button>
   <div class="mh">Backup</div>
   <button id="mBackup">Back up everything</button>
   <button id="mRestoreAll">Restore everything…</button>
@@ -587,6 +598,15 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
   <div class="foot"><button id="tAdd">Add tag</button><button id="tReset">Reset to defaults</button><span class="err" id="tErr"></span><span style="flex:1"></span><button id="tCancel">Cancel</button><button class="primary" id="tSave">Save hotkeys</button></div>
 </div></div>
 
+<div class="modal" id="brandModal"><div class="card">
+  <h2>Club branding</h2>
+  <p class="muted">Sets the name, logo and colours of the app. It only nudges the standard dark grey, red and white towards your club.</p>
+  <label>Team name<input type="text" id="brName" placeholder="e.g. Flackwell Heath FC" autocomplete="off"></label>
+  <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><button id="brUp">Upload logo…</button><button id="brRm">Remove logo</button></div><input type="file" id="brFile" accept="image/*" hidden></div>
+  <div class="brRow"><label>Main colour<input type="color" id="brC1" value="#E3001B"></label><label>Second colour<input type="color" id="brC2" value="#FFFFFF"></label><button id="brFromLogo" style="align-self:flex-end">Take colours from the logo</button></div>
+  <div class="foot"><button id="brReset">Reset to default</button><span style="flex:1"></span><button class="primary" id="brDone">Done</button></div>
+</div></div>
 <div class="modal" id="helpModal"><div class="card keys">
   <h2>Keyboard shortcuts</h2>
   <div class="cols"><div>
@@ -690,6 +710,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const video = $('#video'), stage = $('#stage'), dc = $('#draw'), dctx = dc.getContext('2d');
 const tl = $('#tl'), tctx = tl.getContext('2d');
 
+let ACC = '#E3001B'; // the club's main colour (red until branding is set)
 const COLORS = ['#FFD60A', '#FFFFFF', '#E3001B', '#2B3A55', '#1A1A1A'];
 const WEIGHTS = {S: .0035, M: .006, L: .009};
 const TEXT_SIZE = {S: .026, M: .034, L: .046};
@@ -912,7 +933,7 @@ function filteredClips() {
 }
 let filter2 = 'all';
 const normS = s => String(s || '').trim().toLowerCase(), normP = s => normS(s).replace(/^#/, '');
-let club = store.get('mc.club', ''), squad = store.get('mc.squad', []);
+let club = store.get('mc.club', ''), squad = store.get('mc.squad', []), brand = store.get('mc.brand', {c1: '', c2: '', logo: ''});
 const teamName = (t, g = game) => t === 'us' ? (club.trim() || 'Us') : t === 'them' ? (g?.opp?.trim() || 'Opponent') : '';
 const TEAM_NAME = {get us() { return teamName('us'); }, get them() { return teamName('them'); }};
 const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T12:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); };
@@ -998,7 +1019,7 @@ $('#gdKoNow').onclick = () => { $('#gdKo').value = fmt(video.currentTime); }; $(
 $('#gdSave').onclick = () => {
   if (!game) return;
   const us = parseLineup($('#lnUs').value), them = parseLineup($('#lnThem').value);
-  club = $('#gdClub').value.trim(); store.set('mc.club', club);
+  club = $('#gdClub').value.trim(); store.set('mc.club', club); applyBrand();
   game.opp = $('#gdOpp').value.trim(); game.venue = $('#gdVenue').value; game.date = $('#gdDate').value;
   const ko = parseT($('#gdKo').value), ht = parseT($('#gdHt').value); if (ko) game.ko = ko; else delete game.ko; if (ht != null) game.ht = ht; else delete game.ht;
   game.lineup = {us, them}; if ($('#lnSaveSquad').checked && us.length) { squad = us; store.set('mc.squad', squad); }
@@ -1171,7 +1192,7 @@ function drawTimeline() {
   if (inPoint != null) { tctx.strokeStyle = '#fff'; tctx.setLineDash([3, 3]); tctx.beginPath(); tctx.moveTo(x(inPoint) + .5, 0); tctx.lineTo(x(inPoint) + .5, H); tctx.stroke(); tctx.setLineDash([]); }
   // playhead
   const px = x(video.currentTime);
-  tctx.fillStyle = '#E3001B'; tctx.fillRect(px - 1, 0, 2, H);
+  tctx.fillStyle = ACC; tctx.fillRect(px - 1, 0, 2, H);
   tctx.beginPath(); tctx.moveTo(px - 6, 0); tctx.lineTo(px + 6, 0); tctx.lineTo(px, 8); tctx.fill();
 }
 let tlDrag = false;
@@ -2360,7 +2381,7 @@ function applyFormation(shapes, team, name, color) {
   return shapes;
 }
 function newBoard() {
-  const b = {ours: '#E3001B', theirs: '#2B3A55', preview: true, phases: [{shapes: []}]};
+  const b = {ours: ACC, theirs: '#2B3A55', preview: true, phases: [{shapes: []}]};
   applyFormation(b.phases[0].shapes, 'us', '4-3-3', b.ours); applyFormation(b.phases[0].shapes, 'them', '4-3-3', b.theirs);
   return b;
 }
@@ -2517,7 +2538,7 @@ function captionBox(ctx, W, H, text) {
   const fs = H * .048, t = text.toUpperCase(); ctx.font = `700 ${fs}px "Barlow Condensed", sans-serif`;
   const tw = Math.min(ctx.measureText(t).width, W * .85), x = W * .025, y = H * .04, h = fs * 1.5;
   ctx.fillStyle = 'rgba(17,17,17,.86)'; ctx.fillRect(x, y, tw + fs * 1.2, h);
-  ctx.fillStyle = '#E3001B'; ctx.fillRect(x, y, fs * .22, h);
+  ctx.fillStyle = ACC; ctx.fillRect(x, y, fs * .22, h);
   ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(t, x + fs * .6, y + h / 2 + fs * .04, W * .85);
 }
 function centreMsg(ctx, W, H, text, sub) {
@@ -2535,17 +2556,17 @@ function drawTextSlide(ctx, W, H, s) {
     ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, W * .1, top + i * lh));
     let bottom = top + lines.length * lh;
     if (s.body) { ctx.fillStyle = '#9a9a9a'; ctx.font = `500 ${H * .045}px Barlow, sans-serif`; ctx.fillText(s.body.split('\n')[0], W * .1, bottom + H * .02, W * .8); bottom += H * .08; }
-    ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .07, top + H * .01, W * .011, bottom - top - H * .01);
+    ctx.fillStyle = ACC; ctx.fillRect(W * .07, top + H * .01, W * .011, bottom - top - H * .01);
   } else {
     ctx.font = `700 ${H * .08}px "Barlow Condensed", sans-serif`; ctx.fillStyle = '#fff';
     ctx.fillText((s.title || 'Title').toUpperCase(), W * .085, H * .085, W * .85);
-    ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .06, H * .09, W * .008, H * .075);
+    ctx.fillStyle = ACC; ctx.fillRect(W * .06, H * .09, W * .008, H * .075);
     ctx.font = `500 ${H * .046}px Barlow, sans-serif`;
     let y = H * .25;
     for (const raw of String(s.body || '').split('\n')) {
       const line = raw.trim(); if (!line) { y += H * .03; continue; }
       const lines = wrapLines(ctx, line, W * .78);
-      ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .088, y + H * .018, H * .016, H * .016);
+      ctx.fillStyle = ACC; ctx.fillRect(W * .088, y + H * .018, H * .016, H * .016);
       ctx.fillStyle = '#ececec'; lines.forEach((l, i) => ctx.fillText(l, W * .12, y + i * H * .062));
       y += lines.length * H * .062 + H * .028; if (y > H * .92) break;
     }
@@ -2565,7 +2586,7 @@ function plSummary(pl = {}) {
 }
 function drawPlaylistCard(ctx, W, H, s, A) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .06, H * .17, W * .008, H * .5);
+  ctx.fillStyle = ACC; ctx.fillRect(W * .06, H * .17, W * .008, H * .5);
   ctx.fillStyle = '#FFD60A'; ctx.font = `700 ${H * .045}px "Barlow Condensed", sans-serif`; ctx.fillText('PLAYLIST', W * .08, H * .2);
   ctx.fillStyle = '#fff'; ctx.font = `700 ${H * .1}px "Barlow Condensed", sans-serif`;
   const tl = wrapLines(ctx, (s.title || 'Playlist').toUpperCase(), W * .4).slice(0, 2); tl.forEach((l, i) => ctx.fillText(l, W * .08, H * .32 + i * H * .1));
@@ -2624,7 +2645,7 @@ function drawLanes(ctx, X, Y, W, H, st, o = {}) {
 function drawStatsSlide(ctx, W, H, s) {
   const o = s.stat || {}, st = o.game ? computeStats(o.game, o) : null;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#E3001B'; ctx.fillRect(W * .06, H * .06, W * .008, H * .1);
+  ctx.fillStyle = ACC; ctx.fillRect(W * .06, H * .06, W * .008, H * .1);
   ctx.fillStyle = '#FFD60A'; ctx.font = `700 ${H * .038}px "Barlow Condensed", sans-serif`; ctx.fillText(`MATCH SUMMARY${o.team ? ' · ' + teamName(o.team, st?.gd).toUpperCase() : ''}${o.player ? ' · ' + o.player.toUpperCase() : ''}`, W * .08, H * .09);
   if (!st) { centreMsg(ctx, W, H, 'Choose a game for these stats'); return; }
   ctx.fillStyle = '#fff'; ctx.font = `700 ${H * .075}px "Barlow Condensed", sans-serif`; ctx.fillText((st.gd.title || 'Match').toUpperCase(), W * .08, H * .155, W * .84);
@@ -2994,7 +3015,7 @@ const mkT = {
   text: (t, pts) => newSlide('text', {title: t, body: pts.join('\n')}),
   slot: cap => newSlide('clip', {ref: null, slot: cap, title: cap, freeze: true, loop: false, sound: true, speed: 1}),
   slots: caps => caps.map(c => mkT.slot(c)),
-  board: (title, us, them, phases = 1) => { const b = {ours: '#E3001B', theirs: '#2B3A55', preview: true, phases: [{shapes: []}]}; if (us) applyFormation(b.phases[0].shapes, 'us', us, b.ours); if (them) applyFormation(b.phases[0].shapes, 'them', them, b.theirs); for (let i = 1; i < phases; i++) b.phases.push({shapes: clone(b.phases[0].shapes.filter(x => x.type === 'player'))}); return newSlide('board', {title, board: b}); },
+  board: (title, us, them, phases = 1) => { const b = {ours: ACC, theirs: '#2B3A55', preview: true, phases: [{shapes: []}]}; if (us) applyFormation(b.phases[0].shapes, 'us', us, b.ours); if (them) applyFormation(b.phases[0].shapes, 'them', them, b.theirs); for (let i = 1; i < phases; i++) b.phases.push({shapes: clone(b.phases[0].shapes.filter(x => x.type === 'player'))}); return newSlide('board', {title, board: b}); },
   play: (title, pl, gk) => newSlide('playlist', {title, pl: {games: gk ? [gk] : 'all', tags: [], team: '', player: '', outcome: '', max: 0, ...pl}, freeze: true, sound: true, speed: 1}),
   tagPlay: (title, names, gk) => { const ids = names.map(tagId).filter(Boolean); return mkT.play(title, {tags: ids}, gk); },
   stats: (gk, title) => gk ? [newSlide('stats', {title: title || '', stat: {game: gk, team: '', player: ''}})] : [],
@@ -3138,7 +3159,7 @@ async function exportDeckVideo() {
 }
 async function drawPlaylistSheet(x, W, H, s, items, pg, np, total) {
   x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  x.fillStyle = '#E3001B'; x.fillRect(W * .04, H * .05, W * .006, H * .07);
+  x.fillStyle = ACC; x.fillRect(W * .04, H * .05, W * .006, H * .07);
   x.fillStyle = '#fff'; x.font = `700 ${H * .07}px "Barlow Condensed", sans-serif`; x.fillText((s.title || 'Playlist').toUpperCase(), W * .06, H * .105, W * .7);
   x.fillStyle = '#8c8c8c'; x.font = `600 ${H * .035}px "Barlow Condensed", sans-serif`; x.textAlign = 'right'; x.fillText(`${total} CLIP${total === 1 ? '' : 'S'}${np > 1 ? ` · PAGE ${pg + 1}/${np}` : ''}`, W * .96, H * .1); x.textAlign = 'left';
   const cw = W * .29, ch = cw * 9 / 16, gx = W * .04, gy = H * .17, gap = W * .02;
@@ -3587,6 +3608,85 @@ function lvKey(e) {
   else if (LV.adj && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); lvTurn(k === 'ArrowLeft' ? -.01 : .01); }
 }
 
+
+/* ---------- club branding (settings) ---------- */
+function hexRgb(h) { h = String(h || '').replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgbHsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return [h, s, l];
+}
+const hslHex = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+const lumOf = hex => { const [r, g, b] = hexRgb(hex).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+function applyBrand() {
+  const st = document.documentElement.style, name = (club || '').trim();
+  const cand = [brand.c1, brand.c2].filter(Boolean).map(c => rgbHsl(hexRgb(c))).find(x => x[1] >= .25 && x[2] > .08 && x[2] < .95);
+  const props = ['--red', '--red-d', '--dark', '--bg', '--panel', '--panel2', '--line', '--muted', '--sec'];
+  if (cand) {
+    const h = cand[0], s = clamp(cand[1], .55, .9), l = clamp(cand[2], .42, .54); ACC = hslHex(h, s, l);
+    st.setProperty('--red', ACC); st.setProperty('--red-d', hslHex(h, s, l * .8));
+    // the greys only lean a few percent towards the club colour
+    st.setProperty('--bg', hslHex(h, .10, .06)); st.setProperty('--dark', hslHex(h, .09, .10)); st.setProperty('--panel', hslHex(h, .08, .095));
+    st.setProperty('--panel2', hslHex(h, .07, .125)); st.setProperty('--line', hslHex(h, .06, .175)); st.setProperty('--muted', hslHex(h, .04, .55));
+    const sec = brand.c2 && lumOf(brand.c2) > .2 ? brand.c2 : '#FFFFFF'; st.setProperty('--sec', sec);
+  } else { ACC = '#E3001B'; props.forEach(k => st.removeProperty(k)); if (brand.c2 && lumOf(brand.c2) > .2) st.setProperty('--sec', brand.c2); }
+  $('.brand h1').textContent = name ? name.toUpperCase() : 'MATCH CODER'; $('.brand .sub').textContent = name ? 'Match Coder · Video analysis' : 'Video analysis';
+  document.title = name ? `${name} · Match Coder` : 'Match Coder · Video analysis';
+  const img = $('#brandLogo'); if (brand.logo) { img.src = brand.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+  if (document.body.classList.contains('present') && typeof renderPresent === 'function') { try { renderPresent(); } catch (e) {} }
+}
+function brandSave() { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); }
+function brandUi() {
+  $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B'; $('#brC2').value = brand.c2 || '#FFFFFF';
+  $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
+}
+$('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brName').focus(), 50); };
+$('#brName').addEventListener('input', e => { club = e.target.value; brandSave(); });
+$('#brC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(); });
+$('#brC2').addEventListener('input', e => { brand.c2 = e.target.value; brandSave(); });
+$('#brUp').onclick = () => $('#brFile').click();
+$('#brRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
+$('#brDone').onclick = () => closeModals();
+$('#brName').addEventListener('keydown', e => { if (e.key === 'Enter') closeModals(); });
+$('#brReset').onclick = () => { if (!confirm('Go back to the standard Match Coder look, and remove the logo?')) return; brand = {c1: '', c2: '', logo: ''}; brandSave(); brandUi(); };
+// shrink the logo so it stays small in storage, and keep a canvas copy to pick colours from
+let brandPix = null;
+function logoToData(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 256 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/png')); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src = u;
+  });
+}
+function logoColours(dataUrl) {
+  return new Promise(res => {
+    const im = new Image(); im.onload = () => {
+      const c = document.createElement('canvas'); c.width = Math.min(96, im.width); c.height = Math.max(1, Math.round(c.width * im.height / im.width)); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height).data, bins = Array.from({length: 12}, () => ({n: 0, r: 0, g: 0, b: 0, sat: 0}));
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue; const [h, s, l] = rgbHsl([d[i], d[i + 1], d[i + 2]]); if (s < .3 || l < .12 || l > .9) continue;
+        const b = bins[Math.floor(h / 30) % 12]; b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2];
+      }
+      const top = bins.filter(b => b.n).sort((a, b) => b.n - a.n), hex = b => '#' + [b.r, b.g, b.b].map(v => Math.round(v / b.n).toString(16).padStart(2, '0')).join('');
+      res(top.length ? {c1: hex(top[0]), c2: top[1] && top[1].n > top[0].n * .2 ? hex(top[1]) : '#FFFFFF'} : null);
+    }; im.onerror = () => res(null); im.src = dataUrl;
+  });
+}
+$('#brFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    brand.logo = await logoToData(f); const cols = await logoColours(brand.logo);
+    if (cols && !brand.c1) { brand.c1 = cols.c1; brand.c2 = cols.c2; }
+    brandSave(); brandUi(); toast(cols && brand.c1 === cols.c1 ? 'Logo added. Colours taken from it' : 'Logo added');
+  } catch (err) { toast('Could not read that image'); }
+};
+$('#brFromLogo').onclick = async () => {
+  if (!brand.logo) { toast('Upload a logo first'); return; }
+  const cols = await logoColours(brand.logo); if (!cols) { toast('No clear colours in that logo. Pick them by hand'); return; }
+  brand.c1 = cols.c1; brand.c2 = cols.c2; brandSave(); brandUi();
+};
+applyBrand();
+
 /* ---------- menu, session backup ---------- */
 $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
 document.addEventListener('click', e => { if (!e.target.closest('#menu')) $('#menu').classList.remove('open'); });
@@ -3622,7 +3722,7 @@ const dataUrlToBlob = u => fetch(u).then(r => r.blob());
 async function buildBackup() {
   clearTimeout(saveTimer); flushGame(); flushDecks();
   const games = {}; for (const k of allGameKeys()) { const g = gameData(k); if (g) games[k] = g; }
-  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, club, squad, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
+  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, club, brand, squad, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
   const parts = [JSON.stringify(meta).slice(0, -1), ',"images":{'];
   let n = 0;
   for (const k of await idb.keys('images').catch(() => [])) {
@@ -3654,6 +3754,7 @@ $('#restoreAllInput').onchange = async e => {
     const have = new Map(decks.map(d => [d.id, d]));
     (data.decks || []).forEach(d => have.set(d.id, d)); decks = [...have.values()]; deckId = deckId || data.deckCur || decks[0]?.id || null;
     if (Array.isArray(data.tags) && data.tags.length) { tags = data.tags; store.set('mc.tags', tags); }
+    if (data.brand && typeof data.brand === 'object') store.set('mc.brand', data.brand);
     if (typeof data.club === 'string' && data.club) store.set('mc.club', data.club); if (Array.isArray(data.squad) && data.squad.length) store.set('mc.squad', data.squad);
     for (const [k, u] of Object.entries(data.images || {})) { try { await idb.set('images', k, await dataUrlToBlob(u)); } catch (e2) {} }
     store.set('mc.decks', decks); store.set('mc.deckCur', deckId); store.set('mc.lastBackup', Date.now());

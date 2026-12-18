@@ -35,6 +35,13 @@ Switch to **Present** in the header to build a presentation instead of using Can
   - If the pitch lines do not sit on the real pitch, press **M** (GRID): drag sideways or scroll to turn the pitch around its centre spot to match a swinging camera, M again to finish. If the grass key misses, press **G** (GRAB) and click a patch of grass. **K** toggles marks under or over the players.
   - If the clip has a calibrated frame inside it, that calibration is used instead of Cam 1.
 
+## Club branding
+**••• → Club branding…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and the colours are picked from it for you; change them by hand if they are off. Reset puts back the standard dark grey, red and white. It is included in "Back up everything".
+
+## Presentations: naming and export
+- A new blank presentation has to be named: type the name and press **Enter** or **Save**.
+- **Export video** next to Export PDF makes an MP4 (WebM in browsers without H.264) of the whole presentation: each slide, board phase or paused drawn frame stays on screen for the number of seconds in the box (3 by default). Keep the tab open while it records.
+
 ## Backup, tags, playlists, stats and export
 
 - **Back up everything** (••• menu) saves every game, tag, presentation and saved picture to one JSON file. **Restore everything** loads it again on any computer. The app also asks the browser to keep its storage permanently, and reminds you after a week without a backup.
