@@ -426,6 +426,9 @@ body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button
 #lsPick{display:none;flex-direction:column;align-items:flex-start;gap:12px;padding:14px 0}#lsPick button{padding:14px 26px;font-size:16px}
 #lmSyncModal.pick #lsPick{display:flex}#lmSyncModal.pick #lsVid,#lmSyncModal.pick #lsSteps,#lmSyncModal.pick #lsSet,#lmSyncModal.pick #lsHelp{display:none}
 #lmPack{display:none}
+#lmLeave{margin-left:auto}#lmLeave:hover{border-color:var(--red)}
+#lmLeaveModal .danger{border-color:#7a2230;color:#ff8a98}#lmLeaveModal .danger:hover{background:var(--red);color:#fff}
+#llTable .warn{color:#FFD60A;font-weight:600;white-space:nowrap}
 #lmBottom button.vslot{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lsVid{width:100%;max-height:48vh;background:#000;border-radius:6px}
 #lsSteps{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -508,7 +511,7 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
       <div><h3>So far</h3><table class="stt" id="lmSum"></table></div></div>
     <div class="lmCol them" id="lmThem"></div>
   </div>
-  <div id="lmBottom"><button class="vslot" id="lmV1">Add 1st-half video…</button><button class="vslot" id="lmV2">Add 2nd-half video…</button><button class="primary" id="lmPack">Half-time pack</button><button id="lmCsv" title="Download every event as a CSV">Export events</button><span class="hint" id="lmHint"></span></div>
+  <div id="lmBottom"><button class="vslot" id="lmV1">Add 1st-half video…</button><button class="vslot" id="lmV2">Add 2nd-half video…</button><button class="primary" id="lmPack">Half-time pack</button><button id="lmCsv" title="Download every event as a CSV">Export events</button><span class="hint" id="lmHint"></span><button id="lmLeave">Leave session</button></div>
 </section>
 
 <section id="liveList">
@@ -792,6 +795,11 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
     <div class="fld"><div class="lblt muted">Home or away</div><div class="tog" id="msVen" style="width:fit-content"><button data-v="home" class="on">Home</button><button data-v="away">Away</button></div></div>
   </div>
   <div class="foot"><button id="msBack">Back to Post-match</button><span style="flex:1"></span><button class="primary" id="msGo">Confirm match details</button></div>
+</div></div>
+<div class="modal" id="lmLeaveModal"><div class="card" style="max-width:520px">
+  <h2>Leave this session?</h2>
+  <p class="muted" id="llvTxt"></p>
+  <div class="foot"><button data-close>Cancel</button><span style="flex:1"></span><button id="llvDiscard" class="danger">Discard</button><button class="primary" id="llvSave">Save and exit</button></div>
 </div></div>
 <div class="modal" id="lmDelModal"><div class="card" style="max-width:460px">
   <h2>Delete this match?</h2>
@@ -4283,6 +4291,7 @@ function lmGo() {
     if (!lmArmT) { const b = $('#lmGo'); b.classList.add('arm'); b.textContent = 'Tap again to confirm'; lmArmT = setTimeout(() => { lmArmT = null; lmRender(); }, 3000); return; }
     clearTimeout(lmArmT); lmArmT = null;
   }
+  if (p === 3) delete s.incomplete;
   if (p === 0) s.halves[0].ko = now; else if (p === 1) s.halves[0].end = now; else if (p === 2) s.halves[1].ko = now; else s.halves[1].end = now;
   lmSave(); lmRender(); lmWakeSync();
   if (p === 1) { if (s.events.some(e => e.half === 1)) lmSyncOpen(1); else toast('Half-time'); }
@@ -4321,6 +4330,7 @@ function lmRender() {
   const V = s.vids || {}; 
   for (const n of [1, 2]) { const b = $('#lmV' + n), v = V[n]; b.style.display = !v && (n === 1 ? p === 2 : p === 4) && s.events.some(e => e.half === n) ? '' : 'none'; b.classList.toggle('done', !!v); b.textContent = v ? `${n === 1 ? '1st' : '2nd'} half video ✓ ${v.name} · change` : `Sync the ${n === 1 ? '1st' : '2nd'}-half video…`; }
   $('#lmPack').disabled = !V[1] && !V[2];
+  $('#lmLeave').style.display = p === 4 ? 'none' : '';
   const rs = $('#lmResume'); rs.style.display = p === 2 || p === 4 ? '' : 'none'; rs.textContent = `Resume ${p === 2 ? '1st' : '2nd'} half`;
   $('#lmHint').textContent = p === 0 ? 'Start the clock at the first whistle. Number keys are us, Q W E R… are them.' : p === 1 || p === 3 ? 'Backspace removes the last press. ← → nudge it 3 seconds if you were late.' : p === 2 ? (V[1] ? 'Half-time. Start the 2nd half when the teams are out.' : 'Half-time. Sync the first-half video when the file is ready.') : 'Full time. Start the next match when you are ready.';
 }
@@ -4332,6 +4342,23 @@ function lmFillForm(s) {
   const d = new Date((s.date || lmToday()) + 'T12:00:00');
   $('#lmMeta').innerHTML = [s.comp ? `<b>${esc(s.comp)}</b>` : '', d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}), s.venue === 'away' ? 'Away' : 'Home'].filter(Boolean).join(' · ');
 }
+/* leave session */
+$('#lmLeave').onclick = () => {
+  const s = lmS(); if (!s) return; const started = !!s.halves[0].ko;
+  $('#llvTxt').innerHTML = started ? `<b>Save and exit</b> keeps this match (${s.events.length} coded event${s.events.length === 1 ? '' : 's'} so far) in Completed matches, marked <b>not completed</b>.<br><b>Discard</b> deletes the match and everything coded in it.` : 'Nothing has been coded yet. <b>Discard</b> clears these match details.';
+  $('#llvSave').style.display = started ? '' : 'none'; openModal('#lmLeaveModal');
+};
+function lmReset() { lmNew(''); lmRender(); }
+$('#llvSave').onclick = () => {
+  const s = lmS(); if (!s) return; const now = Date.now(), p = lmPhase(s);
+  if (p === 1) s.halves[0].end = now; else if (p === 3) s.halves[1].end = now;
+  s.incomplete = true; lmSave(); closeModals(); lmReset(); toast('Saved to Completed matches as not completed');
+};
+$('#llvDiscard').onclick = () => {
+  const s = lmS(); if (!s) return;
+  lmSess = lmSess.filter(x => x.id !== s.id); decks = decks.filter(d => d.liveSess !== s.id); saveDecks();
+  lmCur = null; closeModals(); lmNew(''); lmRender(); toast('Session discarded');
+};
 /* match details pop-up */
 let msFirst = false;
 function lmSetupOpen(first) {
@@ -4373,7 +4400,7 @@ const LM_RES = {W: 3, D: 2, L: 1, '': 0};
 function lmInfo(s) {
   const gids = new Set(lmTags.filter(t => t.goal || normS(t.name) === 'goal').map(t => t.id));
   const gf = s.events.filter(e => e.team === 'us' && gids.has(e.tag)).length, ga = s.events.filter(e => e.team === 'them' && gids.has(e.tag)).length, ph = lmPhase(s);
-  return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', comp: s.comp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
+  return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', comp: s.comp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 && !s.incomplete ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
 }
 const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['comp', 'Competition'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['ph', 'Status']];
 const lmDeckFor = s => [...decks].reverse().find(d => d.liveSess === s.id) || [...decks].reverse().find(d => !d.liveSess && /^(Half-time|Second half) · /.test(d.title) && d.title.endsWith('· ' + (s.opp || 'Opponent')));
@@ -4385,7 +4412,7 @@ function lmListRender() {
   });
   $('#llEmpty').style.display = rows.length ? 'none' : ''; $('#llTable').style.display = rows.length ? '' : 'none';
   $('#llTable').innerHTML = '<thead><tr>' + LM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${lmSort.k === key ? ` <span class="ar">${lmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="dk"></th><th class="x"></th></tr></thead><tbody>' +
-    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : '<span class="muted">–</span>'}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
+    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${r.s.incomplete ? '<span class="warn" title="This session was saved before full time, so it is not complete and has no result.">⚠ Not completed</span>' : LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : '<span class="muted">–</span>'}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
 }
 $('#llTable').addEventListener('click', e => {
   const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
