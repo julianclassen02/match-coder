@@ -401,8 +401,8 @@ body.live main,body.live #presentView,body.live #statsView{display:none}
 #lmMid{display:flex;flex-direction:column;gap:12px;min-width:0}
 #lmMid h3{margin:0 0 8px;font-family:var(--hfont);font-size:20px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 #lmMid h3::before{content:"";width:4px;height:18px;background:#6b7a99}
-#lmTools{display:flex;gap:8px;margin-bottom:10px}
-#lmTools .mini{font-size:14px;font-weight:600;padding:6px 12px;font-family:inherit}
+#lmTools{display:flex;gap:6px;margin-left:auto}
+#lmTools .mini{font-size:13px;font-weight:600;padding:4px 8px;font-family:inherit;text-transform:none;white-space:nowrap}
 #lmLog{display:flex;flex-direction:column;gap:3px;min-height:60px}
 #lmLog .ev{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#161616;border-left:4px solid var(--c,#888);font-size:16px}
 #lmLog .ev .tm{font-variant-numeric:tabular-nums;color:var(--muted);width:52px}
@@ -512,7 +512,7 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
   <div id="lmIdle"><button class="primary" id="lmNewBtn">New match</button></div>
   <div id="lmBody">
     <div class="lmCol us" id="lmUs"></div>
-    <div id="lmMid"><div><h3>Last pressed</h3><div id="lmTools"><button class="mini" id="lmUndo" title="Same as Backspace: removes the most recent press">Undo ⌫</button><button class="mini" id="lmNudgeL" title="Move the last press 3 seconds earlier">−3s ←</button><button class="mini" id="lmNudgeR" title="Move the last press 3 seconds later">+3s →</button></div><div id="lmLog"></div></div>
+    <div id="lmMid"><div><h3>Last pressed<span id="lmTools"><button class="mini" id="lmUndo" title="Same as Backspace: removes the most recent press">Undo ⌫</button><button class="mini" id="lmNudgeL" title="Move the last press 3 seconds earlier">−3s ←</button><button class="mini" id="lmNudgeR" title="Move the last press 3 seconds later">+3s →</button></span></h3><div id="lmLog"></div></div>
       <div><h3>Summary</h3><table class="stt" id="lmSum"></table></div></div>
     <div class="lmCol them" id="lmThem"></div>
   </div>
