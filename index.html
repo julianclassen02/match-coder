@@ -375,13 +375,55 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
 #expOv.on{display:flex}
 #expOv .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px;min-width:340px;text-align:center}
 #expOv .bar{height:6px;background:#2a2a2a;border-radius:3px;margin:14px 0;overflow:hidden}#expOv .bar i{display:block;height:100%;width:0;background:var(--red)}
+
+/* Live */
+#liveView{display:none;height:calc(100% - 64px);flex-direction:column}
+body.live #liveView{display:flex}
+body.live main,body.live #presentView,body.live #statsView{display:none}
+#lmTop{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#lmTop .sp{flex:1}
+#lmClock{display:flex;align-items:baseline;gap:10px;margin:0 6px}
+#lmClock span{color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:14px}
+#lmTime{font-family:var(--hfont);font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+#lmGo.arm{background:#FFD60A;border-color:#FFD60A;color:#111}
+#lmBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.62fr) minmax(0,1fr);gap:14px;padding:14px;overflow:auto}
+#lmBody.off .lmBtn{opacity:.5}
+.lmCol h3{margin:0 0 8px;font-family:var(--hfont);font-size:20px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.lmCol h3::before{content:"";width:4px;height:18px;background:var(--red)}
+.lmCol.them h3::before{background:#6b7a99}
+.lmCol h3 small{color:var(--muted);font-size:12px;font-weight:400;text-transform:none;font-family:inherit}
+.lmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lmBtn{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:10px 12px;min-height:84px;border-radius:8px;border:1px solid var(--line);border-left:5px solid var(--c,#888);background:var(--panel2);text-align:left;font-family:var(--hfont);font-weight:700;text-transform:uppercase;font-size:16px}
+.lmCol.them .lmBtn{background:#161b25}
+.lmBtn kbd{align-self:flex-start}
+.lmBtn .n{font-size:30px;line-height:1;font-variant-numeric:tabular-nums;margin-top:auto;text-align:right}
+.lmBtn.flash{animation:lmflash .35s}
+@keyframes lmflash{0%{background:var(--c);color:#111}100%{}}
+#lmMid{display:flex;flex-direction:column;gap:12px;min-width:0}
+#lmMid h3{margin:0 0 6px;font-family:var(--hfont);font-size:15px;text-transform:uppercase;color:var(--muted)}
+#lmLog{display:flex;flex-direction:column;gap:3px;min-height:60px}
+#lmLog .ev{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px;background:#161616;border-left:4px solid var(--c,#888);font-size:14px}
+#lmLog .ev .tm{font-variant-numeric:tabular-nums;color:var(--muted);width:44px}
+#lmLog .ev .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lmLog .ev button{padding:1px 7px;font-size:12px}
+#lmLog .ev.last{outline:1px solid #555}
+#lmSum th.n,#lmSum td.n{width:auto;text-align:center}
+#lmSum td.t10{color:var(--muted);font-size:13px}
+#lmBottom{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#lmBottom .hint{color:var(--muted);font-size:13px;flex:1;min-width:200px}
+#lmTagTable input[type=text]{width:100%}#lmTagTable input.num{width:58px}#lmTagTable input[type=color]{width:38px;height:30px;padding:2px}
+#syncBar{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:19;background:#fff;color:#111;border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;display:none;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#syncBar.on{display:flex}
+#syncBar button{color:#111;border-color:#bbb;background:#f2f2f2}
+#syncBar button.primary{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:1100px){#lmBody{grid-template-columns:1fr 1fr}#lmMid{grid-column:1/-1;order:3}}
 </style>
 
 </head>
 <body class="tool-arrow">
 <header>
   <div class="brand"><span class="bar"></span><div><h1>MATCH CODER</h1><div class="sub">Video analysis</div></div></div>
-  <div class="modesw"><button id="mCode" class="on">Code</button><button id="mStats">Stats</button><button id="mPres">Present</button></div>
+  <div class="modesw"><button id="mCode" class="on">Code</button><button id="mStats">Stats</button><button id="mLive">Live</button><button id="mPres">Present</button></div>
   <button id="gameTitle" disabled title="Game details: opponent, date, kick-off and lineups"><span id="gtText">No game loaded</span><span class="gtEdit">Game details ✎</span></button>
   <div class="actions">
     <button class="primary" id="btnOpen">Open game</button>
@@ -408,6 +450,26 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
   <div class="mh">Help</div>
   <button id="mHelp">Keyboard shortcuts <kbd>?</kbd></button>
 </div>
+
+<section id="liveView">
+  <div id="lmTop">
+    <select id="lmSel" title="Match"></select>
+    <input type="text" id="lmOpp" placeholder="Opponent" autocomplete="off" style="width:150px">
+    <button id="lmNew">New match</button>
+    <span class="sp"></span>
+    <div id="lmClock"><span id="lmHalfLbl">Not started</span><b id="lmTime">0:00</b></div>
+    <button class="primary" id="lmGo">Kick off 1st half</button>
+    <button id="lmUndo" title="Backspace">Undo last ⌫</button>
+    <button id="lmTagsBtn">Buttons…</button>
+  </div>
+  <div id="lmBody">
+    <div class="lmCol us" id="lmUs"></div>
+    <div id="lmMid"><div><h3>Last pressed <span style="text-transform:none;font-weight:400">· ← → nudge ±3s</span></h3><div id="lmLog"></div></div>
+      <div><h3>So far</h3><table class="stt" id="lmSum"></table></div></div>
+    <div class="lmCol them" id="lmThem"></div>
+  </div>
+  <div id="lmBottom"><button id="lmSync">Sync to video…</button><button id="lmPack">Half-time pack</button><span class="hint" id="lmHint"></span></div>
+</section>
 
 <section id="presentView">
   <div id="pvTop">
@@ -674,6 +736,25 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
   <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="tplGo">Create presentation</button></div>
 </div></div>
 <div id="expOv"><div class="box"><div class="h" style="font-size:22px" id="expT">Exporting</div><div class="bar"><i id="expBar"></i></div><div class="muted" id="expSub" style="margin-bottom:12px"></div><button id="expCancel">Cancel</button></div></div>
+<div class="modal" id="lmTagsModal"><div class="card" style="max-width:640px">
+  <h2>Live buttons</h2>
+  <p class="muted">Team-level events only: every button is pressed for <b>us</b> (number keys) or <b>them</b> (Q W E R… keys). Aim for 8, never more than 10. <b>Before / after</b> is the clip length around the moment you press.</p>
+  <table id="lmTagTable"><thead><tr><th></th><th>Name</th><th>Before (s)</th><th>After (s)</th><th>Kind</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="foot"><button id="ltAdd">Add button</button><button id="ltReset">Reset to defaults</button><span class="err" id="ltErr"></span><span style="flex:1"></span><button id="ltCancel">Cancel</button><button class="primary" id="ltSave">Save</button></div>
+</div></div>
+
+<div class="modal" id="lmSyncModal"><div class="card" style="max-width:540px">
+  <h2>Sync to video</h2>
+  <p class="muted">The match clock has no video, so the clips need to be lined up with the recording. Pick the half and its video, then scrub to the referee's first whistle and press <b>This is kick-off</b>. Every event snaps onto the footage.</p>
+  <div class="row" style="margin:10px 0"><span class="lbl">Half</span><select id="lsHalf"></select></div>
+  <div class="muted" style="margin:8px 0">Open video: <b id="lsGame">None</b></div>
+  <label class="chip" style="width:fit-content;margin:6px 0"><input type="checkbox" id="lsPack" checked> Then build the half-time pack</label>
+  <div class="foot"><button id="lsOpen">Open a video…</button><button class="primary" id="lsUse">Use the open video</button><span style="flex:1"></span><button data-close>Cancel</button></div>
+  <input type="file" id="lmFile" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
+</div></div>
+
+<div id="syncBar"><b id="sbTxt">Sync</b><button class="primary" id="sbSet">This is kick-off</button><button id="sbX">Cancel</button></div>
+
 <div class="modal" id="gameModal"><div class="card" style="max-width:920px">
   <h2>Game details</h2>
   <div class="gdGrid">
@@ -804,7 +885,7 @@ function openFile(file) {
   document.body.classList.add('has-game');
   renderAll(); persist();
   toast(saved ? `Restored ${saved.clips.length} clips and ${saved.frames.length} frames` : 'Game loaded');
-  if (!hasLineups()) setTimeout(openGameModal, 300);
+  if (!hasLineups() && !lmQuiet) setTimeout(openGameModal, 300);
 }
 video.addEventListener('error', () => { if (video.src) toast('This browser cannot play that file. Use Chrome, or an H.264 MP4.'); });
 video.addEventListener('loadedmetadata', () => { layoutCanvas(); sizeTimeline(); });
@@ -926,7 +1007,7 @@ $('#bOut').onclick = markOut;
 
 function renderCodeBar() {
   const counts = {}; (game?.clips || []).forEach(c => counts[c.tagId] = (counts[c.tagId] || 0) + 1);
-  $('#codeBar').innerHTML = tags.map(t => `<button class="code" data-id="${t.id}" title="${esc(t.name)}: ${t.pre}s before, ${t.post}s after">
+  $('#codeBar').innerHTML = tags.filter(t => !(t.live && !t.key)).map(t => `<button class="code" data-id="${t.id}" title="${esc(t.name)}: ${t.pre}s before, ${t.post}s after">
     <span class="top"><kbd>${esc(t.key.toUpperCase())}</kbd><span class="dot" style="background:${t.color}"></span><span class="n">${counts[t.id] || 0}</span></span><span class="nm">${esc(t.name)}</span></button>`).join('');
 }
 $('#codeBar').addEventListener('click', e => { const b = e.target.closest('.code'); if (b) { const t = tags.find(x => x.id === b.dataset.id); if (t) codeTag(t); } });
@@ -2891,13 +2972,15 @@ async function assetsFor(s) {
 function setMode(m) {
   if (D.on) exitDraw(true);
   const pres = m === 'present';
-  document.body.classList.toggle('present', pres); document.body.classList.toggle('stats', m === 'stats');
-  $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', pres); $('#mStats').classList.toggle('on', m === 'stats');
-  if (m === 'stats') { video.pause(); active = null; renderStats(); }
+  document.body.classList.toggle('present', pres); document.body.classList.toggle('stats', m === 'stats'); document.body.classList.toggle('live', m === 'live');
+  $('#mCode').classList.toggle('on', m === 'code'); $('#mPres').classList.toggle('on', pres); $('#mStats').classList.toggle('on', m === 'stats'); $('#mLive').classList.toggle('on', m === 'live');
+  if (m !== 'live') lmLeave();
+  if (m === 'live') { video.pause(); active = null; lmEnter(); }
+  else if (m === 'stats') { video.pause(); active = null; renderStats(); }
   else if (pres) { video.pause(); active = null; ensureDeck(); document.fonts?.ready.then(renderPresent); renderPresent(); }
   else requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); });
 }
-$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present'); $('#mStats').onclick = () => setMode('stats');
+$('#mCode').onclick = () => setMode('code'); $('#mPres').onclick = () => setMode('present'); $('#mStats').onclick = () => setMode('stats'); $('#mLive').onclick = () => setMode('live');
 function renderPresent() {
   const d = ensureDeck();
   $('#deckSel').innerHTML = decks.map(x => `<option value="${x.id}">${esc(x.title || 'Untitled')}</option>`).join(''); $('#deckSel').value = d.id;
@@ -3911,7 +3994,7 @@ const dataUrlToBlob = u => fetch(u).then(r => r.blob());
 async function buildBackup() {
   clearTimeout(saveTimer); flushGame(); flushDecks();
   const games = {}; for (const k of allGameKeys()) { const g = gameData(k); if (g) games[k] = g; }
-  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, club, brand, squad, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
+  const meta = {app: 'match-coder', version: 2, saved: new Date().toISOString(), tags, club, brand, squad, live: lmSess, liveTags: lmTags, games, gamesIndex: store.get('mc.games', []), decks, deckCur: deckId};
   const parts = [JSON.stringify(meta).slice(0, -1), ',"images":{'];
   let n = 0;
   for (const k of await idb.keys('images').catch(() => [])) {
@@ -3944,6 +4027,7 @@ $('#restoreAllInput').onchange = async e => {
     (data.decks || []).forEach(d => have.set(d.id, d)); decks = [...have.values()]; deckId = deckId || data.deckCur || decks[0]?.id || null;
     if (Array.isArray(data.tags) && data.tags.length) { tags = data.tags; store.set('mc.tags', tags); }
     if (data.brand && typeof data.brand === 'object') store.set('mc.brand', data.brand);
+    if (Array.isArray(data.live)) { const have = new Map(store.get('mc.live', []).map(x => [x.id, x])); data.live.forEach(x => have.set(x.id, x)); store.set('mc.live', [...have.values()]); } if (Array.isArray(data.liveTags) && data.liveTags.length) store.set('mc.liveTags', data.liveTags);
     if (typeof data.club === 'string' && data.club) store.set('mc.club', data.club); if (Array.isArray(data.squad) && data.squad.length) store.set('mc.squad', data.squad);
     for (const [k, u] of Object.entries(data.images || {})) { try { await idb.set('images', k, await dataUrlToBlob(u)); } catch (e2) {} }
     store.set('mc.decks', decks); store.set('mc.deckCur', deckId); store.set('mc.lastBackup', Date.now());
@@ -4024,6 +4108,7 @@ $('#tSave').onclick = () => {
   for (const t of draftTags) {
     const k = (t.key || '').toLowerCase();
     if (!t.name.trim()) return $('#tErr').textContent = 'Every tag needs a name';
+    if (!k && t.live) { t.name = t.name.trim(); continue; }
     if (!k) return $('#tErr').textContent = `"${t.name}" needs a key`;
     if (RESERVED.has(k)) return $('#tErr').textContent = `"${k.toUpperCase()}" is already a shortcut. Pick another key`;
     if (seen.has(k)) return $('#tErr').textContent = `Two tags use "${k.toUpperCase()}"`;
@@ -4033,11 +4118,193 @@ $('#tSave').onclick = () => {
 };
 
 /* ---------- keyboard ---------- */
+/* ---------- Live: team-level coding against a match clock (no video) ---------- */
+const LM_DEFAULT = [
+  {id: 'l1', name: 'Goal', color: '#FF8A00', pre: 20, post: 8, role: 'key'},
+  {id: 'l2', name: 'Shot', color: '#FFFFFF', pre: 10, post: 4, role: 'key'},
+  {id: 'l3', name: 'Big chance', color: '#E3001B', pre: 12, post: 4, role: 'key'},
+  {id: 'l4', name: 'Corner', color: '#FFD60A', pre: 4, post: 10, role: 'set'},
+  {id: 'l5', name: 'Free kick', color: '#B57BFF', pre: 6, post: 10, role: 'set'},
+  {id: 'l6', name: 'Final third entry', color: '#4A90E2', pre: 8, post: 6, role: 'build'},
+  {id: 'l7', name: 'Won ball', color: '#3FA35B', pre: 8, post: 8, role: 'win'},
+  {id: 'l8', name: 'Lost ball', color: '#8A94A8', pre: 8, post: 8, role: 'loss'},
+];
+const LM_KEYS = {us: '1234567890', them: 'qwertyuiop'};
+const LM_ROLES = {key: 'Goal / shot / chance', set: 'Set piece', build: 'Attack', win: 'Won it', loss: 'Lost it'};
+let lmTags = store.get('mc.liveTags', null) || clone(LM_DEFAULT);
+let lmSess = store.get('mc.live', []), lmCur = store.get('mc.liveCur', null);
+let lmQuiet = false, lmTimer = null, lmTick10 = 0, lmArmT = null, lmSync = null, lmWake = null;
+const lmS = () => lmSess.find(x => x.id === lmCur) || null;
+function lmSave() { store.set('mc.live', lmSess); store.set('mc.liveCur', lmCur); store.set('mc.liveTags', lmTags); scheduleAuto(); }
+function lmNew(opp) {
+  const s = {id: uid(), opp: (opp || '').trim(), created: Date.now(), halves: [{n: 1, ko: null, end: null}, {n: 2, ko: null, end: null}], events: []};
+  lmSess.unshift(s); lmCur = s.id; lmSave(); return s;
+}
+const lmPhase = s => { const [a, b] = s.halves; return !a.ko ? 0 : !a.end ? 1 : !b.ko ? 2 : !b.end ? 3 : 4; };
+const LM_GO = ['Kick off 1st half', 'Half-time', 'Kick off 2nd half', 'Full-time', 'Match finished'];
+const LM_LBL = ['Not started', '1st half', 'Half-time', '2nd half', 'Full time'];
+function lmClock(s) {
+  const p = lmPhase(s), [a, b] = s.halves, now = Date.now();
+  return p === 1 ? (now - a.ko) / 1000 : p === 2 ? (a.end - a.ko) / 1000 : p === 3 ? 45 * 60 + (now - b.ko) / 1000 : p === 4 ? 45 * 60 + (b.end - b.ko) / 1000 : 0;
+}
+const lmStamp = e => e.half === 2 ? 45 * 60 + e.t : e.t;
+const lmTitle = s => `${teamName('us')} v ${s.opp || 'Opponent'} · ${new Date(s.created).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}`;
+function lmRunning(s) { return s?.halves.find(h => h.ko && !h.end) || null; }
+function lmPress(tagId, team) {
+  const s = lmS(); if (!s) return;
+  const h = lmRunning(s); if (!h) { toast(lmPhase(s) === 0 ? 'Press Kick off first' : 'The half is not running'); return; }
+  s.events.push({id: uid(), half: h.n, t: (Date.now() - h.ko) / 1000, tag: tagId, team});
+  lmSave(); lmRender();
+  const b = $(`.lmBtn[data-tag="${tagId}"][data-team="${team}"]`); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+}
+function lmUndo() { const s = lmS(); if (!s?.events.length) return; const e = s.events.pop(); lmSave(); lmRender(); toast(`Removed ${lmTags.find(x => x.id === e.tag)?.name || 'event'}`); }
+function lmNudge(d, id) {
+  const s = lmS(); if (!s) return; const e = id ? s.events.find(x => x.id === id) : s.events[s.events.length - 1]; if (!e) return;
+  const h = s.halves.find(x => x.n === e.half), max = h.end ? (h.end - h.ko) / 1000 : (Date.now() - h.ko) / 1000;
+  e.t = clamp(e.t + d, 0, max); lmSave(); lmRender();
+}
+function lmKey(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'backspace') { e.preventDefault(); lmUndo(); return; }
+  if (k === 'arrowleft' || k === 'arrowright') { e.preventDefault(); lmNudge(k === 'arrowleft' ? -3 : 3); return; }
+  if (e.repeat) return;
+  for (const team of ['us', 'them']) { const i = LM_KEYS[team].indexOf(k); if (i >= 0 && i < lmTags.length) { e.preventDefault(); lmPress(lmTags[i].id, team); return; } }
+}
+function lmGo() {
+  const s = lmS(); if (!s) return; const p = lmPhase(s), now = Date.now();
+  if (p === 4) return;
+  if (p === 1 || p === 3) {
+    if (!lmArmT) { const b = $('#lmGo'); b.classList.add('arm'); b.textContent = 'Tap again to confirm'; lmArmT = setTimeout(() => { lmArmT = null; lmRender(); }, 3000); return; }
+    clearTimeout(lmArmT); lmArmT = null;
+  }
+  if (p === 0) s.halves[0].ko = now; else if (p === 1) s.halves[0].end = now; else if (p === 2) s.halves[1].ko = now; else s.halves[1].end = now;
+  lmSave(); lmRender(); lmWakeSync();
+  if (p === 1) toast('Half-time. Sync to the video when the file is ready'); else if (p === 3) toast('Full time. Well coded');
+}
+async function lmWakeSync() {
+  const s = lmS(), want = document.body.classList.contains('live') && s && lmRunning(s);
+  try { if (want && navigator.wakeLock && !lmWake) { lmWake = await navigator.wakeLock.request('screen'); lmWake.addEventListener('release', () => { lmWake = null; }); } else if (!want && lmWake) { lmWake.release(); lmWake = null; } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lmWakeSync(); });
+function lmEnter() { if (!lmS()) lmNew(''); lmRender(); clearInterval(lmTimer); lmTimer = setInterval(lmTickFn, 500); lmWakeSync(); }
+function lmLeave() { clearInterval(lmTimer); lmTimer = null; if (lmWake) { try { lmWake.release(); } catch (e) {} lmWake = null; } }
+function lmTickFn() { const s = lmS(); if (!s) return; $('#lmTime').textContent = fmt(lmClock(s)); if (++lmTick10 % 20 === 0) lmRender(); }
+function lmRender() {
+  const s = lmS(); if (!s) return;
+  if (!document.body.classList.contains('live')) return;
+  clearTimeout(lmArmT); lmArmT = null;
+  $('#lmSel').innerHTML = lmSess.map(x => `<option value="${x.id}">${esc(lmTitle(x))}</option>`).join(''); $('#lmSel').value = s.id;
+  if (document.activeElement !== $('#lmOpp')) $('#lmOpp').value = s.opp || '';
+  const p = lmPhase(s); $('#lmHalfLbl').textContent = LM_LBL[p]; $('#lmTime').textContent = fmt(lmClock(s));
+  const go = $('#lmGo'); go.textContent = LM_GO[p]; go.classList.remove('arm'); go.disabled = p === 4;
+  $('#lmBody').classList.toggle('off', !lmRunning(s));
+  const cnt = {us: {}, them: {}}; s.events.forEach(e => { cnt[e.team][e.tag] = (cnt[e.team][e.tag] || 0) + 1; });
+  const nm = {us: teamName('us'), them: teamName('them', {opp: s.opp})};
+  for (const team of ['us', 'them']) {
+    $(team === 'us' ? '#lmUs' : '#lmThem').innerHTML = `<h3>${esc(nm[team])}<small>keys ${LM_KEYS[team].slice(0, lmTags.length).toUpperCase().split('').join(' ')}</small></h3><div class="lmGrid">` +
+      lmTags.map((t, i) => `<button class="lmBtn" data-tag="${t.id}" data-team="${team}" style="--c:${t.color}"><kbd>${LM_KEYS[team][i].toUpperCase()}</kbd><span>${esc(t.name)}</span><b class="n">${cnt[team][t.id] || 0}</b></button>`).join('') + '</div>';
+  }
+  const log = s.events.slice(-6).reverse();
+  $('#lmLog').innerHTML = log.length ? log.map((e, i) => { const t = lmTags.find(x => x.id === e.tag); return `<div class="ev${i ? '' : ' last'}" data-id="${e.id}" style="--c:${t?.color || '#888'}"><span class="tm">${fmt(lmStamp(e))}</span><span class="nm">${esc(t?.name || '?')} · ${esc(nm[e.team])}</span><button data-n="-3" title="Earlier 3s">◀</button><button data-n="3" title="Later 3s">▶</button><button data-del="1" title="Remove">✕</button></div>`; }).join('') : '<div class="muted" style="padding:6px 2px">Nothing yet. Press a button or key when it happens.</div>';
+  const h = lmRunning(s), cur = h ? (Date.now() - h.ko) / 1000 : null;
+  const row = t => { let u = 0, th = 0, u10 = 0, t10 = 0; s.events.forEach(e => { if (e.tag !== t.id) return; const n = e.team === 'us' ? 1 : 0; if (n) u++; else th++; if (h && e.half === h.n && e.t >= cur - 600) { if (n) u10++; else t10++; } }); return {t, u, th, u10, t10}; };
+  const rows = lmTags.map(row);
+  $('#lmSum').innerHTML = `<thead><tr><th>Event</th><th class="n">${esc(nm.us)}</th><th class="n">${esc(nm.them)}</th><th class="n">Last 10′</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="dot" style="background:${r.t.color}"></span>${esc(r.t.name)}</td><td class="n">${r.u}</td><td class="n">${r.th}</td><td class="n t10">${h ? `${r.u10} – ${r.t10}` : '–'}</td></tr>`).join('') + '</tbody>';
+  const synced = game && game.liveSync?.sess === s.id;
+  $('#lmPack').disabled = !synced; $('#lmSync').disabled = !s.events.length;
+  $('#lmHint').textContent = p === 0 ? 'Start the clock at the first whistle. Keys: numbers for us, Q W E R… for them.' : synced ? `Synced to ${game.title}. The half-time pack is ready to build.` : p >= 2 ? 'Half-time: copy the recording over, then Sync to video.' : 'Backspace removes the last press. ← → nudge it 3 seconds if you were late.';
+}
+$('#lmBody').addEventListener('click', e => { const b = e.target.closest('.lmBtn'); if (b) lmPress(b.dataset.tag, b.dataset.team); });
+$('#lmLog').addEventListener('click', e => { const ev = e.target.closest('.ev'), b = e.target.closest('button'); if (!ev || !b) return; const s = lmS(); if (b.dataset.del) { s.events = s.events.filter(x => x.id !== ev.dataset.id); lmSave(); lmRender(); } else lmNudge(+b.dataset.n, ev.dataset.id); });
+$('#lmGo').onclick = lmGo; $('#lmUndo').onclick = lmUndo;
+$('#lmNew').onclick = () => { const s = lmS(); if (s && !s.events.length && lmPhase(s) === 0) { toast('This match has not started yet. Add the opponent and kick off'); return; } lmNew(''); lmRender(); $('#lmOpp').focus(); };
+$('#lmSel').onchange = e => { lmCur = e.target.value; lmSave(); lmRender(); lmWakeSync(); };
+$('#lmOpp').addEventListener('input', e => { const s = lmS(); if (s) { s.opp = e.target.value; lmSave(); } });
+$('#lmOpp').addEventListener('change', lmRender);
+/* live buttons editor */
+let lmDraft = [];
+function lmTagTable() {
+  $('#lmTagTable tbody').innerHTML = lmDraft.map((t, i) => `<tr data-i="${i}"><td><input type="color" data-f="color" value="${t.color}"></td><td><input type="text" data-f="name" value="${esc(t.name)}"></td><td><input type="number" class="num" data-f="pre" min="0" max="120" value="${t.pre}"></td><td><input type="number" class="num" data-f="post" min="0" max="120" value="${t.post}"></td><td><select data-f="role">${Object.entries(LM_ROLES).map(([k, v]) => `<option value="${k}"${(t.role || 'build') === k ? ' selected' : ''}>${v}</option>`).join('')}</select></td><td><button data-del="${i}">✕</button></td></tr>`).join('');
+}
+$('#lmTagsBtn').onclick = () => { lmDraft = clone(lmTags); $('#ltErr').textContent = ''; lmTagTable(); openModal('#lmTagsModal'); };
+$('#lmTagTable').addEventListener('input', e => { const tr = e.target.closest('tr'), f = e.target.dataset.f; if (!tr || !f) return; lmDraft[+tr.dataset.i][f] = (f === 'pre' || f === 'post') ? Math.max(0, +e.target.value || 0) : e.target.value; });
+$('#lmTagTable').addEventListener('click', e => { const d = e.target.dataset.del; if (d != null) { lmDraft.splice(+d, 1); lmTagTable(); } });
+$('#ltAdd').onclick = () => { if (lmDraft.length >= 10) { $('#ltErr').textContent = 'Ten is the most. A small set is faster to press'; return; } lmDraft.push({id: uid(), name: 'New event', color: '#FFFFFF', pre: 8, post: 6, role: 'build'}); lmTagTable(); };
+$('#ltReset').onclick = () => { lmDraft = clone(LM_DEFAULT); lmTagTable(); };
+$('#ltCancel').onclick = closeModals;
+$('#ltSave').onclick = () => { if (lmDraft.some(t => !t.name.trim())) { $('#ltErr').textContent = 'Every button needs a name'; return; } lmDraft.forEach(t => t.name = t.name.trim()); lmTags = clone(lmDraft); lmSave(); closeModals(); lmRender(); toast('Live buttons saved'); };
+/* sync a half to its video */
+function lmTagFor(lt, team) {
+  const nm = `${lt.name} ${team === 'us' ? 'for' : 'against'}`;
+  let t = tags.find(x => normS(x.name) === normS(nm));
+  if (!t) { t = {id: uid(), name: nm, key: '', color: lt.color, pre: lt.pre, post: lt.post, team, outcomes: [], live: true}; tags.push(t); }
+  return t;
+}
+$('#lmSync').onclick = () => {
+  const s = lmS(); if (!s?.events.length) { toast('Nothing coded yet'); return; }
+  const hs = s.halves.filter(h => s.events.some(e => e.half === h.n));
+  $('#lsHalf').innerHTML = hs.map(h => `<option value="${h.n}">${h.n === 1 ? '1st' : '2nd'} half · ${s.events.filter(e => e.half === h.n).length} events</option>`).join('');
+  const done = game?.liveSync, next = hs.find(h => !(done && done.sess === s.id && done.half === h.n)) || hs[0]; $('#lsHalf').value = next.n;
+  $('#lsGame').textContent = game ? game.title : 'None'; $('#lsUse').disabled = !game; $('#lsPack').checked = hs.length === 1 && hs[0].n === 1 || next.n === 1;
+  openModal('#lmSyncModal');
+};
+function lmBeginSync() {
+  const s = lmS(); lmSync = {sess: s.id, half: +$('#lsHalf').value, pack: $('#lsPack').checked};
+  closeModals(); setMode('code');
+  $('#sbTxt').textContent = `Sync ${lmSync.half === 1 ? '1st' : '2nd'} half: scrub to the referee's first whistle`; $('#syncBar').classList.add('on');
+}
+$('#lsUse').onclick = lmBeginSync;
+$('#lsOpen').onclick = () => $('#lmFile').click();
+$('#lmFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const half = $('#lsHalf').value, pack = $('#lsPack').checked; lmQuiet = true; openFile(f); lmQuiet = false; { const ls = lmS(); if (ls?.opp && !game.opp) game.opp = ls.opp; setTitleUI(); } $('#lsHalf').value = half; $('#lsPack').checked = pack; lmBeginSync(); };
+$('#sbX').onclick = () => { lmSync = null; $('#syncBar').classList.remove('on'); };
+$('#sbSet').onclick = () => {
+  if (!lmSync || !game) { toast('Open a video first'); return; }
+  if (!video.duration) { toast('The video is still loading'); return; }
+  const s = lmSess.find(x => x.id === lmSync.sess), half = lmSync.half, ko = video.currentTime;
+  game.clips = game.clips.filter(c => !(c.liveSess === s.id && c.liveHalf === half));
+  let n = 0, late = 0;
+  for (const e of s.events.filter(x => x.half === half)) {
+    const lt = lmTags.find(x => x.id === e.tag); if (!lt) continue;
+    const tg = lmTagFor(lt, e.team), at = ko + e.t;
+    if (at > video.duration) { late++; continue; }
+    game.clips.push({id: uid(), tagId: tg.id, label: tg.name, at, start: Math.max(0, at - lt.pre), end: Math.min(video.duration, at + lt.post), notes: '', team: e.team, liveSess: s.id, liveHalf: half}); n++;
+  }
+  if (s.opp && !game.opp) game.opp = s.opp;
+  game.liveSync = {sess: s.id, half, ko}; store.set('mc.tags', tags); flushGame();
+  $('#syncBar').classList.remove('on'); const pack = lmSync.pack; lmSync = null;
+  renderAll(); toast(`${n} clips added${late ? `, ${late} past the end of the video` : ''}`);
+  if (pack) lmPack();
+};
+/* the half-time pack: a ready-to-show presentation */
+function lmPack() {
+  const s = lmS(); if (!s || !game || game.liveSync?.sess !== s.id) { toast('Sync the first half to its video first'); return; }
+  const gk = game.key, role = {}; lmTags.forEach(t => { role[t.id] = t.role || 'build'; });
+  const idsFor = (team, ok) => [...new Set(game.clips.filter(c => c.liveSess === s.id && c.team === team && c.tagId).filter(c => { const lt = lmTags.find(t => normS(t.name) === normS(c.label.replace(/ (for|against)$/i, ''))); return ok(lt ? role[lt.id] : 'build'); }).map(c => c.tagId))];
+  const lists = [
+    ['Our best moments', 'us', r => r !== 'loss'], ['Danger against us', 'them', r => r !== 'win' && r !== 'loss'], ['Where we gave it away', 'us', r => r === 'loss'],
+  ];
+  const slides = [mkT.title(`Half-time · ${teamName('us')} v ${s.opp || 'Opponent'}`, 'First half review')];
+  const st = mkT.stats(gk, 'First half in numbers'); slides.push(...st);
+  for (const [title, team, ok] of lists) {
+    const ids = idsFor(team, ok); if (!ids.length) continue;
+    const n = resolvePlaylist({games: [gk], tags: ids, team}).length;
+    slides.push(mkT.play(`${title} (${n})`, {tags: ids, team}, gk));
+  }
+  slides.push(mkT.text('Second half: three things', ['One thing to keep doing', 'One thing to fix', 'One thing to try']));
+  const d = {id: uid(), title: `Half-time · ${s.opp || 'Opponent'}`, slides};
+  decks.push(d); deckId = d.id; slideSel = 0; saveDecks(); setMode('present'); toast('Half-time pack ready');
+  (async () => { let any = 0; for (const sl of d.slides) if (sl.type === 'playlist') any += await ensureThumbs(resolvePlaylist(sl.pl)); if (any && curDeck() === d) renderPresent(); })();
+}
+$('#lmPack').onclick = lmPack;
+
 document.addEventListener('keydown', e => {
   const tg = e.target;
   if (SH.on) { showKey(e); return; }
   if (tg.matches('input:not([type=checkbox]):not([type=range]):not([type=color]), textarea, select') && tg.id !== 'speed' && tg.id !== 'fps' && tg.id !== 'filter') { if (e.key === 'Escape') tg.blur(); return; }
   if ($('.modal.open')) { if (e.key === 'Escape') closeModals(); return; }
+  if (document.body.classList.contains('live')) { lmKey(e); return; }
   const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey;
 
   if (D.on) {

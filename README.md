@@ -35,6 +35,18 @@ Switch to **Present** in the header to build a presentation instead of using Can
   - If the pitch lines do not sit on the real pitch, press **M** (GRID): drag sideways or scroll to turn the pitch around its centre spot to match a swinging camera, M again to finish. If the grass key misses, press **G** (GRAB) and click a patch of grass. **K** toggles marks under or over the players.
   - If the clip has a calibrated frame inside it, that calibration is used instead of Cam 1.
 
+## Live (half-time workflow)
+
+A fourth tab, **Live**, for coding a match as it is played, with no video on screen. The analyst watches the real game and codes team-level events against a match clock; at half time the events are lined up with a phone or Veo recording and turned into a ready-to-show presentation.
+
+- **Clock:** Kick off 1st half, Half-time, Kick off 2nd half, Full-time. Ending a half asks for a second tap so it cannot be hit by accident. The laptop is kept awake while a half runs.
+- **Us and them are separate.** Number keys `1 2 3…` code an event for your team; `Q W E R…` code the same events for the opponent. Eight team-level buttons by default (Goal, Shot, Big chance, Corner, Free kick, Final third entry, Won ball, Lost ball). **Buttons…** edits names, colours, before/after seconds and what kind of event each is. Ten is the maximum. There is no player-level detail on purpose.
+- **Fixing mistakes:** `Backspace` removes the last press, `←` / `→` move it 3 seconds earlier or later, and each of the last six presses has its own nudge and remove buttons.
+- **So far:** a live table of each event for us and them, plus a last-10-minutes column. Everything is saved on every press.
+- **Sync to video…** Pick the half, open its recording, scrub to the referee's first whistle and press **This is kick-off**. Each event becomes a clip (before and after times from its button), tagged like "Corner for" / "Corner against" with the team set. Syncing again replaces the clips from that half. The 2nd half is its own recording, synced the same way.
+- **Half-time pack:** builds a presentation with a title, match stats and playlists for "Our best moments", "Danger against us" and "Where we gave it away" (each with its clip count), plus a "Second half: three things" slide. Trim anything in Present before showing it.
+- The kick-off press is the zero point, so press it at the whistle. If you were a few seconds late, the clips are shifted by that much; the before-times usually cover it.
+
 ## Move player (Draw and Live draw)
 Pick **Move** (L) and drag a player to a new spot. He is lifted out of the frozen frame, the grass is patched where he stood, and he is scaled with depth if the pitch is calibrated (Live draw always is). Hold **Shift** while you grab him to leave a copy behind (also a tick-box in the effect panel). It needs the grass key, and turns it on automatically if it can. It works best on a player standing on grass: players touching each other can come out as one cut-out, and the patch is approximate near lines and shadows. Moved players are saved with the frame.
 
