@@ -59,6 +59,8 @@ main{display:flex;height:calc(100% - 64px)}
 body.focus header,body.focus aside,body.focus #sideOpen,body.focus #descBar{display:none!important}
 body.focus main{height:100%}
 body.focus #bFocus{background:var(--red);border-color:var(--red);color:#fff}
+body.bot-collapsed #timelineWrap,body.bot-collapsed #descBar,body.bot-collapsed #codeBar{display:none!important}
+#bBot{margin-left:auto;flex:none;width:38px;padding:8px 0;font-size:16px;line-height:1}
 body.side-collapsed aside{display:none}
 body.side-collapsed #sideOpen{display:flex}
 .tabs button.sidetog{flex:none;width:46px;font-size:18px;padding:8px 0}
@@ -475,6 +477,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
         <div class="prow"><span class="lbl">Colour</span><span class="swrow"><span class="swrow" id="pSw"></span><input type="color" id="pColor" title="Any colour"></span></div>
         <div class="prow"><span class="lbl">Size</span><span class="seg" id="pSize"><button data-w="S">S</button><button data-w="M">M</button><button data-w="L">L</button></span></div>
         <div class="prow"><span class="lbl">Opacity</span><input type="range" id="pOp" min="20" max="100"><span class="val" id="pOpV"></span></div>
+        <label class="pchk" id="pCopyRow"><input type="checkbox" id="pCopy"> Leave a copy where he was</label>
         <label class="pchk" id="pNumRow"><input type="checkbox" id="pNum"> Numbers above pointers</label>
         <label class="pchk frameonly"><input type="checkbox" id="pKeyed"> Keyed <span class="muted">· goes under players</span></label>
         <label class="pchk frameonly"><input type="checkbox" id="pFlat"> 2D <span class="muted">· flat on screen, not on the pitch</span></label>
@@ -549,6 +552,7 @@ table.stt tr.tot td{font-weight:700;border-top:1px solid #444}
       <span class="sep"></span>
       <span class="lbl">FPS</span>
       <select id="fps" title="Frame rate, used for frame stepping"><option>25</option><option>30</option><option>50</option><option>60</option></select>
+      <button id="bBot" title="Hide or show the timeline and hotkeys (B)">▾</button>
     </div>
     <div id="timelineWrap" class="nogame"><canvas id="tl"></canvas></div>
     <div id="descBar" class="nogame">
@@ -1121,6 +1125,9 @@ function setSide(collapsed) { document.body.classList.toggle('side-collapsed', c
 $('#sideClose').onclick = () => setSide(true);
 $('#sideOpen').onclick = () => setSide(false);
 if (store.get('mc.sideCollapsed', false)) document.body.classList.add('side-collapsed');
+function setBot(collapsed) { document.body.classList.toggle('bot-collapsed', collapsed); store.set('mc.botCollapsed', collapsed); $('#bBot').textContent = collapsed ? '▴' : '▾'; requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); dirtyTL = true; }); }
+$('#bBot').onclick = () => setBot(!document.body.classList.contains('bot-collapsed'));
+if (store.get('mc.botCollapsed', false)) { document.body.classList.add('bot-collapsed'); $('#bBot').textContent = '▴'; }
 
 /* ---------- frames list ---------- */
 function renderFrames() {
@@ -1318,12 +1325,14 @@ const FX = [
   {id: 'area', name: 'Area', key: 'x', mode: 'multi', ground: true, stay: true, hint: 'Click the corners. Enter closes it, Esc when done.'},
   {id: 'offside', name: 'Offside', key: 'o', mode: 'click', groundOnly: true, hint: 'Click the last defender\'s feet. Drag to adjust.'},
   {id: 'measure', name: 'Measure', key: 'm', mode: 'drag', groundOnly: true, hint: 'Drag between two spots on the pitch.'},
+  {id: 'lift', name: 'Move player', short: 'Move', key: 'l', mode: 'lift', only: 'frame', hint: 'Drag a player to a new spot. Hold Shift to leave a copy where he was. Needs the grass key.'},
   {id: 'mag', name: 'Magnifier', short: 'Magnify', key: 'g', mode: 'drag', only: 'frame', hint: 'Drag out from the spot to zoom in on. Size sets the zoom.'},
   {id: 'text', name: 'Label', key: 't', mode: 'click', hint: 'Click where the label goes, type, then Enter.'},
 ];
 const FX_BY = Object.fromEntries(FX.map(f => [f.id, f]));
 const ICON = {
   flight: '<path d="M4 27L27 27" stroke-dasharray="2 3.2" opacity=".55"/><path d="M5 25C8 6 21 4 25 20"/><path d="M28.5 26l-9-1.5 6.5-7.5z" fill="currentColor" stroke="none"/>',
+  lift: '<circle cx="9" cy="7.5" r="3" fill="currentColor" stroke="none"/><path d="M9 12v8.5M5 15h8M9 20.5l-3 6.5M9 20.5l3 6.5"/><g opacity=".5" stroke-dasharray="2 2.2"><circle cx="24" cy="7.5" r="3"/><path d="M24 12v8.5M20 15h8M24 20.5l-3 6.5M24 20.5l3 6.5"/></g>',
   select: '<path d="M9 4v21l5.5-5.5 4 8.5 3.2-1.5-4-8.4h7.8z" fill="currentColor" stroke="none"/>',
   pass: '<path d="M5 26L20 13"/><path d="M27 7l-3.5 11.5-8-8z" fill="currentColor" stroke="none"/>',
   run: '<path d="M5 26L20 13" stroke-dasharray="3.6 3"/><path d="M27 7l-3.5 11.5-8-8z" fill="currentColor" stroke="none"/>',
@@ -1488,7 +1497,7 @@ function conePoly(s, pl) {
 }
 const playerR = (s, W) => W * .0105 * ({S: .8, M: 1, L: 1.25}[s.w || 'M']) * (s.team === 'ball' ? .6 : 1);
 function drawBody(ctx, s, W, H, Hm) {
-  const t = s.type; if (t === 'text') return;
+  const t = s.type; if (t === 'text' || t === 'lift') return;
   const pl = plane(s, W, H, Hm), ww = pl.ww;
   ctx.save(); ctx.globalAlpha = s.op ?? 1; ctx.fillStyle = s.color; ctx.strokeStyle = s.color; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (!s.g) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = Math.max(2, ww * 1.2); }
@@ -1623,11 +1632,151 @@ function drawLabels(ctx, s, W, H, Hm) {
     drawTextBox(ctx, W, H, L);
   }
 }
+
+/* ---------- move a player (lift him out of the frozen frame, patch the grass, drag the cut-out) ---------- */
+const LIFT = new Map();
+function liftEntry(s) {
+  const key = (s.cut || '').length + ':' + (s.fillImg || '').length; let e = LIFT.get(s.id); if (e && e.key === key) return e;
+  e = {key, cut: null, fill: null, p: null}; LIFT.set(s.id, e);
+  const ld = u => new Promise(res => { if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
+  e.p = Promise.all([ld(s.cut), ld(s.fillImg)]).then(([c, f]) => { e.cut = c; e.fill = f; try { if (D.on) drawOverlay(); if (LV.on) lvDraw(); if (SH.on) SH.dirty = true; } catch (x) {} });
+  return e;
+}
+const liftReady = shapes => Promise.all((shapes || []).filter(s => s.type === 'lift').map(s => liftEntry(s).p));
+function liftGeom(s, W, H, Hm) { // where the cut-out is drawn: foot at the shape's point, scaled with depth when it sits on the pitch
+  const b = s.bb; let X, Y, k = 1;
+  if (s.g) {
+    if (!Hm) return null; const q = proj(Hm, s.pts[0].x, s.pts[0].y); if (!(q.w > 1e-3)) return null; X = q.u * W; Y = q.v * H;
+    const ppm = m => { const l = proj(Hm, m.x - .5, m.y), r = proj(Hm, m.x + .5, m.y); return Math.hypot((r.u - l.u) * W, (r.v - l.v) * H); };
+    const a = ppm(s.pts[0]), o = ppm(s.from); if (a > 0 && o > 0) k = clamp(a / o, .35, 3);
+  } else { X = s.pts[0].x * W; Y = s.pts[0].y * H; }
+  const w = b.w * W * k, h = b.h * H * k; return {x: X - w / 2, y: Y - h, w, h, k, X, Y};
+}
+function drawLiftFill(ctx, s, W, H) { // the grass that covers the spot he left
+  if (s.copy) return; const e = liftEntry(s); if (!e.fill) return; const f = s.fb;
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(e.fill, f.x * W, f.y * H, f.w * W, f.h * H); ctx.restore();
+}
+function drawLiftBody(ctx, s, W, H, Hm) {
+  const e = liftEntry(s), g = liftGeom(s, W, H, Hm); if (!e.cut || !g) return;
+  ctx.save(); ctx.globalAlpha = s.op ?? 1; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(e.cut, g.x, g.y, g.w, g.h); ctx.restore();
+}
+function liftMask(maskCv, lifts, W, H, Hm) { // keyed effects: grass again where he was, and hidden under him where he is now
+  const c = paint.m2 || (paint.m2 = document.createElement('canvas')); c.width = maskCv.width; c.height = maskCv.height;
+  const x = c.getContext('2d'), kx = c.width / W, ky = c.height / H; x.drawImage(maskCv, 0, 0);
+  for (const s of lifts) { const e = liftEntry(s); if (!s.copy && e.fill) { const f = s.fb; x.drawImage(e.fill, f.x * c.width, f.y * c.height, f.w * c.width, f.h * c.height); } }
+  x.globalCompositeOperation = 'destination-out';
+  for (const s of lifts) { const e = liftEntry(s), g = liftGeom(s, W, H, Hm); if (e.cut && g) x.drawImage(e.cut, g.x * kx, g.y * ky, g.w * kx, g.h * ky); }
+  x.globalCompositeOperation = 'source-over'; return c;
+}
+const _lpx = document.createElement('canvas'); _lpx.width = _lpx.height = 1; const _lpc = _lpx.getContext('2d', {willReadFrequently: true});
+function liftAlphaAt(s, u, v) {
+  const e = liftEntry(s); if (!e.cut) return 255; const iw = e.cut.width, ih = e.cut.height; _lpc.clearRect(0, 0, 1, 1);
+  _lpc.drawImage(e.cut, clamp(Math.floor(u * iw), 0, iw - 1), clamp(Math.floor(v * ih), 0, ih - 1), 1, 1, 0, 0, 1, 1); return _lpc.getImageData(0, 0, 1, 1).data[3];
+}
+// square-window erosion / dilation on a 0/1 array
+function morph(a, w, h, r, erode) {
+  const need = erode ? 2 * r + 1 : 1, t = new Uint8Array(w * h), o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) { let c = 0; const row = y * w; for (let x = 0; x <= r && x < w; x++) c += a[row + x];
+    for (let x = 0; x < w; x++) { t[row + x] = c >= need ? 1 : 0; const add = x + r + 1, rem = x - r; if (add < w) c += a[row + add]; if (rem >= 0) c -= a[row + rem]; } }
+  for (let x = 0; x < w; x++) { let c = 0; for (let y = 0; y <= r && y < h; y++) c += t[y * w + x];
+    for (let y = 0; y < h; y++) { o[y * w + x] = c >= need ? 1 : 0; const add = y + r + 1, rem = y - r; if (add < h) c += t[add * w + x]; if (rem >= 0) c -= t[rem * w + x]; } }
+  return o;
+}
+function floodFrom(ok, w, h, seeds) { // 8-connected region of ok pixels reachable from the seeds
+  const out = new Uint8Array(w * h), st = []; for (const i of seeds) if (ok[i] && !out[i]) { out[i] = 1; st.push(i); }
+  while (st.length) { const i = st.pop(), x = i % w, y = (i / w) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (ok[j] && !out[j]) { out[j] = 1; st.push(j); } } }
+  return out;
+}
+// S: {img, mask (alpha = how grassy), vid}. p: where he was clicked (0..1). opt: {Hm, Hi} when the pitch is calibrated. Returns a 'lift' shape or null
+function liftBuild(S, p, opt) {
+  const {img, mask, vid} = S, w = img.width, h = img.height, md = mask.data, id = img.data;
+  const cx = clamp(Math.round(p.x * (w - 1)), 0, w - 1), cy = clamp(Math.round(p.y * (h - 1)), 0, h - 1);
+  let ppm = 0; // frame pixels per metre here
+  if (opt.Hm && opt.Hi) { const m = unproj(opt.Hi, p.x, p.y); if (isFinite(m.x) && isFinite(m.y) && Math.abs(m.x) < 400 && Math.abs(m.y) < 400) { const l = proj(opt.Hm, m.x - .5, m.y), r = proj(opt.Hm, m.x + .5, m.y); ppm = Math.hypot((r.u - l.u) * w, (r.v - l.v) * h); } }
+  if (!(ppm > 3 && ppm < 200)) ppm = h / 36;
+  const rw = Math.round(clamp(1.2 * ppm, 28, w / 3)), rh = Math.round(clamp(2.2 * ppm, 40, h / 2)); // search window around the click
+  const x0 = Math.max(0, cx - rw), y0 = Math.max(0, cy - rh), x1 = Math.min(w - 1, cx + rw), y1 = Math.min(h - 1, cy + rh), W2 = x1 - x0 + 1, H2 = y1 - y0 + 1;
+  const ng = new Uint8Array(W2 * H2); // not grass
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) ng[y * W2 + x] = md[((y0 + y) * w + x0 + x) * 4 + 3] < 110 ? 1 : 0;
+  const lx = cx - x0, ly = cy - y0, r = clamp(Math.round(.06 * ppm), 1, 5);
+  const nearest = (a, R) => { let best = -1, bd = 1e9; for (let y = Math.max(0, ly - R); y <= Math.min(H2 - 1, ly + R); y++) for (let x = Math.max(0, lx - R); x <= Math.min(W2 - 1, lx + R); x++) if (a[y * W2 + x]) { const d = (x - lx) ** 2 + (y - ly) ** 2; if (d < bd) { bd = d; best = y * W2 + x; } } return best; };
+  const bbox = a => { let X0 = 1e9, Y0 = 1e9, X1 = -1, Y1 = -1; for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (a[y * W2 + x]) { if (x < X0) X0 = x; if (x > X1) X1 = x; if (y < Y0) Y0 = y; if (y > Y1) Y1 = y; } return X1 < 0 ? null : {X0, Y0, X1, Y1}; };
+  let blob = null, bb = null;
+  for (let rr = r; rr <= r + 2 && !blob; rr += 2) {
+    const core = morph(ng, W2, H2, rr, true), seed = nearest(core, Math.max(6, 3 * rr + 2));
+    let b;
+    if (seed >= 0) {
+      const cb = floodFrom(core, W2, H2, [seed]), c = bbox(cb), ex = {l: c.X0 - Math.round(.5 * ppm), r: c.X1 + Math.round(.5 * ppm), t: c.Y0 - Math.round(.45 * ppm), b: c.Y1 + Math.round(1.1 * ppm)}, lat = Math.round(.3 * ppm);
+      const ok = new Uint8Array(W2 * H2);
+      for (let y = Math.max(0, ex.t); y <= Math.min(H2 - 1, ex.b); y++) for (let x = Math.max(0, ex.l); x <= Math.min(W2 - 1, ex.r); x++) {
+        const i = y * W2 + x; if (!ng[i]) continue;
+        if (!cb[i] && (x < c.X0 - lat || x > c.X1 + lat)) { const q = ((y0 + y) * w + x0 + x) * 4, [, sa, v] = rgb2hsv(id[q], id[q + 1], id[q + 2]); if (sa < .3 && v > .6) continue; } // a pitch line running past his legs
+        ok[i] = 1;
+      }
+      const seeds = []; for (let i = 0; i < cb.length; i++) if (cb[i]) seeds.push(i);
+      b = floodFrom(ok, W2, H2, seeds);
+    } else { const sd = nearest(ng, 7); if (sd < 0) return null; b = floodFrom(ng, W2, H2, [sd]); }
+    const bx = bbox(b); if (!bx) continue;
+    if (bx.X1 - bx.X0 + 1 > 1.7 * ppm || bx.Y1 - bx.Y0 + 1 > 2.5 * ppm) { if (rr + 2 > r + 2) { // still too big (boards, a crowd of players): keep the part near the click
+        const clip = new Uint8Array(W2 * H2); for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (b[y * W2 + x] && Math.abs(x - lx) <= .6 * ppm && Math.abs(y - ly) <= 1.1 * ppm) clip[y * W2 + x] = 1;
+        const sd = nearest(clip, 8); if (sd < 0) return null; blob = floodFrom(clip, W2, H2, [sd]); bb = bbox(blob); }
+      continue; }
+    blob = b; bb = bx;
+  }
+  if (!blob) { // the loop ended without a fit: take the clipped version
+    const sd = nearest(ng, 7); if (sd < 0) return null; const clip = new Uint8Array(W2 * H2);
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (ng[y * W2 + x] && Math.abs(x - lx) <= .6 * ppm && Math.abs(y - ly) <= 1.1 * ppm) clip[y * W2 + x] = 1;
+    const s2 = nearest(clip, 8); if (s2 < 0) return null; blob = floodFrom(clip, W2, H2, [s2]); bb = bbox(blob);
+  }
+  if (!bb || (bb.X1 - bb.X0 + 1) * (bb.Y1 - bb.Y0 + 1) < 12) return null;
+  // ---- cut-out: the blob's pixels from the full-size frame, with soft edges
+  const pad = 2, bx0 = Math.max(0, bb.X0 - pad), by0 = Math.max(0, bb.Y0 - pad), bx1 = Math.min(W2 - 1, bb.X1 + pad), by1 = Math.min(H2 - 1, bb.Y1 + pad), bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+  const ring = morph(blob, W2, H2, 1, false), A = new ImageData(bw, bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = (by0 + y) * W2 + bx0 + x, o = (y * bw + x) * 4; A.data[o + 3] = blob[i] ? 255 : ring[i] ? 120 : 0; }
+  const acv = putCv(document.createElement('canvas'), A), vw = vid.videoWidth || vid.width, vh = vid.videoHeight || vid.height, sx = vw / w, sy = vh / h;
+  const cap = Math.min(1, 320 / Math.max(bw * sx, bh * sy)), cut = document.createElement('canvas'); cut.width = Math.max(2, Math.round(bw * sx * cap)); cut.height = Math.max(2, Math.round(bh * sy * cap));
+  const cc = cut.getContext('2d'); cc.imageSmoothingQuality = 'high'; cc.drawImage(vid, (x0 + bx0) * sx, (y0 + by0) * sy, bw * sx, bh * sy, 0, 0, cut.width, cut.height);
+  cc.globalCompositeOperation = 'destination-in'; cc.drawImage(acv, 0, 0, cut.width, cut.height);
+  // ---- patch: grass copied in from either side and from above and below, where he was
+  const hole = morph(blob, W2, H2, r + 2, false), hb = bbox(hole), hx0 = Math.max(0, hb.X0 - 2), hy0 = Math.max(0, hb.Y0 - 2), hx1 = Math.min(W2 - 1, hb.X1 + 2), hy1 = Math.min(H2 - 1, hb.Y1 + 2), fw = hx1 - hx0 + 1, fh = hy1 - hy0 + 1;
+  const inHole = (x, y) => x >= 0 && y >= 0 && x < W2 && y < H2 && hole[y * W2 + x] === 1;
+  let gr = 0, gg = 0, gb = 0, gn = 0; for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { if (hole[y * W2 + x]) continue; const q = ((y0 + y) * w + x0 + x) * 4; if (md[q + 3] > 240) { gr += id[q]; gg += id[q + 1]; gb += id[q + 2]; gn++; } }
+  const gm = gn ? [gr / gn, gg / gn, gb / gn] : [60, 120, 50];
+  const grassAt = (x, y) => { // a clean grass pixel of the frame (x, y in window coordinates), or null
+    if (x < -x0 || y < -y0 || x0 + x >= w || y0 + y >= h || inHole(x, y)) return null; const q = ((y0 + y) * w + x0 + x) * 4; return md[q + 3] > 200 ? [id[q], id[q + 1], id[q + 2]] : null; };
+  const ref = (x, y, dx, dy) => { let n = 0, c = [0, 0, 0]; for (let k = 1; k <= 16 && n < 3; k++) { const g = grassAt(x + dx * k, y + dy * k); if (g) { c[0] += g[0]; c[1] += g[1]; c[2] += g[2]; n++; } } return n ? c.map(v => v / n) : null; };
+  const mix = (a, b, t) => a && b ? a.map((v, i) => v + (b[i] - v) * t) : a || b || gm;
+  const F = new ImageData(fw, fh), ringH = morph(hole, W2, H2, 2, false);
+  for (let y = hy0; y <= hy1; y++) for (let x = hx0; x <= hx1; x++) {
+    const o = ((y - hy0) * fw + (x - hx0)) * 4, inH = inHole(x, y);
+    if (!inH && !ringH[y * W2 + x]) continue;
+    let a = x, b = x; while (inHole(a - 1, y)) a--; while (inHole(b + 1, y)) b++;
+    const rowC = mix(ref(a, y, -1, 0), ref(b, y, 1, 0), (x - a + 1) / (b - a + 2));
+    let t = y, u = y; while (inHole(x, t - 1)) t--; while (inHole(x, u + 1)) u++;
+    const colC = mix(ref(x, t, 0, -1), ref(x, u, 0, 1), (y - t + 1) / (u - t + 2));
+    const n = (Math.random() - .5) * 6;
+    for (let k = 0; k < 3; k++) F.data[o + k] = clamp((rowC[k] + colC[k]) / 2 + n, 0, 255);
+    F.data[o + 3] = inH ? 255 : 120;
+  }
+  const fcv = putCv(document.createElement('canvas'), F);
+  // ---- where he stands, on the pitch if we can tell
+  const fN = {x: (x0 + bx0 + bw / 2) / w, y: (y0 + by0 + bh) / h};
+  let g = false, pos = fN;
+  if (opt.Hi) { const m = unproj(opt.Hi, fN.x, fN.y); if (isFinite(m.x) && isFinite(m.y) && Math.abs(m.x) < 400 && Math.abs(m.y) < 400) { g = true; pos = {x: m.x, y: m.y}; } }
+  const shp = {id: uid(), type: 'lift', pts: [{...pos}], from: {...pos}, g, color: '#FFFFFF', w: 'M', op: 1, keyed: false, copy: false,
+    bb: {x: (x0 + bx0) / w, y: (y0 + by0) / h, w: bw / w, h: bh / h}, fb: {x: (x0 + hx0) / w, y: (y0 + hy0) / h, w: fw / w, h: fh / h},
+    cut: cut.toDataURL('image/webp', .92), fillImg: fcv.toDataURL('image/webp', .85)};
+  LIFT.set(shp.id, {key: shp.cut.length + ':' + shp.fillImg.length, cut, fill: fcv, p: Promise.resolve()});
+  return shp;
+}
 // draws every effect: spot dimming, keyed effects (masked by the grass key), unkeyed effects, then labels
 function paint(ctx, W, H, shapes, Hm, maskCv, dpr) {
   const cw = ctx.canvas.width, ch = ctx.canvas.height, vis = shapes.filter(s => !s.g || Hm);
   PN = new Map(); let n = 0; vis.forEach(s => { if (s.type === 'pointer') PN.set(s.id, ++n); });
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const lifts = vis.filter(s => s.type === 'lift'); lifts.forEach(s => drawLiftFill(ctx, s, W, H));
+  if (lifts.length && maskCv) maskCv = liftMask(maskCv, lifts, W, H, Hm);
   const keyed = vis.filter(s => s.keyed && !TOPFX.has(s.type));
   if (keyed.length && maskCv) {
     if (!paint.layer) paint.layer = document.createElement('canvas');
@@ -1638,7 +1787,8 @@ function paint(ctx, W, H, shapes, Hm, maskCv, dpr) {
     lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(maskCv, 0, 0, cw, ch); lx.globalCompositeOperation = 'source-over';
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   } else keyed.forEach(s => drawBody(ctx, s, W, H, Hm));
-  vis.filter(s => !s.keyed && !TOPFX.has(s.type)).forEach(s => drawBody(ctx, s, W, H, Hm));
+  lifts.forEach(s => drawLiftBody(ctx, s, W, H, Hm));
+  vis.filter(s => !s.keyed && !TOPFX.has(s.type) && s.type !== 'lift').forEach(s => drawBody(ctx, s, W, H, Hm));
   vis.filter(s => s.type === 'spot').forEach(s => drawBeam(ctx, s, W, H, Hm));
   vis.filter(s => s.type === 'mag').forEach(s => drawMag(ctx, s, W, H));
   vis.filter(s => s.type === 'player' && s.team !== 'ball').forEach(s => drawPlayer(ctx, s, W, H, Hm));
@@ -1691,7 +1841,7 @@ function drawOverlay() {
   }
 }
 function handlesOf(s, W, H, Hm) {
-  if (!s || s.type === 'text' || s.type === 'pen' || s.type === 'player' || (s.g && !Hm)) return [];
+  if (!s || s.type === 'text' || s.type === 'pen' || s.type === 'player' || s.type === 'lift' || (s.g && !Hm)) return [];
   if (s.free) { const n = s.pts.length - 1; return [0, n].map(i => ({i, ...(s.g ? (q => ({x: q.u * W, y: q.v * H}))(proj(Hm, s.pts[i].x, s.pts[i].y)) : {x: s.pts[i].x * W, y: s.pts[i].y * H})})); }
   return s.pts.map((m, i) => ({i, ...(s.g ? (q => ({x: q.u * W, y: q.v * H}))(proj(Hm, m.x, m.y)) : {x: m.x * W, y: m.y * H})}));
 }
@@ -1699,6 +1849,8 @@ function drawSelection(ctx, W, H, s, Hm) {
   ctx.save();
   if (s.type === 'text') {
     const b = textBox(ctx, W, H, s); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+  } else if (s.type === 'lift') {
+    const g = liftGeom(s, W, H, Hm); if (g) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.strokeRect(g.x - 2, g.y - 2, g.w + 4, g.h + 4); }
   } else {
     const hs = handlesOf(s, W, H, Hm);
     if (s.type === 'curve' && hs.length === 3) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hs[0].x, hs[0].y); ctx.lineTo(hs[2].x, hs[2].y); ctx.lineTo(hs[1].x, hs[1].y); ctx.stroke(); ctx.setLineDash([]); }
@@ -1715,6 +1867,7 @@ function outlinePx(s, W, H, Hm) {
   }
   if (s.type === 'zone') { const a = pl.P(s.pts[0]), b = pl.P(s.pts[1]); return {closed: true, pts: [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(J)}; }
   if (s.type === 'area') return {closed: s.pts.length > 2, pts: s.pts.map(pl.P).map(J)};
+  if (s.type === 'lift') { const g = liftGeom(s, W, H, Hm); return g ? {closed: true, pts: [[g.x, g.y], [g.x + g.w, g.y], [g.x + g.w, g.y + g.h], [g.x, g.y + g.h]]} : {closed: false, pts: [[NaN, NaN]]}; }
   if (s.type === 'pointer') return {closed: true, pts: pointerTri(s, W, H, Hm)};
   if (s.type === 'flight') { const f = flightGeom(s, W, H, Hm); return f ? {closed: true, pts: f.arc.concat(f.gnd.slice().reverse())} : {closed: false, pts: [[NaN, NaN]]}; }
   if (s.type === 'mag') { const c = [s.pts[0].x * W, s.pts[0].y * H]; return {closed: true, pts: circ(c, Math.hypot((s.pts[1].x - s.pts[0].x) * W, (s.pts[1].y - s.pts[0].y) * H), 48)}; }
@@ -1726,6 +1879,7 @@ function shapeHit(s, p, W, H, Hm) {
   if (s.g && !Hm) return false;
   const P = [p.x * W, p.y * H];
   if (s.type === 'text') { const b = textBox(dctx, W, H, s); return P[0] >= b.x && P[0] <= b.x + b.w && P[1] >= b.y && P[1] <= b.y + b.h; }
+  if (s.type === 'lift') { const g = liftGeom(s, W, H, Hm); if (!g) return false; const x = P[0] - g.x, y = P[1] - g.y; return x >= 0 && y >= 0 && x <= g.w && y <= g.h && liftAlphaAt(s, x / g.w, y / g.h) > 40; }
   if (s.type === 'measure') { const L = measureLabel(s, W, H, Hm); if (Math.hypot(P[0] - L.mid[0], P[1] - L.mid[1] + H * .03) < H * .03) return true; }
   const o = outlinePx(s, W, H, Hm), q = o.pts, tol = Math.max(9, lw(s, H));
   if (q.some(a => !isFinite(a[0]))) return false;
@@ -1985,12 +2139,13 @@ function renderProps() {
   $$('#pSize button').forEach(b => b.classList.toggle('on', b.dataset.w === (src.w || 'M')));
   $('#pOp').value = Math.round((src.op ?? 1) * 100); $('#pOpV').textContent = $('#pOp').value + '%';
   const noKey = type === 'text' || type === 'pointer' && !s;
-  $('#pKeyed').checked = s ? !!s.keyed : D.def.keyed; $('#pKeyed').disabled = type === 'text';
+  $('#pKeyed').checked = s ? !!s.keyed : D.def.keyed; $('#pKeyed').disabled = type === 'text' || type === 'lift';
   $('#pFlat').checked = s ? !s.g : (D.def.flat || !hasCal());
-  $('#pFlat').disabled = !hasCal() || !!fx.groundOnly || type === 'text';
+  $('#pFlat').disabled = !hasCal() || !!fx.groundOnly || type === 'text' || type === 'lift';
   const tx = s?.type === 'text' || s?.type === 'player';
   $('#pTextRow').style.display = tx ? '' : 'none'; $('#pTextLbl').textContent = s?.type === 'player' ? 'Label' : 'Text';
   if (tx && document.activeElement !== $('#pText')) $('#pText').value = (s.type === 'player' ? s.label : s.text) || '';
+  $('#pCopyRow').style.display = s?.type === 'lift' ? '' : 'none'; $('#pCopy').checked = !!s?.copy;
   $('#pNumRow').style.display = type === 'pointer' ? '' : 'none'; $('#pNum').checked = s ? !!s.num : D.def.num;
   $('#pDel').style.display = s ? '' : 'none';
   const hidden = hasCal() ? 0 : D.shapes.filter(x => x.g).length;
@@ -2027,6 +2182,7 @@ $('#pKeyed').addEventListener('change', e => setProp('keyed', e.target.checked))
 $('#pFlat').addEventListener('change', e => setProp('flat', e.target.checked));
 $('#pText').addEventListener('change', e => { const v = e.target.value.trim(), s = D.shapes[D.sel]; if (s?.type === 'player') setProp('label', v); else if (v) setProp('text', v); });
 $('#pNum').addEventListener('change', e => setProp('num', e.target.checked));
+$('#pCopy').addEventListener('change', e => { const s = D.shapes[D.sel]; if (s?.type === 'lift') { snapshot(); s.copy = e.target.checked; drawOverlay(); } });
 $('#pText').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); });
 $('#pDel').onclick = deleteSel;
 $('#fxGrid').addEventListener('click', e => { const b = e.target.closest('.fx'); if (b) setTool(b.dataset.fx); });
@@ -2105,6 +2261,14 @@ function curveCtrl(s) {
   const c = V.add(V.mul(V.add(a, b), .5), V.mul(n, s.g ? -.22 : -.22));
   return {x: c[0] / sx, y: c[1] / sy};
 }
+function liftStart(e, p) {
+  if (!video.videoWidth) return;
+  ensureAna(); if (!D.key.samples.length) { if (!autoKey()) return; D.key.on = true; keyChanged(); }
+  const s = liftBuild({img: K.img, mask: buildMask(K.img, D.key, 'mask'), vid: video}, p, {Hm: curHm(), Hi: hasCal() ? D.cc.Hi : null});
+  if (!s) { toast('No player there. Click on the player, on the grass'); return; }
+  s.copy = !!e.shiftKey; snapshot(); D.shapes.push(s); D.sel = D.shapes.length - 1;
+  D.drag = {mode: 'lift', last: planePt(s.g, p), start: {...s.pts[0]}}; dc.setPointerCapture(e.pointerId); renderProps(); drawOverlay();
+}
 function startHandle(e, h) {
   snapshot(); D.drag = {mode: 'handle', h, last: planePt(D.shapes[D.sel].g, pt(e)), before: D.undo[D.undo.length - 1]};
   dc.setPointerCapture(e.pointerId); renderProps(); drawOverlay();
@@ -2137,6 +2301,7 @@ dc.addEventListener('pointerdown', e => {
   }
   if (D.tool === 'text') { const i = hitShape(p); if (i >= 0 && D.shapes[i].type === 'text') showTextInput(D.shapes[i].pts[0], i); else showTextInput(p, -1); return; }
   const fx = FX_BY[D.tool];
+  if (D.tool === 'lift') return liftStart(e, p);
   if (fx.groundOnly && !hasCal()) { toast(`${fx.name} needs the pitch calibrated first (P)`); return; }
   const g = D.tool === 'mag' ? false : !!(fx.groundOnly || fx.only === 'board' || (fx.ground && hasCal() && !D.def.flat));
   const m = planePt(g, p);
@@ -2171,7 +2336,7 @@ dc.addEventListener('pointermove', e => {
     const h = D.drag.h;
     if ((s.type === 'ring' || s.type === 'spot') && h === 0) { const dx = m.x - s.pts[0].x, dy = m.y - s.pts[0].y; s.pts = s.pts.map(q => ({x: q.x + dx, y: q.y + dy})); }
     else s.pts[h] = m;
-  } else if (D.drag.mode === 'move') {
+  } else if (D.drag.mode === 'move' || D.drag.mode === 'lift') {
     const dx = m.x - D.drag.last.x, dy = m.y - D.drag.last.y; D.drag.last = m;
     s.pts = s.pts.map(q => ({x: q.x + dx, y: q.y + dy}));
   }
@@ -2182,13 +2347,16 @@ dc.addEventListener('pointerup', () => {
   const mode = D.drag.mode;
   if (mode === 'calpt') { D.drag = null; afterCalChange(); return; }
   const s = D.shapes[D.sel];
-  if (mode === 'create' && s) {
+  if (mode === 'lift' && s) {
+    const a = D.drag.start, b = s.pts[0], px = s.g ? (m => gp(m, content.w, content.h)) : (m => ({x: m.x * content.w, y: m.y * content.h})), A = px(a), B = px(b);
+    if (Math.hypot(A.x - B.x, A.y - B.y) < 6) { D.shapes.splice(D.sel, 1); D.undo.pop(); D.sel = -1; toast('Drag the player to where he should stand'); }
+  } else if (mode === 'create' && s) {
     const hs = handlesOf(s, content.w, content.h, curHm());
     if (hs.length < 2 || Math.hypot(hs[0].x - hs[1].x, hs[0].y - hs[1].y) < 6) { D.shapes.splice(D.sel, 1); D.undo.pop(); D.sel = -1; }
   } else if (mode === 'free' && s && s.pts.length < 2) { D.shapes.splice(D.sel, 1); D.undo.pop(); D.sel = -1; }
   else if ((mode === 'handle' || mode === 'move') && D.drag.before === JSON.stringify(D.shapes)) D.undo.pop();
   D.drag = null;
-  if (mode === 'create' || mode === 'place' || mode === 'free') { if (FX_BY[D.tool]?.stay) D.sel = -1; else if (D.sel >= 0) setTool('select'); }
+  if (mode === 'create' || mode === 'place' || mode === 'free' || mode === 'lift') { if (FX_BY[D.tool]?.stay) D.sel = -1; else if (D.sel >= 0) setTool('select'); }
   renderProps(); drawOverlay();
 });
 dc.addEventListener('dblclick', e => {
@@ -2240,6 +2408,7 @@ function composeOn(src, fr) {
   return c;
 }
 async function composeFrame(fr) {
+  await liftReady(fr.shapes);
   try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
   return composeOn(video, fr);
 }
@@ -2703,6 +2872,7 @@ async function frameComposite(ref) {
   const img = await loadImg(imgKey('frame', ref.game, f.id));
   if (!img) return {err: 'No picture saved for this frame yet', sub: 'Open that game, open the frame in draw mode and press Save', f};
   try { await document.fonts.load('700 40px "Barlow Condensed"'); } catch (e) {}
+  await liftReady(f.shapes);
   const c = composeOn(img, f); COMP.set(ck, c); return {comp: c, f};
 }
 async function assetsFor(s) {
@@ -3292,6 +3462,7 @@ async function setupClip(s, tok, interactive) {
   if (showVideo.src !== url) { showVideo.src = url; await once(showVideo, 'loadedmetadata'); if (tok !== SH.tok) return; }
   showVideo.playbackRate = s.speed || 1; showVideo.muted = s.sound === false;
   SH.fq = s.freeze !== false ? gd.frames.filter(f => f.t >= c.start - .01 && f.t <= c.end).sort((a, b) => a.t - b.t) : []; SH.fi = 0;
+  await liftReady(SH.fq.flatMap(f => f.shapes || [])); if (tok !== SH.tok) return;
   showVideo.currentTime = c.start; await once(showVideo, 'seeked'); if (tok !== SH.tok) return;
   SH.clip = {c, s}; SH.live = true; showVideo.style.visibility = 'visible'; SH.dirty = true;
   showVideo.play().catch(() => {});
@@ -3394,12 +3565,12 @@ $('#show').addEventListener('contextmenu', e => { e.preventDefault(); if (LV.on)
 // default "Cam 1": a wide camera on the halfway line, about 14 m back and 8 m up. Fitted to a real match frame
 const HCAM1 = [0.5658435402443532, -0.29987845774201577, -0.09413571725657102, 0, -0.0880713789756193, 0.31591401531571145, 0, -0.5997569154840323, 1];
 const LV = {sel: null, on: false, ctx: 'clip', tool: 'pass', shapes: [], drag: null, color: '#FFD60A', keyOn: true, grab: false, adj: false, base: HCAM1, ang: 0, Hm: HCAM1, Hi: inv3(HCAM1), maskCv: null, img: null, samples: [], rect: null, wasPlaying: false, src: 'Cam 1', side: 'right', msgT: 0, multi: null, hover: null};
-const LV_TOOLS = ['select', 'pass', 'flight', 'curve', 'pointer', 'ring', 'link', 'area', 'text'];
-const LV_META = {select: ['Select', 'V'], pass: ['Pass', 'A'], flight: ['Ball flight', 'R'], curve: ['Curved arrow', 'U'], pointer: ['Pointer', 'H'], ring: ['Ring', 'C'], link: ['Player link', 'J'], area: ['Area', 'X'], text: ['Label', 'T']};
+const LV_TOOLS = ['select', 'pass', 'flight', 'curve', 'pointer', 'ring', 'link', 'area', 'lift', 'text'];
+const LV_META = {select: ['Select', 'V'], pass: ['Pass', 'A'], flight: ['Ball flight', 'R'], curve: ['Curved arrow', 'U'], pointer: ['Pointer', 'H'], ring: ['Ring', 'C'], link: ['Player link', 'J'], area: ['Area', 'X'], lift: ['Move player', 'L'], text: ['Label', 'T']};
 const LV_NOKEY = new Set(['text', 'pointer', 'flight']);
 let LV_COLORS = ['#FFD60A', '#FFFFFF', '#000000', '#E3001B', '#1F6FEB'];
-const LV_HINT = {select: 'Click an effect to move or reshape it', pass: 'Drag from the passer to the target', flight: 'Drag from the kicker to where the ball lands', curve: 'Draw the path you want the arrow to take', pointer: 'Click each player\'s head', ring: 'Drag out from the player\'s feet', link: 'Click each player in turn, Enter to finish', area: 'Click each corner, Enter to close', text: 'Click where the label goes'};
-const LV_KEYS = {v: 'select', a: 'pass', r: 'flight', u: 'curve', h: 'pointer', c: 'ring', j: 'link', x: 'area', t: 'text'};
+const LV_HINT = {select: 'Click an effect to move or reshape it', pass: 'Drag from the passer to the target', flight: 'Drag from the kicker to where the ball lands', curve: 'Draw the path you want the arrow to take', pointer: 'Click each player\'s head', ring: 'Drag out from the player\'s feet', link: 'Click each player in turn, Enter to finish', area: 'Click each corner, Enter to close', lift: 'Drag a player to a new spot. Shift leaves a copy behind', text: 'Click where the label goes'};
+const LV_KEYS = {v: 'select', a: 'pass', r: 'flight', u: 'curve', h: 'pointer', c: 'ring', j: 'link', x: 'area', l: 'lift', t: 'text'};
 const LV_MULTI = new Set(['link', 'area']);
 const lvCv = $('#lvCv');
 function lvMsg(t, ms = 2600) { const m = $('#lvMsg'); m.textContent = t; clearTimeout(LV.msgT); if (ms) LV.msgT = setTimeout(() => { if (LV.on) m.textContent = lvIdle(); }, ms); }
@@ -3447,14 +3618,14 @@ function lvBuildKey(pickAt) {
   if (pickAt) LV.samples = [sampleAt(LV.img, pickAt.x, pickAt.y)];
   else if (!LV.samples.length) LV.samples = autoSamples(LV.img);
   if (!LV.samples.length) { LV.maskCv = null; lvMsg('No grass found. Press G, then click the grass'); return; }
-  LV.maskCv = putCv(LV.maskCv || document.createElement('canvas'), buildMask(LV.img, {...defaultKey(), on: true, samples: LV.samples}, 'mask'));
+  LV.maskData = buildMask(LV.img, {...defaultKey(), on: true, samples: LV.samples}, 'mask'); LV.maskCv = putCv(LV.maskCv || document.createElement('canvas'), LV.maskData);
 }
 const LV_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 function lvBar() {
   const b = $('#lvBar'), board = LV.ctx === 'board';
   const tb = id => `<button data-t="${id}" class="${LV.tool === id ? 'on' : ''}" title="${LV_META[id][0]} (${LV_META[id][1]})">${svgIcon(id)}</button>`;
   b.className = LV.side === 'left' ? 'left' : '';
-  b.innerHTML = LV_TOOLS.map(tb).join('') + '<div class="sep"></div>' +
+  b.innerHTML = LV_TOOLS.filter(t => !(board && t === 'lift')).map(tb).join('') + '<div class="sep"></div>' +
     `<button data-a="color" title="Colour (Q)"><span class="sw" style="background:${LV.color}"></span></button>` +
     (board ? '' : `<button data-a="key" class="${LV.keyOn ? 'on' : 'off'}" title="Marks go under the players (K)">KEY</button><button data-a="grab" class="${LV.grab ? 'on' : ''}" title="Click grass to re-sample the key (G)">GRAB</button><button data-a="adj" class="${LV.adj ? 'on' : ''}" title="Turn the pitch to match the camera angle: drag sideways or scroll (M)">GRID</button>`) +
     `<div class="sep"></div><button data-a="undo" title="Undo (Backspace or right-click)">↶</button><button data-a="clear" title="Clear all marks (Delete)">${LV_TRASH}</button><button data-a="side" title="Move this bar to the other side">⇆</button><button data-a="done" title="Finish live draw (Esc)">✕</button>`;
@@ -3492,7 +3663,7 @@ async function lvEnter() {
   const s = SH.slides[SH.i]; if (!s || SH.black) return;
   if (s.type !== 'clip' && s.type !== 'board') { lvMsg2('Live draw works on clips and boards'); return; }
   if (SH.anim) { SH.phase = SH.anim.to; SH.anim = null; SH.dirty = true; updateCount(); }
-  LV.shapes = []; LV.sel = null; LV.grab = false; LV.adj = false; LV.ang = 0; LV.maskCv = null; LV.img = null; LV.samples = []; LV.drag = null; LV.multi = null; LV.hover = null;
+  LV.shapes = []; LV.sel = null; LV.grab = false; LV.adj = false; LV.ang = 0; LV.maskCv = null; LV.maskData = null; LV.img = null; LV.samples = []; LV.drag = null; LV.multi = null; LV.hover = null;
   if (s.type === 'clip') {
     if (!SH.live || !SH.clip || !showVideo.videoWidth) { lvMsg2('Wait for the clip to load first'); return; }
     LV.ctx = 'clip'; LV.wasPlaying = !showVideo.paused && !SH.frozen; showVideo.pause();
@@ -3502,7 +3673,7 @@ async function lvEnter() {
     if (cc?.ok && cc.rms < 15) { LV.base = cc.Hm; LV.src = 'your calibrated frame'; if (f.key?.samples?.length) LV.samples = normKey(f.key).samples; }
     else { LV.base = HCAM1; LV.src = 'Cam 1'; }
   } else { LV.ctx = 'board'; LV.base = BHm; LV.src = 'board'; }
-  if (!LV_TOOLS.includes(LV.tool) || LV.tool === 'select') LV.tool = 'pass'; lvCv.style.cursor = 'crosshair';
+  if (!LV_TOOLS.includes(LV.tool) || LV.tool === 'select' || (LV.tool === 'lift' && LV.ctx === 'board')) LV.tool = 'pass'; lvCv.style.cursor = 'crosshair';
   LV.on = true; lvRefreshHm(); $('#show').classList.add('live');
   lvLayout(); if (LV.ctx === 'clip') lvBuildKey();
   lvBar(); lvDraw();
@@ -3558,6 +3729,12 @@ lvCv.addEventListener('pointerdown', e => {
     lvDraw(); return;
   }
   if (LV.tool === 'text') { lvShowText(p); return; }
+  if (LV.tool === 'lift') {
+    if (!LV.maskData || !LV.img) { lvMsg('Needs the grass key. Press G and click the grass'); return; }
+    const sh = liftBuild({img: LV.img, mask: LV.maskData, vid: showVideo}, p, {Hm: LV.Hm, Hi: LV.Hi});
+    if (!sh) { lvMsg('No player there. Click on the player, on the grass'); return; }
+    sh.copy = !!e.shiftKey; LV.shapes.push(sh); LV.sel = sh; LV.drag = {mode: 'move', last: lvPlane(sh, p), lift: sh, start: {...sh.pts[0]}}; lvCv.setPointerCapture(e.pointerId); lvDraw(); return;
+  }
   if (LV.tool === 'pointer') { const sh = lvMk('pointer', [{x: p.x, y: p.y}], false); LV.shapes.push(sh); lvDraw(); return; } // a flat 2D marker, so no pitch needed
   const m = lvGround(p);
   if (!m) { lvMsg('That is above the pitch'); return; }
@@ -3590,7 +3767,9 @@ lvCv.addEventListener('pointermove', e => {
   lvDraw();
 });
 lvCv.addEventListener('pointerup', () => {
-  const d = LV.drag; LV.drag = null; if (!d || d.mode !== 'create') return;
+  const d = LV.drag; LV.drag = null; if (!d) return;
+  if (d.lift) { const a = d.start, b = d.lift.pts[0]; if (Math.hypot(a.x - b.x, a.y - b.y) * (d.lift.g ? 1 : 100) < (d.lift.g ? .35 : .5)) { LV.shapes = LV.shapes.filter(x => x !== d.lift); LV.sel = null; lvMsg('Drag the player to where he should stand'); } else lvAfterMake(d.lift); lvDraw(); return; }
+  if (d.mode !== 'create') return;
   const r = LV.rect, px = m => { const q = proj(LV.Hm, m.x, m.y); return [q.u * r.w, q.v * r.h]; };
   if (d.end) d.s.pts.push(d.end); // the last bit of the drag, so the arrow ends exactly where you let go
   const a = px(d.s.pts[0]), b = px(d.s.pts[d.s.pts.length - 1]);
@@ -3607,7 +3786,7 @@ function lvKey(e) {
   if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (!lvDelSel()) { if (k === 'Delete') lvClear(); else lvUndo(); } return; }
   if ((e.ctrlKey || e.metaKey) && lk === 'z') { e.preventDefault(); lvUndo(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (LV_KEYS[lk]) { lvTool(LV_KEYS[lk]); return; }
+  if (LV_KEYS[lk]) { if (LV_KEYS[lk] === 'lift' && LV.ctx === 'board') return; lvTool(LV_KEYS[lk]); return; }
   if (lk === 'q') lvColor(); else if (lk === 'k' && LV.ctx === 'clip') lvToggleKey(); else if (lk === 'g' && LV.ctx === 'clip') lvGrab(); else if (lk === 'm' && LV.ctx === 'clip') lvAdj();
   else if (LV.adj && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); lvTurn(k === 'ArrowLeft' ? -.01 : .01); }
 }
@@ -3903,6 +4082,7 @@ document.addEventListener('keydown', e => {
     case ' ': e.preventDefault(); togglePlay(); return;
     case 'ArrowLeft': e.preventDefault(); active = null; seek(video.currentTime - (e.shiftKey ? 30 : 5)); return;
     case 'ArrowRight': e.preventDefault(); active = null; seek(video.currentTime + (e.shiftKey ? 30 : 5)); return;
+    case 'b': setBot(!document.body.classList.contains('bot-collapsed')); return;
     case ',': step(-1); return;
     case '.': step(1); return;
     case '[': speedStep(-1); return;

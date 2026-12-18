@@ -35,6 +35,12 @@ Switch to **Present** in the header to build a presentation instead of using Can
   - If the pitch lines do not sit on the real pitch, press **M** (GRID): drag sideways or scroll to turn the pitch around its centre spot to match a swinging camera, M again to finish. If the grass key misses, press **G** (GRAB) and click a patch of grass. **K** toggles marks under or over the players.
   - If the clip has a calibrated frame inside it, that calibration is used instead of Cam 1.
 
+## Move player (Draw and Live draw)
+Pick **Move** (L) and drag a player to a new spot. He is lifted out of the frozen frame, the grass is patched where he stood, and he is scaled with depth if the pitch is calibrated (Live draw always is). Hold **Shift** while you grab him to leave a copy behind (also a tick-box in the effect panel). It needs the grass key, and turns it on automatically if it can. It works best on a player standing on grass: players touching each other can come out as one cut-out, and the patch is approximate near lines and shadows. Moved players are saved with the frame.
+
+## Collapsing the bottom panel
+The **▾** button at the end of the control row (or **B**) hides the timeline and hotkeys and leaves the video controls, so the video gets the space. It works in Focus mode too and is remembered.
+
 ## Choose club
 **••• → Choose club…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and the colours are picked from it for you; change them by hand if they are off. The main colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset puts back the standard dark grey, red and white. It is included in "Back up everything".
 
