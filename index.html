@@ -573,9 +573,8 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
       <input id="textInput" placeholder="Type label, Enter">
       <div id="drawBadge"></div>
       <div id="empty">
-        <div class="big">Open a match video</div>
+        <div class="big">Add match footage</div>
         <div class="muted">Click here or drag an MP4 into this window. The video plays from your computer and is never uploaded. Your coding is saved in this browser.</div>
-        <div class="recent" id="recent"></div>
       </div>
     </div>
     <div id="propPanel">
@@ -961,11 +960,7 @@ stage.addEventListener('dragleave', () => stage.classList.remove('dragover'));
 stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('dragover'); openFile(e.dataTransfer.files[0]); });
 $('#gameTitle').onclick = () => openGameModal();
 
-function renderRecent() {
-  const r = store.get('mc.games', []);
-  $('#recent').innerHTML = r.length ? '<b>Coded before</b> (open the same file to carry on):' + r.slice(0, 5).map(g =>
-    `<div>${esc(g.title)} · ${g.clips} clips, ${g.frames || 0} frames</div>`).join('') : '';
-}
+function renderRecent() {}
 
 /* ---------- playback ---------- */
 function seek(t) { if (!game) return; video.currentTime = clamp(t, 0, video.duration || 0); dirtyTL = true; }
