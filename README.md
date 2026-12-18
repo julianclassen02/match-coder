@@ -16,7 +16,7 @@ Works best in Chrome.
 The top bar switches between two apps that share the same saved games and presentations:
 
 - **Live-code**: team-level coding while the match is played, then a fast half-time presentation. Sub-tabs: **Match**, **Half-time deck** and **Completed matches**.
-- **Post-match**: detailed coding of a full video. Sub-tabs: **Code**, **Stats** and **Present**. **Open game** and **Edit hotkeys** live here only.
+- **Post-match**: detailed coding of a full video. Sub-tabs: **Code**, **Stats** and **Present**. Opening a video and **Edit hotkeys** live here only.
 
 ## Draw mode
 
@@ -82,7 +82,7 @@ The **▾** button at the end of the control row (or **B**) hides the timeline a
 
 ## Workflow
 
-1. **Open game**, pick the video. The **Game details** dialog opens: your team, opponent, home/away, date, kick-off, second-half start, and both matchday lineups (paste `8 John Smith` lines or load a CSV/TXT). Tick *Save as our full squad* to reuse it with *Use saved squad* next time. Coding is blocked until both lineups are in. Click the game title in the header to reopen the dialog. The title becomes e.g. "Hemel (A) · 14 Dec".
+1. Drag the video into the video window, or click the window to pick it (or ••• menu → Open game… to switch games later). The **Game details** dialog opens: your team, opponent, home/away, date, kick-off, second-half start, and both matchday lineups (paste `8 John Smith` lines or load a CSV/TXT). Tick *Save as our full squad* to reuse it with *Use saved squad* next time. Coding is blocked until both lineups are in. Click the game title in the header to reopen the dialog. The title becomes e.g. "Hemel (A) · 14 Dec".
 2. **Code** with the hotkeys. Each hotkey can have a preset team and a list of outcome options (Edit hotkeys). For hotkeys without a team, the bar under the timeline sets which team they count for (Not set by default, reset for each game).
 3. The clip you just coded is selected. Set its **player** and **outcome** in the clip panel on the right, or press **Shift+1-9** for the outcome.
 4. **Stats** shows the tables and timeline per game, using that game's team names.

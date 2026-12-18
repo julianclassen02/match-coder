@@ -73,7 +73,7 @@ aside{width:360px;border-left:1px solid var(--line);background:var(--panel);disp
 #draw{position:absolute;pointer-events:none;touch-action:none}
 body.drawing #draw{pointer-events:auto;cursor:crosshair}
 body.drawing.tool-select #draw{cursor:default}
-#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#empty{cursor:pointer;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 #empty .big{font-family:var(--hfont);font-size:28px;font-weight:700;text-transform:uppercase}
 #empty .muted{color:var(--muted);max-width:440px}
 #empty .recent{margin-top:8px;color:var(--muted);font-size:13px;max-width:460px}
@@ -419,7 +419,7 @@ body.live main,body.live #presentView,body.live #statsView{display:none}
 .modesw.app button{font-size:17px;padding:6px 20px}
 .modesw.sub{background:transparent;border-color:transparent;padding:0}
 .modesw.sub button{font-size:14px;padding:6px 12px;border-radius:6px}
-body.app-live #subCode,body.app-live #gameTitle,body.app-live #btnOpen,body.app-live #btnTags{display:none}
+body.app-live #subCode,body.app-live #gameTitle,body.app-live #mOpen,body.app-live #btnTags{display:none}
 body.app-code #subLive{display:none}
 body.lite #deckNew+#newMenu .hd,body.lite #newMenu .hd,body.lite #newMenu button:not([data-tpl="blank"]),body.lite #pdfBtn,body.lite #vidBtn,body.lite #vidSecsL,body.lite #spOpen,body.lite #addMenu button[data-add="board"],body.lite #addMenu button[data-add="stats"],body.lite #addMenu button[data-add="pick"]{display:none}
 #lmBottom button.done{border-color:#3FA35B}
@@ -471,7 +471,6 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
   <div class="modesw sub" id="subLive"><button id="lmTabMatch" class="on">Match</button><button id="lmTabPres">Half-time deck</button><button id="lmTabList">Completed matches</button></div>
   <button id="gameTitle" disabled title="Game details: opponent, date, kick-off and lineups"><span id="gtText">No game loaded</span><span class="gtEdit">Game details ✎</span></button>
   <div class="actions">
-    <button class="primary" id="btnOpen">Open game</button>
     <button id="btnTags">Edit hotkeys</button>
     <button id="btnMenu" title="More">•••</button>
   </div>
@@ -481,6 +480,7 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
   <input type="file" id="restoreAllInput" accept=".json,application/json" hidden>
 </header>
 <div id="menu">
+  <button id="mOpen">Open game…</button>
   <div class="mh">Settings</div>
   <button id="mBrand">Choose club…</button>
   <div class="mh">Backup</div>
@@ -574,7 +574,7 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
       <div id="drawBadge"></div>
       <div id="empty">
         <div class="big">Open a match video</div>
-        <div class="muted">Click <b>Open game</b> or drop an MP4 here. The video plays from your computer and is never uploaded. Your coding is saved in this browser.</div>
+        <div class="muted">Click here or drag an MP4 into this window. The video plays from your computer and is never uploaded. Your coding is saved in this browser.</div>
         <div class="recent" id="recent"></div>
       </div>
     </div>
@@ -955,7 +955,6 @@ video.addEventListener('loadedmetadata', () => { layoutCanvas(); sizeTimeline();
 video.addEventListener('play', () => $('#btnPlay').textContent = '❚❚');
 video.addEventListener('pause', () => $('#btnPlay').textContent = '▶');
 
-$('#btnOpen').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
 stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('dragover'); });
 stage.addEventListener('dragleave', () => stage.classList.remove('dragover'));
@@ -2642,13 +2641,15 @@ async function videoFor(key, interactive) {
   if (fileKey(f) !== key && !confirm(`That file (${f.name}) doesn't match the one this game was coded on (${key.split('|')[0]}). Use it anyway?`)) return null;
   return VURL[key] = URL.createObjectURL(f);
 }
-$('#btnOpen').onclick = async () => {
+async function openGamePicker() {
   if (window.showOpenFilePicker) {
     try { const [h] = await showOpenFilePicker({types: [{description: 'Video', accept: {'video/*': ['.mp4', '.mov', '.m4v', '.webm', '.mkv']}}]}); const f = await h.getFile(); idb.set('handles', fileKey(f), h).catch(() => {}); openFile(f); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   $('#fileInput').click();
-};
+}
+$('#empty').addEventListener('click', e => { if (!e.target.closest('#recent')) openGamePicker(); });
+$('#mOpen').onclick = () => { $('#menu').classList.remove('open'); openGamePicker(); };
 stage.addEventListener('drop', e => { const it = e.dataTransfer.items?.[0], f = e.dataTransfer.files[0]; if (it?.getAsFileSystemHandle && f) it.getAsFileSystemHandle().then(h => h && idb.set('handles', fileKey(f), h)).catch(() => {}); });
 
 /* ---------- games and decks ---------- */
@@ -3213,7 +3214,7 @@ $('#slideProps').addEventListener('click', async e => {
   else if (id === 'spDel') { d.slides.splice(slideSel, 1); saveDecks(); renderPresent(); }
   else if (id === 'spFill') openPicker(slideSel);
   else if (id === 'spOpen') {
-    if (s.ref.game !== game?.key) { toast('Open that game first (Open game), then try again'); return; }
+    if (s.ref.game !== game?.key) { toast('Open that game first (••• menu → Open game…), then try again'); return; }
     const f = game.frames.find(x => x.id === s.ref.id); if (!f) return;
     setMode('code'); await seekTo(f.t); enterDraw();
   }
