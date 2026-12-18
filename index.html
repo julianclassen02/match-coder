@@ -86,7 +86,8 @@ body.focus header,body.focus aside,body.focus #sideOpen,body.focus #descBar{disp
 body.focus main{height:100%}
 body.focus #bFocus{background:var(--red);border-color:var(--red);color:#fff}
 body.bot-collapsed #timelineWrap,body.bot-collapsed #descBar,body.bot-collapsed #codeBar{display:none!important}
-#bBot{margin-left:auto;flex:none;width:38px;padding:8px 0;font-size:16px;line-height:1}
+#bBot{margin-left:auto;flex:none;width:46px;padding:8px 0;font-size:18px;line-height:1}
+#bBot span{display:inline-block;transform:rotate(90deg)}body.bot-collapsed #bBot span{transform:rotate(-90deg)}
 body.side-collapsed aside{display:none}
 body.side-collapsed #sideOpen{display:flex}
 .tabs button.sidetog{flex:none;width:46px;font-size:18px;padding:8px 0}
@@ -727,7 +728,7 @@ html.locked #lockScreen{display:flex}
       <span class="sep"></span>
       <span class="lbl">FPS</span>
       <select id="fps" title="Frame rate, used for frame stepping"><option>25</option><option>30</option><option>50</option><option>60</option></select>
-      <button id="bBot" title="Hide or show the timeline and hotkeys (B)">▾</button>
+      <button id="bBot" title="Hide or show the timeline and hotkeys (B)"><span>»</span></button>
     </div>
     <div id="timelineWrap" class="nogame"><canvas id="tl"></canvas></div>
     <div id="descBar" class="nogame">
@@ -1353,9 +1354,9 @@ function setSide(collapsed) { document.body.classList.toggle('side-collapsed', c
 $('#sideClose').onclick = () => setSide(true);
 $('#sideOpen').onclick = () => setSide(false);
 if (store.get('mc.sideCollapsed', false)) document.body.classList.add('side-collapsed');
-function setBot(collapsed) { document.body.classList.toggle('bot-collapsed', collapsed); store.set('mc.botCollapsed', collapsed); $('#bBot').textContent = collapsed ? '▴' : '▾'; requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); dirtyTL = true; }); }
+function setBot(collapsed) { document.body.classList.toggle('bot-collapsed', collapsed); store.set('mc.botCollapsed', collapsed); requestAnimationFrame(() => { layoutCanvas(); sizeTimeline(); dirtyTL = true; }); }
 $('#bBot').onclick = () => setBot(!document.body.classList.contains('bot-collapsed'));
-if (store.get('mc.botCollapsed', false)) { document.body.classList.add('bot-collapsed'); $('#bBot').textContent = '▴'; }
+if (store.get('mc.botCollapsed', false)) { document.body.classList.add('bot-collapsed'); }
 
 /* ---------- frames list ---------- */
 function renderFrames() {
