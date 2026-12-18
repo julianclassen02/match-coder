@@ -38,6 +38,7 @@ header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;backg
 #brandModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
 #brandModal label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
 #brandModal label input[type=text]{width:100%}
+#brandModal input[type=color]:disabled{opacity:.35;cursor:not-allowed}
 #brandModal input[type=color]{width:64px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
 #brPrev{width:84px;height:84px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--panel2)}
 #brImg{max-width:76px;max-height:76px;object-fit:contain}
@@ -714,11 +715,11 @@ body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;poin
 
 <div class="modal" id="brandModal"><div class="card">
   <h2>Club settings</h2>
-  <p class="muted">Sets the name, logo and colours of the app. It only nudges the standard dark grey, red and white towards your club.</p>
-  <label>Team name<input type="text" id="brName" placeholder="e.g. Flackwell Heath FC" autocomplete="off"></label>
+  <p class="muted">Select your team name, logo and display colours.</p>
+  <label>Team name<input type="text" id="brName" placeholder="Enter team name" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
     <div style="display:flex;flex-direction:column;gap:8px"><button id="brUp">Upload logo…</button><button id="brRm">Remove logo</button></div><input type="file" id="brFile" accept="image/*" hidden></div>
-  <div class="brRow"><label>Main colour<input type="color" id="brC1" value="#E3001B"></label><label>Second colour<input type="color" id="brC2" value="#FFFFFF"></label><button id="brFromLogo" style="align-self:flex-end">Take colours from the logo</button></div>
+  <div class="brRow"><label>Main colour<input type="color" id="brC1" value="#E3001B"></label><label>Second colour<input type="color" id="brC2" value="#FFFFFF"></label><span id="brHint" style="align-self:flex-end;color:var(--muted);font-size:12px;max-width:200px"></span></div>
   <div class="foot"><button id="brReset">Reset to default</button><span style="flex:1"></span><button class="primary" id="brDone">Done</button></div>
 </div></div>
 <div class="modal" id="helpModal"><div class="card keys">
@@ -4018,6 +4019,7 @@ function brandColours(reset) { // the palette follows the main colour. reset: ma
 function brandSave(colourChanged) { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); if (colourChanged) brandColours(true); }
 function brandUi() {
   $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B'; $('#brC2').value = brand.c2 || '#FFFFFF';
+  $('#brC1').disabled = $('#brC2').disabled = !brand.logo; $('#brHint').textContent = brand.logo ? 'Taken from your logo. Change them if you like.' : 'Add a logo and the colours are set for you.';
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
 }
 $('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brName').focus(), 50); };
@@ -4028,7 +4030,7 @@ $('#brUp').onclick = () => $('#brFile').click();
 $('#brRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#brDone').onclick = () => closeModals();
 $('#brName').addEventListener('keydown', e => { if (e.key === 'Enter') closeModals(); });
-$('#brReset').onclick = () => { if (!confirm('Go back to the standard Match Coder look, and remove the logo?')) return; brand = {c1: '', c2: '', logo: ''}; brandSave(true); brandUi(); };
+$('#brReset').onclick = () => { if (!confirm('Clear the team name and logo, and go back to the standard Match Coder look?')) return; club = ''; brand = {c1: '', c2: '', logo: ''}; brandSave(true); brandUi(); };
 // shrink the logo so it stays small in storage, and keep a canvas copy to pick colours from
 let brandPix = null;
 function logoToData(file) {
@@ -4056,14 +4058,9 @@ $('#brFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     brand.logo = await logoToData(f); const cols = await logoColours(brand.logo); const had = brand.c1;
-    if (cols && !brand.c1) { brand.c1 = cols.c1; brand.c2 = cols.c2; }
-    brandSave(brand.c1 !== had); brandUi(); toast(cols && brand.c1 === cols.c1 ? 'Logo added. Colours taken from it' : 'Logo added');
+    if (cols) { brand.c1 = cols.c1; brand.c2 = cols.c2; }
+    brandSave(brand.c1 !== had); brandUi(); toast(cols ? 'Logo added. Colours taken from it' : 'Logo added. No clear colours in it, pick them by hand');
   } catch (err) { toast('Could not read that image'); }
-};
-$('#brFromLogo').onclick = async () => {
-  if (!brand.logo) { toast('Upload a logo first'); return; }
-  const cols = await logoColours(brand.logo); if (!cols) { toast('No clear colours in that logo. Pick them by hand'); return; }
-  brand.c1 = cols.c1; brand.c2 = cols.c2; brandSave(true); brandUi();
 };
 applyBrand(); brandColours(true);
 

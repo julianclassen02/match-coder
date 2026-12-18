@@ -64,7 +64,7 @@ Pick **Move** (L) and drag a player to a new spot. He is lifted out of the froze
 The **▾** button at the end of the control row (or **B**) hides the timeline and hotkeys and leaves the video controls, so the video gets the space. It works in Focus mode too and is remembered.
 
 ## Club settings
-**••• → Club settings…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and the colours are picked from it for you; change them by hand if they are off. The main colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset puts back the standard dark grey, red and white. It is included in "Back up everything".
+**••• → Club settings…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and both colours are picked from it automatically; only then can you fine-tune the main and second colour by hand (they are greyed out until there is a logo). The main colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset clears the team name and logo and puts back the standard dark grey, red and white. It is included in "Back up everything".
 
 ## Presentations: naming and export
 - A new blank presentation has to be named: type the name and press **Enter** or **Save**.
