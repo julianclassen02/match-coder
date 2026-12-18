@@ -549,7 +549,6 @@ html.locked #lockScreen{display:flex}
 <div id="menu">
   <div class="mh">Settings</div>
   <button id="mBrand">User settings…</button>
-  <button id="mSetup">Welcome setup…</button>
   <div class="mh">Appearance</div>
   <div class="tog" id="themeTog"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
   <div class="mh">Backup</div>
@@ -4173,7 +4172,6 @@ $('#suRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#suBkBtn').onclick = async () => { await $('#mAuto').onclick(); suBkUi(); };
 $('#suNext').onclick = async () => { await setPw($('#suPw').value); closeModals(); };
 $('#setupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); closeModals(); } });
-$('#mSetup').onclick = suOpen;
 (function lock() {
   const pw = store.get('mc.pw', null); if (!pw) return;
   document.documentElement.classList.add('locked'); $('#lkUser').value = user.name || ''; setTimeout(() => ($('#lkUser').value ? $('#lkPw') : $('#lkUser')).focus(), 50);

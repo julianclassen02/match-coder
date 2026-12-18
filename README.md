@@ -72,7 +72,7 @@ The **✕** deletes a match and everything built from it, with nothing left behi
 **••• → Appearance** switches between **Auto** (follows the browser or laptop setting), **Light** and **Dark**. The choice is remembered in this browser. Slides, video and drawings look the same in both.
 
 ## First-run setup
-The first time the app opens in a browser a single **Welcome to Match Coder** pop-up asks you to register (username and an optional password), your team (name, optional logo, colour), Light/Dark/Auto, and an optional auto-backup folder (Chrome only). **••• → Welcome setup…** brings it back; the password can also be set or removed in User settings.
+The first time the app opens in a browser a single **Welcome to Match Coder** pop-up asks you to register (username and an optional password), your team (name, optional logo, colour), Light/Dark/Auto, and an optional auto-backup folder (Chrome only). It only shows once; everything in it (and the password) can be changed later in User settings, Appearance and Auto-backup in the ••• menu.
 
 **Password:** if you set one, the app asks for your username and password every time the site opens. If you don't, it opens straight away. This is a simple lock on this browser only: the password is stored as a salted hash and nothing is sent anywhere, but the match data stays in the browser and is not encrypted, so it keeps casual users out rather than protecting against a determined one. There is no reset: clearing site data is the only way past a forgotten password (and deletes the saved matches unless you have a backup).
 
