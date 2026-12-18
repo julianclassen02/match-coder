@@ -465,8 +465,9 @@ body.lmatches #liveList{display:flex}
 #lmGo{width:200px;padding:10px 0;font-size:18px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:10px}
 #lmGo.arm{background:#FFD60A;border-color:#FFD60A;color:#111}
 #lmTime{width:200px;font-family:var(--hfont);font-size:42px;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
-#liveView{position:relative}#lmIdle{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;pointer-events:none}#lmIdle button{pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}body.lmidle #lmBody,body.lmidle #lmBottom{opacity:.45;pointer-events:none;user-select:none}#lmIdle button{padding:20px 56px;font-size:24px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:12px}
-body.lmidle #lmIdle{display:flex}body.lmidle #lmR{grid-column:3;opacity:.45;pointer-events:none}body.lmidle #lmL,body.lmidle #lmKT,body.lmidle #lmMeta{display:none}
+#liveView{position:relative}body.lmidle #lmBody,body.lmidle #lmBottom{opacity:.45;pointer-events:none;user-select:none}
+#lmNewBtn{display:none;padding:10px 22px;font-size:18px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:8px}
+body.lmidle #lmNewBtn{display:inline-block}body.lmidle #lmFixTxt,body.lmidle #lmEdit{display:none}body.lmidle #lmR{grid-column:3;opacity:.45;pointer-events:none}body.lmidle #lmKT,body.lmidle #lmMeta{display:none}
 #lmR{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}#lmMeta{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmMeta b{color:var(--strong);font-weight:600}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:2px 6px;font-size:12px}.linkbtn:hover{color:var(--strong)}
 
@@ -482,6 +483,7 @@ html[data-theme=light] #lmLeaveModal .danger{border-color:#e6a0ac}
 html[data-theme=light] .modal{background:rgba(20,24,32,.45)}
 html[data-theme=light] table.stt .dot,html[data-theme=light] #lmLog .ev{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 html[data-theme=light] .lmBtn{border-color:var(--line);border-left-color:var(--c,#888);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+html[data-theme=light] body:not(.has-game) #stage,html[data-theme=light] body:not(.has-game) #video{background:var(--panel)}html[data-theme=light] body:not(.has-game) #stage{border-bottom:1px solid var(--line)}html[data-theme=light] #empty .big{color:var(--text)}html[data-theme=light] #empty .muted{color:var(--muted)}
 html[data-theme=light] #toast{background:#16181d;color:#fff}
 #menu .tog{margin:4px 12px 12px;align-self:flex-start}#menu .tog button{padding:6px 14px;border-radius:6px;background:transparent}#menu .tog button.on{background:var(--togon);color:var(--strong)}#menu .tog button:hover:not(.on){background:var(--hover2)}
 </style>
@@ -523,11 +525,10 @@ html[data-theme=light] #toast{background:#16181d;color:#fff}
 
 <section id="liveView">
   <div id="lmTop">
-    <div id="lmL"><span id="lmFixTxt"></span><button id="lmEdit" class="linkbtn" title="Edit match details">Edit</button></div>
+    <div id="lmL"><button class="primary" id="lmNewBtn">Start new session</button><span id="lmFixTxt"></span><button id="lmEdit" class="linkbtn" title="Edit match details">Edit</button></div>
     <div id="lmKT"><button class="primary" id="lmGo">Kick off</button><b id="lmTime">0:00</b><span id="lmHalfLbl" hidden></span></div>
     <div id="lmR"><button id="lmResume" class="linkbtn" style="display:none"></button><span id="lmMeta"></span><button id="lmTagsBtn">Edit hotkeys</button></div>
   </div>
-  <div id="lmIdle"><button class="primary" id="lmNewBtn">New match</button></div>
   <div id="lmBody">
     <div class="lmCol us" id="lmUs"></div>
     <div id="lmMid"><div><h3>Last pressed<span id="lmTools"><button class="mini" id="lmUndo" title="Same as Backspace: removes the most recent press">Undo ⌫</button><button class="mini" id="lmNudgeL" title="Move the last press 3 seconds earlier">−3s ←</button><button class="mini" id="lmNudgeR" title="Move the last press 3 seconds later">+3s →</button></span></h3><div id="lmLog"></div></div>
