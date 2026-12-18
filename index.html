@@ -914,8 +914,6 @@ html.locked #lockScreen{display:flex}
     <div class="fld"><span class="lblt muted">Our team</span><input type="text" id="gdClub" placeholder="Your team name" autocomplete="off"></div>
     <div class="fld"><span class="lblt muted">Opponent</span><input type="text" id="gdOpp" placeholder="Opponent name" autocomplete="off"></div>
     <div class="fld"><span class="lblt muted">Venue and date</span><div><select id="gdVenue" style="width:110px"><option value="home">Home</option><option value="away">Away</option></select><input type="date" id="gdDate"></div></div>
-    <div class="fld"><span class="lblt muted">Kick-off in the video</span><div><input type="text" id="gdKo" placeholder="0:00"><button id="gdKoNow" style="white-space:nowrap">Use video time</button></div></div>
-    <div class="fld"><span class="lblt muted">Second half starts</span><div><input type="text" id="gdHt" placeholder="mm:ss"><button id="gdHtNow" style="white-space:nowrap">Use video time</button></div></div>
   </div>
   <h3>Lineups</h3>
   <p class="muted" style="margin-top:0">Needed before you code. One player per line, e.g. <b>8 John Smith</b> or <b>8, Smith</b>. Paste from a spreadsheet or load a CSV or text file.</p>
@@ -1238,7 +1236,6 @@ let lnTarget = null;
 function openGameModal() {
   if (!game) return;
   $('#gdClub').value = club; $('#gdOpp').value = game.opp || ''; $('#gdVenue').value = game.venue || 'home'; $('#gdDate').value = game.date || '';
-  $('#gdKo').value = game.ko ? fmt(game.ko) : ''; $('#gdHt').value = game.ht != null ? fmt(game.ht) : '';
   $('#lnUs').value = lineText(lineupFor('us')); $('#lnThem').value = lineText(lineupFor('them'));
   $('#lnSaveSquad').checked = !squad.length; $('#lnFromSquad').disabled = !squad.length; $('#lnFromSquad').title = squad.length ? `${squad.length} players saved` : 'No squad saved yet';
   $('#gdCancel').textContent = hasLineups() ? 'Cancel' : 'Skip for now';
@@ -1251,13 +1248,11 @@ $('#lnUs').addEventListener('input', lnCount); $('#lnThem').addEventListener('in
 $('#lnFromSquad').onclick = () => { $('#lnUs').value = lineText(squad); lnCount(); };
 $('#lnUsFile').onclick = () => { lnTarget = '#lnUs'; $('#lnFile').click(); }; $('#lnThemFile').onclick = () => { lnTarget = '#lnThem'; $('#lnFile').click(); };
 $('#lnFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !lnTarget) return; $(lnTarget).value = lineText(parseLineup(await f.text())); lnCount(); };
-$('#gdKoNow').onclick = () => { $('#gdKo').value = fmt(video.currentTime); }; $('#gdHtNow').onclick = () => { $('#gdHt').value = fmt(video.currentTime); };
 $('#gdSave').onclick = () => {
   if (!game) return;
   const us = parseLineup($('#lnUs').value), them = parseLineup($('#lnThem').value);
   club = $('#gdClub').value.trim(); store.set('mc.club', club); applyBrand();
   game.opp = $('#gdOpp').value.trim(); game.venue = $('#gdVenue').value; game.date = $('#gdDate').value;
-  const ko = parseT($('#gdKo').value), ht = parseT($('#gdHt').value); if (ko) game.ko = ko; else delete game.ko; if (ht != null) game.ht = ht; else delete game.ht;
   game.lineup = {us, them}; if ($('#lnSaveSquad').checked && us.length) { squad = us; store.set('mc.squad', squad); }
   game.title = autoTitle(game); flushGame(); closeModals(); setTitleUI(); refreshTeamLabels(); renderClips(); renderCodeBar();
   toast(hasLineups() ? 'Game details saved. Ready to code.' : 'Saved. Add both lineups before coding.');
