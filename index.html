@@ -34,7 +34,7 @@ kbd{font-family:var(--hfont);font-weight:700;font-size:11px;background:var(--kbd
 /* Header: red bar, condensed title */
 header{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--dark);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}
-.brand .bar{width:6px;height:40px;background:var(--sec,var(--red))}
+.brand .bar{width:6px;height:40px;background:var(--red)}
 #brandLogo{height:44px;max-width:150px;object-fit:contain;margin-left:4px}
 #brandModal .card{max-width:520px}
 #brandModal .brRow{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
@@ -738,11 +738,11 @@ html[data-theme=light] #toast{background:#16181d;color:#fff}
 
 <div class="modal" id="brandModal"><div class="card">
   <h2>Club settings</h2>
-  <p class="muted">Select your team name, logo and display colours.</p>
+  <p class="muted">Select your team name, logo and display colour.</p>
   <label>Team name<input type="text" id="brName" placeholder="Enter team name" autocomplete="off"></label>
   <div class="brRow"><div id="brPrev"><img id="brImg" alt="" hidden><span id="brNoImg" style="color:var(--muted);font-size:12px">No logo</span></div>
     <div style="display:flex;flex-direction:column;gap:8px"><button id="brUp">Upload logo…</button><button id="brRm">Remove logo</button></div><input type="file" id="brFile" accept="image/*" hidden></div>
-  <div class="brRow"><label>Main colour<input type="color" id="brC1" value="#E3001B"></label><label>Second colour<input type="color" id="brC2" value="#FFFFFF"></label></div>
+  <div class="brRow"><label>Choose colour<input type="color" id="brC1" value="#E3001B"></label></div>
   <div class="foot"><button id="brReset">Reset to default</button><span style="flex:1"></span><button class="primary" id="brDone">Done</button></div>
 </div></div>
 <div class="modal" id="helpModal"><div class="card keys">
@@ -1107,7 +1107,7 @@ function filteredClips() {
 }
 let filter2 = 'all';
 const normS = s => String(s || '').trim().toLowerCase(), normP = s => normS(s).replace(/^#/, '');
-let club = store.get('mc.club', ''), squad = store.get('mc.squad', []), brand = store.get('mc.brand', {c1: '', c2: '', logo: ''});
+let club = store.get('mc.club', ''), squad = store.get('mc.squad', []), brand = store.get('mc.brand', {c1: '', logo: ''});
 const teamName = (t, g = game) => t === 'us' ? (club.trim() || 'Us') : t === 'them' ? (g?.opp?.trim() || 'Opponent') : '';
 const TEAM_NAME = {get us() { return teamName('us'); }, get them() { return teamName('them'); }};
 const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T12:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); };
@@ -4017,8 +4017,8 @@ const hslHex = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const
 const lumOf = hex => { const [r, g, b] = hexRgb(hex).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 function applyBrand() {
   const st = document.documentElement.style, name = (club || '').trim();
-  const cand = [brand.c1, brand.c2].filter(Boolean).map(c => rgbHsl(hexRgb(c))).find(x => x[1] >= .25 && x[2] > .08 && x[2] < .95);
-  const props = ['--red', '--red-d', '--dark', '--bg', '--panel', '--panel2', '--line', '--muted', '--sec'], greys = props.slice(2, 8), light = document.documentElement.dataset.theme === 'light';
+  const cand = [brand.c1].filter(Boolean).map(c => rgbHsl(hexRgb(c))).find(x => x[1] >= .25 && x[2] > .08 && x[2] < .95);
+  const props = ['--red', '--red-d', '--dark', '--bg', '--panel', '--panel2', '--line', '--muted'], greys = props.slice(2, 8), light = document.documentElement.dataset.theme === 'light';
   if (cand) {
     const h = cand[0], s = clamp(cand[1], .55, .9), l = clamp(cand[2], .42, .54); ACC = hslHex(h, s, l);
     st.setProperty('--red', ACC); st.setProperty('--red-d', hslHex(h, s, l * .8));
@@ -4026,8 +4026,7 @@ function applyBrand() {
     st.setProperty('--bg', hslHex(h, .10, .06)); st.setProperty('--dark', hslHex(h, .09, .10)); st.setProperty('--panel', hslHex(h, .08, .095));
     st.setProperty('--panel2', hslHex(h, .07, .125)); st.setProperty('--line', hslHex(h, .06, .175)); st.setProperty('--muted', hslHex(h, .04, .55));
     if (light) greys.forEach(k => st.removeProperty(k));
-    const sec = brand.c2 && lumOf(brand.c2) > .2 ? brand.c2 : (light ? ACC : '#FFFFFF'); st.setProperty('--sec', sec);
-  } else { ACC = '#E3001B'; props.forEach(k => st.removeProperty(k)); if (brand.c2 && lumOf(brand.c2) > .2) st.setProperty('--sec', brand.c2); }
+  } else { ACC = '#E3001B'; props.forEach(k => st.removeProperty(k)); }
   $('.brand h1').textContent = name ? name.toUpperCase() : 'MATCH CODER'; $('.brand .sub').textContent = name ? 'Match Coder · Video analysis' : 'Video analysis';
   document.title = name ? `${name} · Match Coder` : 'Match Coder · Video analysis';
   const img = $('#brandLogo'); if (brand.logo) { img.src = brand.logo; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
@@ -4040,19 +4039,18 @@ function brandColours(reset) { // the palette follows the main colour. reset: ma
 }
 function brandSave(colourChanged) { store.set('mc.brand', brand); store.set('mc.club', club); applyBrand(); if (colourChanged) brandColours(true); }
 function brandUi() {
-  $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B'; $('#brC2').value = brand.c2 || '#FFFFFF';
-  $('#brC1').disabled = $('#brC2').disabled = !brand.logo;
+  $('#brName').value = club; $('#brC1').value = brand.c1 || '#E3001B';
+  $('#brC1').disabled = !brand.logo;
   $('#brImg').hidden = !brand.logo; $('#brNoImg').hidden = !!brand.logo; if (brand.logo) $('#brImg').src = brand.logo;
 }
 $('#mBrand').onclick = () => { brandUi(); openModal('#brandModal'); setTimeout(() => $('#brName').focus(), 50); };
 $('#brName').addEventListener('input', e => { club = e.target.value; brandSave(); });
 $('#brC1').addEventListener('input', e => { brand.c1 = e.target.value; brandSave(true); });
-$('#brC2').addEventListener('input', e => { brand.c2 = e.target.value; brandSave(); });
 $('#brUp').onclick = () => $('#brFile').click();
 $('#brRm').onclick = () => { brand.logo = ''; brandSave(); brandUi(); };
 $('#brDone').onclick = () => closeModals();
 $('#brName').addEventListener('keydown', e => { if (e.key === 'Enter') closeModals(); });
-$('#brReset').onclick = () => { if (!confirm('Clear the team name and logo, and go back to the standard Match Coder look?')) return; club = ''; brand = {c1: '', c2: '', logo: ''}; brandSave(true); brandUi(); };
+$('#brReset').onclick = () => { if (!confirm('Clear the team name and logo, and go back to the standard Match Coder look?')) return; club = ''; brand = {c1: '', logo: ''}; brandSave(true); brandUi(); };
 // shrink the logo so it stays small in storage, and keep a canvas copy to pick colours from
 let brandPix = null;
 function logoToData(file) {
@@ -4072,7 +4070,7 @@ function logoColours(dataUrl) {
         const b = bins[Math.floor(h / 30) % 12]; b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2];
       }
       const top = bins.filter(b => b.n).sort((a, b) => b.n - a.n), hex = b => '#' + [b.r, b.g, b.b].map(v => Math.round(v / b.n).toString(16).padStart(2, '0')).join('');
-      res(top.length ? {c1: hex(top[0]), c2: top[1] && top[1].n > top[0].n * .2 ? hex(top[1]) : '#FFFFFF'} : null);
+      res(top.length ? {c1: hex(top[0])} : null);
     }; im.onerror = () => res(null); im.src = dataUrl;
   });
 }
@@ -4080,8 +4078,8 @@ $('#brFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     brand.logo = await logoToData(f); const cols = await logoColours(brand.logo); const had = brand.c1;
-    if (cols) { brand.c1 = cols.c1; brand.c2 = cols.c2; }
-    brandSave(brand.c1 !== had); brandUi(); toast(cols ? 'Logo added. Colours taken from it' : 'Logo added. No clear colours in it, pick them by hand');
+    if (cols) { brand.c1 = cols.c1; }
+    brandSave(brand.c1 !== had); brandUi(); toast(cols ? 'Logo added. Colour taken from it' : 'Logo added. No clear colour in it, pick one by hand');
   } catch (err) { toast('Could not read that image'); }
 };
 let themePref = store.get('mc.theme', 'auto');

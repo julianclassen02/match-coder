@@ -67,7 +67,7 @@ The **▾** button at the end of the control row (or **B**) hides the timeline a
 **••• → Appearance** switches between **Auto** (follows the browser or laptop setting), **Light** and **Dark**. The choice is remembered in this browser. Slides, video and drawings look the same in both.
 
 ## Club settings
-**••• → Club settings…** sets the team name, a logo (top right of the header) and two colours. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colours. Upload a logo and both colours are picked from it automatically; only then can you fine-tune the main and second colour by hand (they are greyed out until there is a logo). The main colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset clears the team name and logo and puts back the standard dark grey, red and white. It is included in "Back up everything".
+**••• → Club settings…** sets the team name, a logo (top right of the header) and one colour. The name replaces "Match Coder" in the header, and the greys, accent and slide accents lean a few percent towards your colour. Upload a logo and the colour is picked from it automatically; only then can you change it by hand with **Choose colour** (greyed out until there is a logo). The colour also becomes the default colour for effects in Draw and Live draw; the other swatches are white, black, red, blue and yellow. Reset clears the team name and logo and puts back the standard dark grey, red and white. It is included in "Back up everything".
 
 ## Presentations: naming and export
 - A new blank presentation has to be named: type the name and press **Enter** or **Save**.
