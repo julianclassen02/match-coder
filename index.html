@@ -117,6 +117,8 @@ body.drawing #drawTop,body.drawing #fxPanel,body.drawing #propPanel{display:flex
 .prow input[type=range]{flex:1;accent-color:var(--red)}
 .prow .val{width:38px;text-align:right;color:var(--muted);font-size:12px}
 .prow button{flex:1}
+#slideProps .lrow{display:flex;gap:10px;align-items:flex-end}#slideProps .lrow .tog button{padding:4px 9px;font-size:12px}#slideProps .lrow select{width:auto;padding:5px 8px}
+body.lite #spPlay{display:none}body.lite #slideProps .prow{justify-content:center}body.lite #slideProps .prow button{flex:none;min-width:110px}
 .seg{display:flex;gap:4px}.seg button{width:38px;flex:none}
 .swrow{display:flex;gap:6px;align-items:center}
 .sw{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid #555;flex:none}
@@ -3127,8 +3129,8 @@ const liteNewPlaylist = (title = 'Playlist') => { const sl = newSlide('playlist'
 function litePlProps(s) {
   litePl(s);
   return fld('Category', `<select data-lite="cat"><option value="">Choose a category…</option>${lmTags.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>`)
-    + fld('Whose events', `<div class="tog"><button data-lside="us">For us</button><button data-lside="them">Against us</button></div>`)
-    + fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`)
+    + `<div class="lrow">` + fld('Whose events', `<div class="tog"><button data-lside="us">For us</button><button data-lside="them">Against us</button></div>`)
+    + fld('Speed', `<select data-f="speed">${[.25, .5, .75, 1, 1.5, 2].map(v => `<option value="${v}">${v}x</option>`).join('')}</select>`) + `</div>`
     + `<div class="pnote" id="plMatches"></div>`;
 }
 async function liteChanged(s) {
