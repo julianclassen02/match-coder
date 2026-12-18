@@ -445,11 +445,13 @@ body.lmatches #liveList{display:flex}
 #llTable td.x button:hover{color:#fff;background:var(--red)}
 #llTable .res-W{color:#3FA35B;font-weight:700}#llTable .res-L{color:#E3001B;font-weight:700}#llTable .res-D{color:#FFD60A;font-weight:700}
 .vs{color:var(--muted);font-family:var(--hfont);font-weight:700;text-transform:uppercase}
-#lmTop{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-#lmUsN,#lmOpp{width:170px}
-#lmGo{min-width:190px;padding:10px 22px;font-size:18px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:10px;margin-left:8px}
+#lmTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+#lmL{display:flex;align-items:center;gap:8px;min-width:0}#lmFixTxt{font-family:var(--hfont);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmFixTxt .vs{margin:0 8px;font-size:15px}
+#lmKT{display:flex;align-items:center;justify-content:center;gap:0}
+#lmGo{width:200px;padding:10px 0;font-size:18px;font-family:var(--hfont);font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:10px}
 #lmGo.arm{background:#FFD60A;border-color:#FFD60A;color:#111}
-#lmTime{font-family:var(--hfont);font-size:42px;line-height:1;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+#lmTime{width:200px;font-family:var(--hfont);font-size:42px;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
+#lmR{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}#lmMeta{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmMeta b{color:#fff;font-weight:600}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:2px 6px;font-size:12px}.linkbtn:hover{color:#fff}
 #lmMid h3 .mini{margin-left:8px;font-size:11px;padding:2px 8px;text-transform:none;font-weight:600}
 </style>
@@ -490,12 +492,9 @@ body.lmatches #liveList{display:flex}
 
 <section id="liveView">
   <div id="lmTop">
-    <input type="text" id="lmUsN" placeholder="Our team" autocomplete="off" title="Our team (set in Choose club)"><span class="vs">vs</span><input type="text" id="lmOpp" placeholder="Opponent" autocomplete="off">
-    <button class="primary" id="lmGo">Kick off</button>
-    <b id="lmTime">0:00</b><span id="lmHalfLbl" hidden></span><button id="lmResume" class="linkbtn" style="display:none"></button>
-    <input type="date" id="lmDate" title="Match date">
-    <div class="tog" id="lmVen"><button data-v="home" class="on">Home</button><button data-v="away">Away</button></div>
-    <button id="lmTagsBtn" style="margin-left:auto">Edit hotkeys</button>
+    <div id="lmL"><span id="lmFixTxt"></span><button id="lmEdit" class="linkbtn" title="Edit match details">Edit</button></div>
+    <div id="lmKT"><button class="primary" id="lmGo">Kick off</button><b id="lmTime">0:00</b><span id="lmHalfLbl" hidden></span></div>
+    <div id="lmR"><button id="lmResume" class="linkbtn" style="display:none"></button><span id="lmMeta"></span><button id="lmTagsBtn">Edit hotkeys</button></div>
   </div>
   <div id="lmBody">
     <div class="lmCol us" id="lmUs"></div>
@@ -777,6 +776,18 @@ body.lmatches #liveList{display:flex}
   <div class="foot"><span style="flex:1"></span><button data-close>Cancel</button><button class="primary" id="tplGo">Create presentation</button></div>
 </div></div>
 <div id="expOv"><div class="box"><div class="h" style="font-size:22px" id="expT">Exporting</div><div class="bar"><i id="expBar"></i></div><div class="muted" id="expSub" style="margin-bottom:12px"></div><button id="expCancel">Cancel</button></div></div>
+<div class="modal" id="lmSetupModal"><div class="card" style="max-width:520px">
+  <h2>Match details</h2>
+  <p class="muted" id="msSub">Fill these in before kick-off. They show along the top while you code.</p>
+  <div class="gdGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:12px">
+    <div class="fld"><div class="lblt muted">Our team</div><input type="text" id="msUs" autocomplete="off"></div>
+    <div class="fld"><div class="lblt muted">Opponent</div><input type="text" id="msOpp" autocomplete="off" placeholder="Required"></div>
+    <div class="fld"><div class="lblt muted">Competition</div><input type="text" id="msComp" autocomplete="off" list="msCompList" placeholder="e.g. League, Cup, Friendly"><datalist id="msCompList"></datalist></div>
+    <div class="fld"><div class="lblt muted">Date</div><input type="date" id="msDate"></div>
+    <div class="fld"><div class="lblt muted">Home or away</div><div class="tog" id="msVen" style="width:fit-content"><button data-v="home" class="on">Home</button><button data-v="away">Away</button></div></div>
+  </div>
+  <div class="foot"><button id="msBack">Back to Post-match</button><span style="flex:1"></span><button class="primary" id="msGo">Confirm match details</button></div>
+</div></div>
 <div class="modal" id="lmDelModal"><div class="card" style="max-width:460px">
   <h2>Delete this match?</h2>
   <p class="muted" id="lmDelTxt"></p>
@@ -4224,9 +4235,9 @@ let lmQuiet = false, lmTimer = null, lmTick10 = 0, lmArmT = null, lmWake = null;
 const lmS = () => lmSess.find(x => x.id === lmCur) || null;
 function lmSave() { store.set('mc.live', lmSess); store.set('mc.liveCur', lmCur); store.set('mc.liveTags', lmTags); scheduleAuto(); }
 const lmToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-lmSess.forEach(x => { if (!x.date) x.date = new Date(x.created).toISOString().slice(0, 10); if (!x.venue) x.venue = 'home'; });
+lmSess.forEach(x => { if (x.setup == null) x.setup = !!(x.halves?.[0]?.ko); if (x.comp == null) x.comp = ''; if (!x.date) x.date = new Date(x.created).toISOString().slice(0, 10); if (!x.venue) x.venue = 'home'; });
 function lmNew(opp) {
-  const s = {id: uid(), us: club.trim(), opp: (opp || '').trim(), date: lmToday(), venue: 'home', created: Date.now(), halves: [{n: 1, ko: null, end: null}, {n: 2, ko: null, end: null}], events: []};
+  const s = {id: uid(), us: club.trim(), opp: (opp || '').trim(), comp: lmSess[0]?.comp || '', setup: false, date: lmToday(), venue: 'home', created: Date.now(), halves: [{n: 1, ko: null, end: null}, {n: 2, ko: null, end: null}], events: []};
   lmSess.unshift(s); lmCur = s.id; lmSave(); return s;
 }
 const lmPhase = s => { const [a, b] = s.halves; return !a.ko ? 0 : !a.end ? 1 : !b.ko ? 2 : !b.end ? 3 : 4; };
@@ -4264,8 +4275,8 @@ function lmKey(e) {
 }
 function lmGo() {
   const s = lmS(); if (!s) return; const p = lmPhase(s), now = Date.now();
-  if (p === 0 && !(s.opp || '').trim()) { toast('Add the opponent first'); $('#lmOpp').focus(); return; }
-  if (p === 4) { lmNew(''); lmRender(); $('#lmOpp').focus(); toast('New match ready. Fill in the details'); return; }
+  if (p === 0 && (!s.setup || !(s.opp || '').trim())) { lmSetupOpen(true); return; }
+  if (p === 4) { lmNew(''); lmRender(); lmSetupOpen(true); return; }
   if (p === 1 || p === 3) {
     if (!lmArmT) { const b = $('#lmGo'); b.classList.add('arm'); b.textContent = 'Tap again to confirm'; lmArmT = setTimeout(() => { lmArmT = null; lmRender(); }, 3000); return; }
     clearTimeout(lmArmT); lmArmT = null;
@@ -4279,14 +4290,14 @@ async function lmWakeSync() {
   try { if (want && navigator.wakeLock && !lmWake) { lmWake = await navigator.wakeLock.request('screen'); lmWake.addEventListener('release', () => { lmWake = null; }); } else if (!want && lmWake) { lmWake.release(); lmWake = null; } } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lmWakeSync(); });
-function lmEnter() { if (!lmS()) lmNew(''); lmRender(); clearInterval(lmTimer); lmTimer = setInterval(lmTickFn, 500); lmWakeSync(); }
+function lmEnter() { if (!lmS()) lmNew(''); lmRender(); { const s = lmS(); if (!s.setup && lmPhase(s) === 0) lmSetupOpen(true); } clearInterval(lmTimer); lmTimer = setInterval(lmTickFn, 500); lmWakeSync(); }
 function lmLeave() { clearInterval(lmTimer); lmTimer = null; lmWakeSync(); }
 function lmTickFn() { const s = lmS(); if (!s) return; $('#lmTime').textContent = fmt(lmClock(s)); if (++lmTick10 % 20 === 0) lmRender(); }
 function lmRender() {
   const s = lmS(); if (!s) return;
   if (!document.body.classList.contains('live')) return;
   clearTimeout(lmArmT); lmArmT = null;
-  if (!document.activeElement?.closest?.('#lmFixture')) lmFillForm(s);
+  lmFillForm(s);
   const p = lmPhase(s); $('#lmHalfLbl').textContent = LM_LBL[p]; $('#lmTime').textContent = fmt(lmClock(s));
   const go = $('#lmGo'); go.textContent = LM_GO[p]; go.classList.remove('arm');
   $('#lmBody').classList.toggle('off', !lmRunning(s));
@@ -4313,17 +4324,32 @@ $('#lmBody').addEventListener('click', e => { const b = e.target.closest('.lmBtn
 $('#lmLog').addEventListener('click', e => { const ev = e.target.closest('.ev'), b = e.target.closest('button'); if (!ev || !b) return; const s = lmS(); if (b.dataset.del) { s.events = s.events.filter(x => x.id !== ev.dataset.id); lmSave(); lmRender(); } else lmNudge(+b.dataset.n, ev.dataset.id); });
 $('#lmGo').onclick = lmGo; $('#lmUndo').onclick = lmUndo;
 function lmFillForm(s) {
-  $('#lmUsN').value = s.us || club.trim(); $('#lmOpp').value = s.opp || ''; $('#lmDate').value = s.date || lmToday();
-  $$('#lmVen button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.venue || 'home')));
+  $('#lmFixTxt').innerHTML = `${esc(lmUs(s))}<span class="vs">vs</span>${esc(s.opp || 'Opponent')}`;
+  const d = new Date((s.date || lmToday()) + 'T12:00:00');
+  $('#lmMeta').innerHTML = [s.comp ? `<b>${esc(s.comp)}</b>` : '', d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}), s.venue === 'away' ? 'Away' : 'Home'].filter(Boolean).join(' · ');
 }
-function lmApply() {
+/* match details pop-up */
+let msFirst = false;
+function lmSetupOpen(first) {
+  const s = lmS(); if (!s) return; msFirst = !!first;
+  $('#msUs').value = s.us || club.trim(); $('#msOpp').value = s.opp || ''; $('#msComp').value = s.comp || ''; $('#msDate').value = s.date || lmToday();
+  $$('#msVen button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.venue || 'home')));
+  $('#msCompList').innerHTML = [...new Set(lmSess.map(x => (x.comp || '').trim()).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  $('#msBack').textContent = first ? 'Back to Post-match' : 'Cancel'; $('#msSub').textContent = first ? 'Fill these in before kick-off. They show along the top while you code.' : 'Change the details of this match.';
+  openModal('#lmSetupModal'); setTimeout(() => $(s.opp ? '#msGo' : '#msOpp').focus(), 50);
+}
+function lmSetupGo() {
   const s = lmS(); if (!s) return;
-  s.us = $('#lmUsN').value.trim(); s.opp = $('#lmOpp').value.trim(); s.date = $('#lmDate').value || lmToday(); s.venue = $$('#lmVen button').find(b => b.classList.contains('on'))?.dataset.v || 'home';
-  lmSave(); lmRender();
+  if (!$('#msOpp').value.trim()) { toast('Add the opponent first'); $('#msOpp').focus(); return; }
+  s.us = $('#msUs').value.trim(); s.opp = $('#msOpp').value.trim(); s.comp = $('#msComp').value.trim(); s.date = $('#msDate').value || lmToday();
+  s.venue = $$('#msVen button').find(b => b.classList.contains('on'))?.dataset.v || 'home'; s.setup = true;
+  lmSave(); closeModals(); lmRender();
 }
-['#lmUsN', '#lmOpp'].forEach(id => { $(id).addEventListener('input', lmApply); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); });
-$('#lmDate').addEventListener('change', lmApply);
-$('#lmVen').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#lmVen button').forEach(x => x.classList.toggle('on', x === b)); lmApply(); });
+$('#msGo').onclick = lmSetupGo;
+$('#msBack').onclick = () => { closeModals(); if (msFirst) setMode(lastCode); };
+$('#lmSetupModal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); lmSetupGo(); } });
+$('#msVen').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $$('#msVen button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#lmEdit').onclick = () => lmSetupOpen(false);
 /* live buttons editor */
 let lmDraft = [];
 function lmTagTable() {
@@ -4342,9 +4368,9 @@ const LM_RES = {W: 3, D: 2, L: 1, '': 0};
 function lmInfo(s) {
   const gids = new Set(lmTags.filter(t => t.goal || normS(t.name) === 'goal').map(t => t.id));
   const gf = s.events.filter(e => e.team === 'us' && gids.has(e.tag)).length, ga = s.events.filter(e => e.team === 'them' && gids.has(e.tag)).length, ph = lmPhase(s);
-  return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
+  return {s, date: s.date || '', us: lmUs(s), opp: s.opp || '', comp: s.comp || '', venue: s.venue || 'home', gf, ga, res: ph === 4 ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : '', ev: s.events.length, ph};
 }
-const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['ph', 'Status']];
+const LM_COLS = [['date', 'Date'], ['us', 'Team'], ['opp', 'Opponent'], ['comp', 'Competition'], ['venue', 'H/A'], ['gf', 'Goals for', 'n'], ['ga', 'Goals against', 'n'], ['res', 'Result'], ['ev', 'Events', 'n'], ['ph', 'Status']];
 const lmDeckFor = s => [...decks].reverse().find(d => d.liveSess === s.id) || [...decks].reverse().find(d => !d.liveSess && /^(Half-time|Second half) · /.test(d.title) && d.title.endsWith('· ' + (s.opp || 'Opponent')));
 function lmListRender() {
   const rows = lmSess.filter(x => x.halves[0].ko).map(lmInfo), {k, d} = lmSort;
@@ -4354,7 +4380,7 @@ function lmListRender() {
   });
   $('#llEmpty').style.display = rows.length ? 'none' : ''; $('#llTable').style.display = rows.length ? '' : 'none';
   $('#llTable').innerHTML = '<thead><tr>' + LM_COLS.map(([key, name, n]) => `<th data-k="${key}"${n ? ' class="n"' : ''}>${name}${lmSort.k === key ? ` <span class="ar">${lmSort.d > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th class="dk"></th><th class="x"></th></tr></thead><tbody>' +
-    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : '<span class="muted">–</span>'}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
+    rows.map(r => `<tr data-id="${r.s.id}"><td>${esc(lmDateTxt(r.s))}</td><td>${esc(r.us)}</td><td>${esc(r.opp || '–')}</td><td>${esc(r.comp || '–')}</td><td>${r.venue === 'away' ? 'Away' : 'Home'}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="res-${r.res}">${r.res || '–'}</td><td class="n">${r.ev}</td><td>${LM_LBL[r.ph]}</td><td class="dk">${lmDeckFor(r.s) ? '<button data-deck="1" title="Open this match\'s half-time presentation">Half-time deck</button>' : '<span class="muted">–</span>'}</td><td class="x"><button title="Delete this match" data-del="1">✕</button></td></tr>`).join('') + '</tbody>';
 }
 $('#llTable').addEventListener('click', e => {
   const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; lmSort = lmSort.k === k ? {k, d: -lmSort.d} : {k, d: k === 'date' || ['gf', 'ga', 'ev', 'res', 'ph'].includes(k) ? -1 : 1}; lmListRender(); return; }
